@@ -1,2 +1,28 @@
-# ai-visual-studio
-映作 AI 视觉工作室：用 FastAPI 管理分镜，制作 2D 动画、3D 场景、视频与培训课件。
+# 映作 · AI 视觉工作室
+
+用一份分镜制作交互 HTML、MP4、GIF、图片和培训 PPTX。FastAPI 提供工作台和 SQLite 项目版本库，浏览器负责 2D/3D 预览与渲染导出。
+
+## 在 Windows 本机运行
+
+安装 Python 3.11 或更高版本，在仓库根目录运行：
+
+~~~powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+~~~
+
+打开 http://127.0.0.1:8000 。macOS/Linux 将 Python 路径改为 .venv/bin/python。首次使用可从仓储培训样片开始，调整镜头，再点「保存为新版本」。每次保存都保留一份独立快照，关闭浏览器后也可重新载入。
+
+## 功能和文件
+
+- 2D 流程动画、Three.js 货架场景、图片导入和缩放、标题与讲解词。
+- AI 规划通过提示词和分镜 JSON 与 Codex 配合。独立的自然语言 Three.js 示例在 examples/aisdk-threejs-starter，启动与 API Key 设置见该示例 README。
+- GIF 和视频在浏览器中编码。MP4 需要支持 MP4 MediaRecorder 的浏览器，导出期间保持标签页在前台。培训 PPTX 每个镜头一张静态幻灯片并附讲解备注。
+- frontend/studio.html 是界面源文件，frontend/vendor 包含打包所用的 Three.js 0.160.0、gifenc 1.0.3、PptxGenJS 3.12.0 及其许可证。编辑后运行 python tools/build.py 重建 app/static/index.html。
+- 工作室中还收录了 ComfyUI、rembg、Blender、Remotion 等仓库入口，可独立运行。
+- Three.js 入门示例来自 [Dilum Sanjaya](https://github.com/dilums/aisdk-threejs-starter)，随附版本对应[个人 fork 中的提交](https://github.com/EdawGnahz/aisdk-threejs-starter/commit/8b182dc5314fc622e61f262fc6bc0301bc31e2c3)。
+
+## API 与数据
+
+在 /docs 查看接口。POST /api/projects 保存版本，GET /api/projects 列出版本，GET /api/projects/{id} 读取分镜及嵌入图片。默认数据库在 data/studio.sqlite3，可用 STUDIO_DB 指定位置。本机单用户使用，服务未配置登录权限。私有素材、数据库和 API Key 应保存在本地。
