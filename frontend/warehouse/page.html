@@ -378,10 +378,10 @@
     #inspect {
       color: var(--blue);
     }
-    .night article {
+    .night:not(.inLab) article {
       background: #a9bdd7;
     }
-    .night canvas {
+    .night:not(.inLab) canvas {
       filter: brightness(0.76);
     }
     #tour {
@@ -1714,6 +1714,152 @@
     #dispatchBoard button.selected {
       box-shadow: inset 0 0 0 2px #1672eb;
     }
+    .inLab #live,
+    .inLab #tour,
+    .inLab #journey,
+    .inLab #warehouseControls,
+    body:not(.inLab) #roomControls,
+    body:not(.inLab) #roomReturn,
+    body:not(.inLab) #roomStatus {
+      display: none;
+    }
+    #roomTabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0;
+      counter-reset: workcell -2;
+    }
+    #roomTabs button {
+      counter-increment: workcell;
+      background: #e6eef7;
+      color: #1a4261;
+      font-size: 12px;
+      padding: 10px 4px;
+      border-radius: 11px;
+    }
+    #roomTabs button:nth-child(n + 3)::before {
+      content: counter(workcell, decimal-leading-zero);
+      opacity: 0.68;
+      font-size: 10px;
+      margin-right: 5px;
+    }
+    #roomTabs [aria-pressed="true"],
+    #roomPause {
+      color: white;
+      background: #007e79;
+    }
+    #roomCaption {
+      font-size: 13px;
+      line-height: 1.65;
+      color: #265473;
+    }
+    #roomUnit {
+      font-variant-numeric: tabular-nums;
+    }
+    #roomControls {
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    #roomControls strong {
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+    #roomStatus::before {
+      display: none;
+    }
+    #roomReturn {
+      color: #006a68;
+      background: #d9f5f1;
+    }
+    #roomOpen {
+      flex-basis: 100%;
+    }
+    @media (max-width: 670px) {
+      #views {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      #views button:last-child {
+        grid-column: span 2;
+      }
+      #roomUnit {
+        display: none;
+      }
+      #roomControls {
+        gap: 4px;
+      }
+    }
+    #gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin: 10px 0;
+    }
+    #gallery button {
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      background: #dbe6ed;
+      aspect-ratio: 1.6;
+    }
+    #gallery img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    #gallery span {
+      font-size: 11px;
+      background: #0d223fc9;
+      color: white;
+      position: absolute;
+      left: 5px;
+      bottom: 5px;
+      border-radius: 6px;
+      padding: 3px 6px;
+    }
+    #qcState {
+      font-size: 12px;
+      color: #087866;
+      font-weight: 600;
+    }
+    #qcState.reject {
+      color: #bf4a21;
+    }
+    #viewer {
+      width: min(690px, 96vw);
+    }
+    #viewer .spread,
+    #roomInspection .spread {
+      justify-content: space-between;
+    }
+    #bigPhoto {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      border-radius: 14px;
+      background: #dce7f1;
+    }
+    #roomInspection {
+      border-top: 1px solid #cddce8;
+      margin-top: 14px;
+      padding-top: 12px;
+    }
+    #roomInspection small {
+      color: #64788c;
+      font-size: 12px;
+    }
+    #roomInspection b {
+      font-size: 13px;
+    }
+    #roomInspection .row {
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    #gallery button {
+      border-radius: 12px;
+    }
   </style>
   <header>
     <span class="logo"
@@ -1731,8 +1877,9 @@
         /></svg></span
     ><b>栈场</b><small>仓库运行看板</small
     ><span class="right live" id="live">模拟运行中</span
-    ><button id="journey">托盘追踪</button
-    ><button id="tour">▶ 自动巡览</button>
+    ><span class="right live" id="roomStatus">实验室运行中</span>
+    <button id="roomReturn">返回园区</button>
+    <button id="journey">托盘追踪</button><button id="tour">▶ 自动巡览</button>
   </header>
   <main>
     <article>
@@ -1756,7 +1903,18 @@
         </div>
       </div>
       <div id="shotLabel" hidden><b></b><small></small></div>
-      <footer>
+      <footer id="roomControls">
+        <button id="roomPause">暂停实验</button>
+        <strong id="roomClock"></strong>
+        <span id="roomUnit"></span>
+        <select id="roomRate" class="right" aria-label="实验室运行速度">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
+      </footer>
+      <footer id="warehouseControls">
         <button id="pause">暂停</button><b id="clock"></b
         ><span id="shift"></span
         ><select class="right" id="speed" aria-label="模拟速度">
@@ -1807,6 +1965,7 @@
         ><button id="robotOpen">机器人中心 ›</button>
         <button id="goFashion">服装拣选 ›</button
         ><button id="goHall">箱式 AS/RS ›</button>
+        <button id="roomOpen">D 栋 · 独立机器人实验室 ›</button>
       </div>
       <button id="towerEnter">运营控制塔　›</button
       ><button id="eastEnter">东区发运　›</button>
@@ -1834,6 +1993,22 @@
           <h3>在环订单</h3>
           <div id="pickOrders"></div>
           <button id="fashionLog">查询服装装车单 ›</button>
+        </div>
+        <div id="roomUI" hidden>
+          <div class="campusCard">
+            <small>实验箱数 · 含预跑</small>
+            <b id="roomTotals"></b>
+          </div>
+          <div id="roomTabs"></div>
+          <div id="roomCaption"></div>
+          <div id="roomInspection" hidden>
+            <div class="row spread">
+              <b>最近质检</b><span id="qcState"></span>
+            </div>
+            <div id="gallery"></div>
+            <small id="qcLabel"></small>
+            <br /><small>模拟照片 · 点击放大与保存</small>
+          </div>
         </div>
         <div id="networkUI" hidden>
           <div class="networkOps">
@@ -2066,6 +2241,16 @@
     <p id="inspect">点击货位查看关联托盘</p>
     <h2>最近 12 条作业记录</h2>
     <div id="records"></div>
+  </dialog>
+  <dialog id="viewer">
+    <div class="row spread">
+      <h2 id="photoName"></h2>
+      <button id="closePhoto">关闭</button>
+    </div>
+    <img id="bigPhoto" alt="质检视图" />
+    <div class="row spread">
+      <small id="photoResult"></small><a id="saveShot" download>保存 PNG ↓</a>
+    </div>
   </dialog>
   <!--APP-->
 </html>

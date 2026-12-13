@@ -16,6 +16,7 @@ const poses = [
   "主楼",
   "连廊",
   "机器人",
+  "实验室",
 ];
 const shots = [
   [63, 7, 45, 102, 6, 51, 119],
@@ -31,9 +32,10 @@ const shots = [
   [38, 1, -23, 26, -6, 54, 30],
   [48, 6, 57, 24, 9, 51, 29],
   [123, 19, 16, 46, 12, 33, 51],
-  [18, 2, 3, 49, 10, 50, 65],
+  [18, 2, 12, 56, 6, 48, 65],
   [76, 7, 40, 16, -21, 34, 20],
   [117, 2, 104, 41, 5, 54, 54],
+  [2, 1, 58, 16, 10, 47, 24],
 ];
 function shot(i, d) {
   if (i === 13 && $("mount").clientWidth < $("mount").clientHeight * 0.8)
@@ -84,6 +86,7 @@ function view(i, d = null, auto = false) {
   if (!auto) tourState(false);
   watchedBox = null;
   mode = i;
+  labRoom.select(i === 16);
   selectedLane = -1;
   shippingPanel();
   outboundPanel();
@@ -141,6 +144,7 @@ function view(i, d = null, auto = false) {
           "主楼总览",
           "双向连廊",
           "C 栋机器人中心",
+          "D 栋机器人实验室",
         ][i];
   $("legend").textContent =
     d != null
@@ -162,6 +166,7 @@ function view(i, d = null, auto = false) {
           "收货、上架与发运",
           "A 栋 ⇄ B 栋 · 纸箱直存",
           "攀爬、穿梭、扫码与翻盘投递",
+          "独立测试间 · 10 个工位",
         ][i];
   if (follow) {
     $("title").textContent = "RC-02 跟拍";
@@ -260,10 +265,11 @@ const pins = [
   [12, 123, 40, 18],
   [14, 77, 7, 41],
   [15, 117, 8, 102],
+  [16, 2, 5, 58],
 ].map(([i, x, y, z]) => {
   const b = btn("mount", poses[i] + "  ›", () => view(i));
   b.className = "pin";
-  return { b, v: new THREE.Vector3(x, y, z) };
+  return { i, b, v: new THREE.Vector3(x, y, z) };
 });
 function zoom(f) {
   tourState(false);
@@ -368,17 +374,18 @@ function paintCamera() {
     renderer.shadowMap.needsUpdate = true;
     lastShadow = stampMs;
   }
+  const viewport = labRoom.paint(story ? -1 : mode, stampMs, a, span);
   if (mode === 12 && !story) paintSection();
-  else renderer.render(scene, cam);
-  for (const { b, v } of pins) {
+  else renderer.render(viewport, cam);
+  for (const { i, b, v } of pins) {
     const p = v.clone().project(cam);
     b.hidden =
       !!tracked ||
       !!drag ||
       performance.now() < moving - 60 ||
       (mode !== 0 && mode !== 5 && mode !== 13) ||
-      (mode === 13 && (v.z > 45 || v.x > 74)) ||
-      (mode !== 13 && v.x < 80 && ![2, 6, 32, 57, 41].includes(v.z)) ||
+      (mode === 13 && i !== 16 && (v.z > 45 || v.x > 74)) ||
+      (mode !== 13 && v.x < 80 && ![6, 2, 4, 11, 14, 16].includes(i)) ||
       Math.abs(p.x) > 0.82 ||
       Math.abs(p.y) > 0.83;
     if (!b.hidden) {

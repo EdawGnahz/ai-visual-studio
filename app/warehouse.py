@@ -5,6 +5,14 @@ from pathlib import Path
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 
 
+LAB_TOOLS = ("model", "geometry")
+LAB_INTERIOR = ("scene", "machines", "products", "inspection")
+
+
+def _scripts(folder: str, names) -> str:
+    return "\n".join((FRONTEND / folder / f"{name}.js").read_text("utf8") for name in names)
+
+
 @lru_cache(maxsize=1)
 def warehouse_html() -> str:
     folder = FRONTEND / "warehouse"
@@ -24,8 +32,11 @@ def warehouse_html() -> str:
         source = FRONTEND / "vendor" / name
         notice = (source / license_name).read_text("utf8").replace("*/", "* /")
         engine += "\n;/*" + notice + "*/\n" + (source / script).read_text("utf8")
-    scripts = ["layout", "fulfillment", "sorter", "yard", "fleet-art", "shipping", "outbound", "inventory", "dispatch", "routes", "ledger", "dashboard", "story", "activity", "shipping-panel", "mezzanine", "outbound-panel", "east", "tower", "automation", "network", "asrs", "fashion", "campus", "robot-floor", "network-panel", "control", "dispatch-board", "video", "film", "viewer"]
-    code = "\n".join((folder / f"{name}.js").read_text(encoding="utf8") for name in scripts)
+    scripts = ["layout", "fulfillment", "sorter", "yard", "fleet-art", "shipping", "outbound", "inventory", "dispatch", "routes", "ledger", "dashboard", "story", "activity", "shipping-panel", "mezzanine", "outbound-panel", "east", "tower", "automation", "network", "asrs", "fashion", "campus", "robot-floor", "network-panel", "control", "dispatch-board", "video", "film", "room", "viewer"]
+    code = _scripts("warehouse", scripts)
+    # The lab runs in its own scope. Its detailed equipment is built on first entry.
+    code = code.replace("/*LAB_TOOLS*/", _scripts("lab", LAB_TOOLS))
+    code = code.replace("/*LAB_INTERIOR*/", _scripts("lab", LAB_INTERIOR))
     body = f"<script>/*{license_text}*/\n{engine}\n</script><script>\n{code}\n</script>"
     return (folder / "page.html").read_text(encoding="utf8").replace("<!--APP-->", body)
 
@@ -35,7 +46,6 @@ def lab_html() -> str:
     vendor = FRONTEND / "vendor/three"
     license_text = (vendor / "LICENSE").read_text("utf8")
     engine = (vendor / "three.min.js").read_text("utf8")
-    scripts = ["model", "scene", "machines", "viewer"]
-    code = "\n".join((folder / f"{n}.js").read_text("utf8") for n in scripts)
+    code = _scripts("lab", ("setup", *LAB_TOOLS, *LAB_INTERIOR, "viewer"))
     page = (folder / "page.html").read_text("utf8")
     return page.replace("<!--APP-->", f"<script>/*{license_text}*/\n{engine}</script><script>\n{code}\n</script>")

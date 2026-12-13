@@ -35,9 +35,13 @@ function serialArm(x, z, sensor = false) {
   const reach = sensor ? 2.07 : 1.99;
   return (p, look) => {
     head.position.set(...p);
-    if (look) head.lookAt(...look);
+    // Only lookAt takes a world target. The entire arm solves in its parent's frame.
+    if (look) head.lookAt(g.localToWorld(new THREE.Vector3(...look)));
     const tip = look
-      ? head.localToWorld(new THREE.Vector3(0, 0, -0.27)).toArray()
+      ? new THREE.Vector3(0, 0, -0.27)
+          .applyQuaternion(head.quaternion)
+          .add(head.position)
+          .toArray()
       : [p[0], p[1] + 0.43, p[2]];
     const direction = new THREE.Vector3(...tip).sub(new THREE.Vector3(...base));
     const length = direction.length();

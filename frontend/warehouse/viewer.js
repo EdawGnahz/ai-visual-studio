@@ -352,7 +352,7 @@ function frame(ts) {
   if (!paused) {
     advance(Math.max(0, (ts - prev) / 1000));
     render();
-  } else if (moving) {
+  } else if (moving || (mode === 16 && labRoom.playing)) {
     updateTrace();
     const finish = performance.now() >= moving;
     paintCamera();
@@ -361,36 +361,21 @@ function frame(ts) {
   prev = ts;
   requestAnimationFrame(frame);
 }
-view(
-  location.hash === "#bridge" ||
-    document.documentElement.dataset.start === "bridge"
-    ? 14
-    : location.hash === "#robots" ||
-        document.documentElement.dataset.start === "robots"
-      ? 15
-      : location.hash === "#asrs" ||
-          document.documentElement.dataset.start === "asrs"
-        ? 12
-        : location.hash === "#fashion" ||
-            document.documentElement.dataset.start === "fashion"
-          ? 11
-          : location.hash === "#yard" ||
-              document.documentElement.dataset.start === "yard"
-            ? 10
-            : location.hash === "#east" ||
-                document.documentElement.dataset.start === "east"
-              ? 9
-              : location.hash === "#rfid" ||
-                  document.documentElement.dataset.start === "rfid"
-                ? 8
-                : location.hash === "#outbound" ||
-                    document.documentElement.dataset.start === "outbound"
-                  ? 7
-                  : location.hash === "#shipping" ||
-                      document.documentElement.dataset.start === "shipping"
-                    ? 6
-                    : 0,
-);
+const entryViews = {
+  shipping: 6,
+  outbound: 7,
+  rfid: 8,
+  east: 9,
+  yard: 10,
+  fashion: 11,
+  asrs: 12,
+  bridge: 14,
+  robots: 15,
+  lab: 16,
+};
+const startView =
+  location.hash.slice(1) || document.documentElement.dataset.start;
+view(Object.hasOwn(entryViews, startView) ? entryViews[startView] : 0);
 if (
   location.hash === "#fleet" ||
   document.documentElement.dataset.start === "fleet"

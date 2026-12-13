@@ -86,7 +86,7 @@ function setupCampus() {
 }
 function campusPanel() {
   networkPanel();
-  document.body.classList.toggle("campus", [11, 12, 14, 15].includes(mode));
+  document.body.classList.toggle("campus", [11, 12, 14, 15, 16].includes(mode));
   $("fashionUI").hidden = mode !== 11;
   $("asrsUI").hidden = mode !== 12;
   if (mode === 11) {
