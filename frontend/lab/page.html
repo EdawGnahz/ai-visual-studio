@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>机器人实验室 · Motion Lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        14px/1.5 -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        "Microsoft YaHei",
+        sans-serif;
+      color: #142d41;
+      background: #edf2f6;
+      font-variant-numeric: tabular-nums;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+    }
+    button,
+    select {
+      border: 0;
+      border-radius: 11px;
+      background: #eaf0f4;
+      padding: 9px 13px;
+      font-weight: 600;
+      transition:
+        background 0.2s,
+        box-shadow 0.2s,
+        transform 0.2s;
+    }
+    button:hover {
+      background: #d8ebed;
+      transform: translateY(-1px);
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    button.active,
+    .primary {
+      color: white;
+      background: #123b46;
+    }
+    button.active:hover,
+    .primary:hover {
+      background: #125568;
+    }
+    button:focus-visible {
+      outline: 3px solid #199c93;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      height: 74px;
+      padding: 0 2vw;
+      background: #ffffffd9;
+      border-bottom: 1px solid #dde6ec;
+    }
+    header i {
+      font: 900 20px monospace;
+      display: grid;
+      place-items: center;
+      background: #112f41;
+      color: #74edde;
+      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+    }
+    header b {
+      font-size: 19px;
+      letter-spacing: -0.5px;
+    }
+    small {
+      color: #647d8d;
+      font-size: 12px;
+    }
+    header small {
+      letter-spacing: 1.5px;
+    }
+    #state {
+      margin-left: auto;
+      font-size: 12px;
+      color: #087665;
+      background: #dcf7ef;
+      padding: 6px 10px;
+      border-radius: 19px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 338px;
+      gap: 14px;
+      padding: 15px;
+      height: calc(100dvh - 74px);
+    }
+    article,
+    aside {
+      border-radius: 23px;
+      overflow: hidden;
+      border: 1px solid #dbe5ec;
+    }
+    article {
+      position: relative;
+      background: radial-gradient(ellipse at 45% 38%, #fafcfe, #d3e1ec);
+      min-width: 0;
+    }
+    #stage,
+    #stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .hud {
+      position: absolute;
+      top: 21px;
+      left: 22px;
+      right: 20px;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .hud button,
+    #pins button {
+      pointer-events: auto;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 24px;
+      letter-spacing: -1px;
+    }
+    .hud small {
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #147f81;
+    }
+    #desc {
+      color: #537082;
+      font-size: 13px;
+    }
+    .hud .row,
+    footer,
+    .opt {
+      background: #ffffffed;
+      box-shadow: 0 7px 24px #25465d15;
+      backdrop-filter: blur(18px);
+      padding: 5px;
+      border-radius: 15px;
+    }
+    .hud button,
+    .opt button {
+      background: transparent;
+      padding: 8px;
+    }
+    footer {
+      position: absolute;
+      bottom: 15px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+    }
+    footer strong {
+      font:
+        700 17px ui-monospace,
+        Consolas,
+        monospace;
+    }
+    #scrub {
+      accent-color: #058d88;
+      min-width: 50px;
+      flex: 1;
+    }
+    #pins {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    #pins button {
+      position: absolute;
+      translate: -50% -100%;
+      padding: 6px 10px;
+      background: #fffffff2;
+      box-shadow: 0 3px 14px #102f4333;
+      border-radius: 20px;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    #pins button:after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      height: 11px;
+      width: 2px;
+      background: #fff;
+    }
+    #pins b {
+      color: #088d84;
+      margin-right: 4px;
+    }
+    aside {
+      overflow: auto;
+      background: #fff;
+      padding: 18px;
+      scrollbar-width: thin;
+    }
+    h2 {
+      font-size: 16px;
+    }
+    h3 {
+      font-size: 14px;
+    }
+    section + section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e1e9ee;
+    }
+    #metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: linear-gradient(119deg, #102e46, #10525d);
+      border-radius: 16px;
+      padding: 14px 5px;
+      color: white;
+      text-align: center;
+      margin-top: 12px;
+    }
+    #metrics small {
+      display: block;
+      color: #bbd9e0;
+    }
+    #metrics strong {
+      font-size: 22px;
+    }
+    #nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 10px;
+    }
+    #nav button {
+      text-align: left;
+      font-size: 13px;
+      padding: 9px 7px;
+    }
+    #nav b {
+      font: 600 12px monospace;
+      margin-right: 6px;
+      opacity: 0.7;
+    }
+    .spread {
+      justify-content: space-between;
+    }
+    #gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin: 10px 0;
+    }
+    #gallery button {
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      background: #dbe6ed;
+      aspect-ratio: 1.6;
+    }
+    #gallery img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    #gallery span {
+      font-size: 11px;
+      background: #0d223fc9;
+      color: white;
+      position: absolute;
+      left: 5px;
+      bottom: 5px;
+      border-radius: 6px;
+      padding: 3px 6px;
+    }
+    #qcState {
+      font-size: 12px;
+      color: #087866;
+      font-weight: 600;
+    }
+    #qcState.reject {
+      color: #bf4a21;
+    }
+    #focusQC {
+      color: #096c72;
+      background: #e3f6f4;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    #events {
+      font-size: 12px;
+      line-height: 2;
+      color: #547080;
+      white-space: pre-line;
+    }
+    dialog {
+      color: inherit;
+      border: 0;
+      border-radius: 22px;
+      padding: 18px;
+      width: min(670px, 94vw);
+      box-shadow: 0 20px 90px #142a5070;
+    }
+    dialog::backdrop {
+      background: #10243977;
+      backdrop-filter: blur(9px);
+    }
+    dialog img {
+      display: block;
+      width: 100%;
+      border-radius: 16px;
+      margin: 12px auto;
+    }
+    a {
+      color: #00786d;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    #tip {
+      position: absolute;
+      left: 20px;
+      bottom: 91px;
+      color: #345567;
+      font-size: 12px;
+      background: #ffffffdd;
+      border-radius: 11px;
+      padding: 7px 11px;
+    }
+    @media (max-width: 1010px) {
+      main {
+        grid-template-columns: minmax(0, 1fr) 290px;
+      }
+      aside {
+        padding: 12px;
+      }
+      header small,
+      #tip,
+      footer small {
+        display: none;
+      }
+      .hud {
+        left: 12px;
+        right: 12px;
+        top: 12px;
+      }
+      h1 {
+        font-size: 19px;
+      }
+      #desc {
+        max-width: 260px;
+      }
+      footer {
+        flex-wrap: wrap;
+      }
+    }
+    @media (max-width: 760px) {
+      header {
+        height: 60px;
+        padding: 0 10px;
+        gap: 6px;
+      }
+      header b {
+        font-size: 16px;
+      }
+      header i {
+        width: 31px;
+        height: 31px;
+      }
+      header button,
+      #state {
+        font-size: 11px;
+        padding: 7px;
+      }
+      main {
+        display: block;
+        height: auto;
+        padding: 7px;
+      }
+      article {
+        height: 62dvh;
+        min-height: 418px;
+      }
+      aside {
+        margin-top: 9px;
+        overflow: visible;
+      }
+      #pins button {
+        font-size: 9px;
+        padding: 5px 6px;
+      }
+      #nav {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      #nav button {
+        font-size: 12px;
+        padding: 9px 4px;
+      }
+      .hud .row {
+        gap: 1px;
+      }
+      .hud button {
+        padding: 6px;
+      }
+      #desc {
+        font-size: 11px;
+        max-width: 195px;
+      }
+      footer {
+        gap: 4px;
+        left: 7px;
+        right: 7px;
+        bottom: 8px;
+        padding: 6px;
+      }
+      footer button,
+      footer select {
+        font-size: 12px;
+        padding: 7px;
+      }
+      footer strong {
+        font-size: 14px;
+      }
+      #next {
+        display: none;
+      }
+    }
+    .hud > div:first-child {
+      padding: 9px 13px;
+      background: #f7fbffe6;
+      border-radius: 15px;
+      backdrop-filter: blur(12px);
+    }
+    @media (max-width: 760px) {
+      .hud > div:first-child {
+        padding: 6px;
+      }
+      .hud small {
+        display: none;
+      }
+    }
+  </style>
+  <header>
+    <i>◈</i><b>机器人实验室</b><small>MOTION LAB　/　独立仿真</small
+    ><span id="state">● 运行中</span><button id="home">全景</button
+    ><button id="tour" class="primary">自动巡览</button>
+  </header>
+  <main>
+    <article>
+      <div id="stage"></div>
+      <div id="pins"></div>
+      <div class="hud">
+        <div>
+          <small id="eyebrow"></small>
+          <h1 id="title"></h1>
+          <p id="desc"></p>
+        </div>
+        <div class="row">
+          <button id="minus" aria-label="缩小">－</button
+          ><button id="plus" aria-label="放大">＋</button
+          ><button id="reset" aria-label="还原镜头">↺</button>
+        </div>
+      </div>
+      <div id="tip">拖动旋转 · 滚轮缩放 · 选择工位查看动作</div>
+      <footer>
+        <button class="primary" id="play">暂停</button
+        ><strong id="time"></strong><small>当前节拍</small
+        ><input
+          type="range"
+          id="scrub"
+          aria-label="当前节拍进度"
+          min="0"
+          max="999"
+          value="0"
+        /><select id="rate" aria-label="速度">
+          <option value=".25">0.25×</option>
+          <option value=".5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option></select
+        ><button id="next">下一件</button>
+      </footer>
+    </article>
+    <aside>
+      <section>
+        <div class="row spread">
+          <h2>作业概览</h2>
+          <small>本次模拟 · 含预跑</small>
+        </div>
+        <div id="metrics"></div>
+      </section>
+      <section>
+        <div class="row spread">
+          <h2>视觉质检</h2>
+          <button id="focusQC">机械臂 ›</button>
+        </div>
+        <div id="gallery"></div>
+        <div class="row spread">
+          <small id="qcLabel"></small><span id="qcState"></span>
+        </div>
+        <small>最近完成的四张模拟照片 · 点击放大与保存</small>
+      </section>
+      <section>
+        <h2>作业工位</h2>
+        <div id="nav"></div>
+      </section>
+      <section>
+        <h3>最近动作</h3>
+        <div id="events"></div>
+        <small>演示规则 · 每 11 件模拟 1 件外观异常</small>
+      </section>
+    </aside>
+  </main>
+  <dialog id="viewer">
+    <div class="row spread">
+      <h2 id="photoName"></h2>
+      <button id="closePhoto">关闭</button>
+    </div>
+    <img id="bigPhoto" alt="质检视图" />
+    <div class="row spread">
+      <small id="photoResult"></small><a id="saveShot" download>保存 PNG ↓</a>
+    </div>
+  </dialog>
+  <!--APP-->
+</html>

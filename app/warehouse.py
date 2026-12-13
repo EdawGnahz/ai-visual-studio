@@ -28,3 +28,14 @@ def warehouse_html() -> str:
     code = "\n".join((folder / f"{name}.js").read_text(encoding="utf8") for name in scripts)
     body = f"<script>/*{license_text}*/\n{engine}\n</script><script>\n{code}\n</script>"
     return (folder / "page.html").read_text(encoding="utf8").replace("<!--APP-->", body)
+
+@lru_cache(maxsize=1)
+def lab_html() -> str:
+    folder = FRONTEND / "lab"
+    vendor = FRONTEND / "vendor/three"
+    license_text = (vendor / "LICENSE").read_text("utf8")
+    engine = (vendor / "three.min.js").read_text("utf8")
+    scripts = ["model", "scene", "machines", "viewer"]
+    code = "\n".join((folder / f"{n}.js").read_text("utf8") for n in scripts)
+    page = (folder / "page.html").read_text("utf8")
+    return page.replace("<!--APP-->", f"<script>/*{license_text}*/\n{engine}</script><script>\n{code}\n</script>")
