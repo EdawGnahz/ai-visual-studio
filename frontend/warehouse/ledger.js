@@ -82,15 +82,3 @@ dialog.onclose = () => {
   paused = wasPaused;
   prev = performance.now();
 };
-function updateLedger() {
-  const used = stock.cells.filter((c) => c.stored !== null).length;
-  const held = stock.cells.filter(
-    (c) => c.id !== null && c.stored === null,
-  ).length;
-  const free = stock.cells.length - used - held;
-  $("inventory").innerHTML =
-    stat("在库 / 总货位", used + " / " + stock.cells.length) +
-    stat("预留 / 空闲", held + " / " + free) +
-    stat("累计模拟出库", stock.shipped + " 托") +
-    (free === 0 ? "<small>满仓，待空位后继续分配</small>" : "");
-}

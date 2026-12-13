@@ -31,20 +31,7 @@ function pack(x, y, z) {
 function skid(p) {
   part("wood", p.x, p.y + 0.14, p.z, 1.37, 0.2, 1.05);
 }
-const poses = ["全仓", "收货区", "暂存区", "G1 通道门", "VNA 高位区", "俯视"];
-let mode = 0;
-poses.forEach((v, i) => {
-  let b = document.createElement("button");
-  b.textContent = v;
-  b.onclick = () => {
-    mode = i;
-    render();
-  };
-  $("views").append(b);
-});
-const events = [],
-  stat = (k, v) =>
-    '<div class="stat"><span>' + k + "</span><b>" + v + "</b></div>";
+let nextUI = 0;
 let now = 0,
   shiftDay = 1,
   minutes = 0,
@@ -68,7 +55,6 @@ function render() {
     vj = null,
     jj = [null, null, null],
     stacked = [0, 0, 0],
-    scannedToday = 0,
     storedToday = 0;
   for (const j of jobs) {
     if (j.vs >= shiftBase && j.vs <= t) storedToday++;
@@ -89,12 +75,17 @@ function render() {
     if (j.born > t) continue;
     if (j.vs <= t && !stock.has(j)) continue;
     let pos = position(j, t);
+    if (j.posted && mode !== 4 && mode !== 5) {
+      skid(pos);
+      part("carton", pos.x, pos.y + 0.675, pos.z, 1.25, 0.85, 0.99);
+      continue;
+    }
     if (j.jp !== undefined && j.jp <= t) skid(pos);
     for (let c of j.items) {
       if (c.a > t) continue;
       let age = t - c.a,
         side = j.s < 3 ? 0 : 1;
-      if (c.a + 0.5 <= t && c.a + 0.5 >= shiftBase) scannedToday++;
+
       if (age < 0.7) scan[j.d] = c;
       if (
         t >= c.pick &&
@@ -230,63 +221,26 @@ function render() {
     reach.position.x =
       1.61 * between(age, 4.6, 5.9) * (1 - between(age, 6.2, 6.8));
   }
-  let mount = $("mount"),
-    w = mount.clientWidth,
-    h = mount.clientHeight;
-  if (
-    renderer.domElement.clientWidth !== w ||
-    renderer.domElement.width !== Math.floor(w * renderer.getPixelRatio()) ||
-    renderer.domElement.height !== Math.floor(h * renderer.getPixelRatio())
-  )
-    renderer.setSize(w, h, false);
-  const targets = [
-      [0, 2, 15, 27],
-      [0, 1, -7, 10],
-      [0, 1, 6, 10],
-      [0, 1.5, 15, 7],
-      [0, 4, 32, 15],
-      [0, 0, 15, 32],
-    ],
-    v = targets[mode],
-    span = Math.max(v[3], (v[3] * 1.75) / (w / h));
-  cam.left = (-span * w) / h;
-  cam.right = -cam.left;
-  cam.top = span;
-  cam.bottom = -span;
-  cam.updateProjectionMatrix();
-  cam.position.set(
-    v[0] + (mode === 5 ? 0 : 32),
-    v[1] + (mode === 5 ? 60 : 38),
-    v[2] + (mode === 5 ? 0.01 : 22),
+
+  paintCamera();
+  const time = performance.now();
+  if (time < nextUI && !paused) return;
+  nextUI = time + 190;
+  dockRows.forEach((f, i) => f(stacked[i]));
+  opsRows[0](formed + waiting.filter((j) => j.full <= t).length + " 托");
+  opsRows[1](staged + " 托");
+  opsRows[2](
+    !rcj || t > rcj.rs + 4.1 ? "待取" : t < rcj.rs ? "载货穿门" : "空载返程",
   );
-  cam.lookAt(v[0], v[1], v[2]);
-  renderer.render(scene, cam);
-  [...$("views").children].forEach((b, i) =>
-    b.classList.toggle("active", i === mode),
+  opsRows[3](
+    !vj || t > vj.vs + 3.5 ? "待取" : t < vj.vs ? "巷内存放" : "返回交接位",
   );
-  $("docks").innerHTML = docks
-    .map((_, i) => stat("D0" + (i + 1) + "  线侧在码", stacked[i] + " 箱"))
-    .join("");
-  $("ops").innerHTML =
-    stat(
-      "满托待拉",
-      formed + waiting.filter((j) => j.full <= t).length + " 托",
-    ) +
-    stat("暂存待取", staged + " 托") +
-    stat(
-      "RC-02",
-      !rcj || t > rcj.rs + 4.1 ? "待取" : t < rcj.rs ? "载货穿门" : "空载返程",
-    ) +
-    stat(
-      "VNA-01",
-      !vj || t > vj.vs + 3.5 ? "待取" : t < vj.vs ? "巷内存放" : "返回交接位",
-    );
-  $("daily").innerHTML =
-    stat(
-      "已扫码",
-      cartons.filter((c) => c.a + 0.5 >= shiftBase && c.a + 0.5 <= t).length +
-        " 箱",
-    ) + stat("已上架", storedToday + " 托");
+  scanCount(
+    cartons.filter((c) => c.a + 0.5 >= shiftBase && c.a + 0.5 <= t).length,
+  );
+  putCount(storedToday);
+  $("progress").firstChild.style.transform = "scaleX(" + minutes / 540 + ")";
+  $("live").textContent = paused ? "已暂停" : night ? "夜间快进" : "模拟运行中";
   updateLedger();
   let m = night
     ? (1020 + Math.floor((night / 6) * 900)) % 1440
@@ -299,14 +253,6 @@ function render() {
     ":" +
     String(m % 60).padStart(2, "0");
   $("shift").textContent = night ? "夜间快进" : "08:00 – 17:00 日班";
-  $("legend").textContent = [
-    "三门收货 → 暂存 → G1 隔墙门 → VNA 巷道",
-    "随机分箱 · 18 个线侧托盘位",
-    "线尾至暂存区：5 个位距",
-    "暂存区后沿至 G1：5 个位距",
-    "6 排横向五层货架 · 3 条 VNA 巷道",
-    "俯视平面 · 两段间隔均为 5 个位距",
-  ][mode];
   document.body.classList.toggle("night", !!night);
 }
 // Retain in-flight work and the latest stored pallet in each location across shifts.
@@ -347,7 +293,9 @@ function advance(dt) {
 }
 $("pause").onclick = () => {
   paused = !paused;
-  $("pause").textContent = paused ? "继续运行" : "暂停";
+  nextUI = 0;
+  render();
+  $("pause").textContent = paused ? "继续" : "暂停";
   prev = performance.now();
 };
 $("speed").onchange = (e) => (speed = +e.target.value);
@@ -358,18 +306,23 @@ $("close").onclick = () => {
     night = 0.000001;
   }
   paused = false;
+  nextUI = 0;
   $("pause").textContent = "暂停";
   prev = performance.now();
   render();
 };
-let lastPaint = -1;
+
 function frame(ts) {
-  if (!paused) advance((ts - prev) / 1000);
-  prev = ts;
-  if (ts - lastPaint > 75) {
+  if (touring && ts >= nextCut && !dialog.open) tourStep(ts);
+  if (!paused) {
+    advance(Math.max(0, (ts - prev) / 1000));
     render();
-    lastPaint = ts;
+  } else if (moving) {
+    const finish = performance.now() >= moving;
+    paintCamera();
+    if (finish && performance.now() >= moving) moving = 0;
   }
+  prev = ts;
   requestAnimationFrame(frame);
 }
 render();

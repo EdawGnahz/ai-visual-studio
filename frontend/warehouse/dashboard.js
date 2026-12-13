@@ -1,0 +1,277 @@
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const poses = ["全仓", "收货", "暂存", "G1 通道", "VNA 高位", "俯视"];
+const shots = [
+  [0, 2, 15, 35, 48, 52, 36],
+  [0, 1, -7, 10, 12, 49, 16],
+  [0, 1, 6, 9, 17, 42, 17],
+  [0, 2, 15, 7, 15, 38, 9],
+  [0, 4, 32, 14, 26, 39, 18],
+  [0, 0, 15, 41, 0, 89.99, 17],
+];
+function shot(i, d) {
+  if (i === 0 && $("mount").clientWidth < $("mount").clientHeight * 0.8)
+    return { x: 0, y: 2, z: 15, size: 40, angle: 10, tilt: 57, width: 22 };
+  const [x, y, z, size, angle, tilt, width] = shots[i];
+  return d == null
+    ? { x, y, z, size, angle, tilt, width }
+    : { x: dockX(d), y: 1, z: -7, size: 7.8, angle: 22, tilt: 38, width: 6 };
+}
+let mode = 0,
+  focusDock = null,
+  touring = false,
+  nextCut = 0,
+  cut = 0,
+  moving = 0,
+  follow = false,
+  trackAt = 0;
+const lens = Ola(shot(0), 850),
+  mount = $("mount");
+const animateIn = (el) => {
+  if (!reduced.matches)
+    el.animate(
+      [
+        { opacity: 0.68, transform: "translateY(6px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 350, easing: "ease-out" },
+    );
+};
+function moveTo(target, ms = 850) {
+  const duration = reduced.matches ? 1 : ms;
+  lens.set(target, duration);
+  moving = performance.now() + duration + 50;
+}
+function tourState(value) {
+  touring = value;
+  if (!value) {
+    follow = false;
+    $("shotLabel").hidden = true;
+  }
+  $("tour").classList.toggle("active", value);
+  $("tour").textContent = value ? "■ 结束巡览" : "▶ 自动巡览";
+}
+function view(i, d = null, auto = false) {
+  if (!auto) tourState(false);
+  mode = i;
+  focusDock = d;
+  follow = i === 3 && d === -1;
+  if (follow) {
+    focusDock = d = null;
+    trackAt = performance.now() + 950;
+  }
+  moveTo(
+    follow
+      ? { ...shot(3), x: rc.position.x, z: rc.position.z, tilt: 54, size: 8 }
+      : shot(i, d),
+    auto ? 1450 : 850,
+  );
+  [...$("views").children].forEach((b, k) => {
+    b.classList.toggle("active", k === mode);
+    b.setAttribute("aria-pressed", k === mode);
+    if (k === mode)
+      b.scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+        behavior: "instant",
+      });
+  });
+  $("title").textContent =
+    d != null
+      ? "D0" + (d + 1) + " 收货口"
+      : ["仓库总览", "三门收货", "暂存区", "G1 通道", "VNA 高位区", "平面总览"][
+          i
+        ];
+  $("legend").textContent =
+    d != null
+      ? "左右各 3 个码托位 · 12 箱成托"
+      : [
+          "三门收货 → 暂存 → G1 → 高位上架",
+          "随机分箱 · 18 个线侧托盘位",
+          "距滚筒线末端 5 个托盘位",
+          "RC 叉车穿门转运至交接位",
+          "6 排五层货架 · 3 条窄巷道",
+          "拖动旋转 · 点击区域进入近景",
+        ][i];
+  if (follow) {
+    $("title").textContent = "RC-02 跟拍";
+    $("legend").textContent = "从暂存区穿过 G1，送至 VNA 交接位";
+  }
+  const label = $("shotLabel");
+  label.hidden = !auto && !follow;
+  label.firstChild.textContent =
+    (auto ? "0" + (cut + 1) + "   /   " : "") + $("title").textContent;
+  label.lastChild.textContent = $("legend").textContent;
+  if (!label.hidden && !reduced.matches)
+    label.animate(
+      [
+        { opacity: 0, translate: "0 14px" },
+        { opacity: 1, translate: "0 0" },
+      ],
+      { duration: 650 },
+    );
+  animateIn($("title").parentElement);
+}
+const tourShots = [[1, 0], [1], [2], [3, -1], [4], [5], [0]];
+function tourStep(ts) {
+  view(tourShots[cut][0], tourShots[cut][1] ?? null, true);
+  cut = (cut + 1) % tourShots.length;
+  nextCut = ts + 7200;
+}
+$("tour").onclick = () => {
+  tourState(!touring);
+  if (touring) {
+    cut = 0;
+    tourStep(performance.now());
+  }
+};
+function btn(parent, name, fn) {
+  let b = document.createElement("button");
+  b.textContent = name;
+  b.onclick = fn;
+  $(parent).append(b);
+  return b;
+}
+poses.forEach((p, i) => btn("views", p, () => view(i)));
+const pins = [
+  [1, 0, 3, -9],
+  [2, 0, 1, 6],
+  [4, 0, 9, 32],
+].map(([i, x, y, z]) => {
+  const b = btn("mount", poses[i] + "  ›", () => view(i));
+  b.className = "pin";
+  return { b, v: new THREE.Vector3(x, y, z) };
+});
+function zoom(f) {
+  tourState(false);
+  const k = Math.max(3, Math.min(48, lens.$size * f)) / lens.$size;
+  moveTo({ size: lens.$size * k, width: lens.$width * k }, 260);
+}
+$("plus").onclick = () => zoom(0.78);
+$("minus").onclick = () => zoom(1.28);
+$("reset").onclick = () => view(mode, focusDock);
+const surface = renderer.domElement;
+surface.onwheel = (e) => {
+  e.preventDefault();
+  zoom(Math.exp(Math.sign(e.deltaY) * 0.09));
+};
+let drag = null;
+surface.onpointerdown = (e) => {
+  tourState(false);
+  surface.setPointerCapture(e.pointerId);
+  drag = [e.clientX, e.clientY, lens.angle, lens.tilt];
+  moveTo({ angle: lens.angle, tilt: lens.tilt }, 90);
+};
+surface.onpointermove = (e) => {
+  if (drag)
+    moveTo(
+      {
+        angle: drag[2] - (e.clientX - drag[0]) * 0.36,
+        tilt: Math.min(
+          89.99,
+          Math.max(17, drag[3] + (e.clientY - drag[1]) * 0.23),
+        ),
+      },
+      100,
+    );
+};
+surface.onlostpointercapture = () => (drag = null);
+new ResizeObserver(
+  () => (moving = Math.max(moving, performance.now() + 150)),
+).observe(mount);
+function paintCamera() {
+  const w = mount.clientWidth,
+    h = mount.clientHeight;
+  if (!w || !h) return;
+  if (
+    surface.width !== Math.floor(w * renderer.getPixelRatio()) ||
+    surface.height !== Math.floor(h * renderer.getPixelRatio())
+  )
+    renderer.setSize(w, h, false);
+  if (follow && performance.now() > trackAt) {
+    trackAt = performance.now() + 85;
+    if (
+      Math.abs(lens.$x - rc.position.x) + Math.abs(lens.$z - rc.position.z) >
+      0.02
+    )
+      moveTo({ x: rc.position.x, z: rc.position.z }, 360);
+  }
+  const { x, y, z, size, angle, tilt, width } = lens,
+    span = Math.max(size, (width * h) / w),
+    a = (angle * Math.PI) / 180,
+    b = (tilt * Math.PI) / 180;
+  cam.left = (-span * w) / h;
+  cam.right = -cam.left;
+  cam.top = span - 0.025 * span;
+  cam.bottom = -span - 0.025 * span;
+  cam.updateProjectionMatrix();
+  cam.position.set(
+    x + 72 * Math.sin(a) * Math.cos(b),
+    y + 72 * Math.sin(b),
+    z + 72 * Math.cos(a) * Math.cos(b),
+  );
+  cam.lookAt(x, y, z);
+  renderer.render(scene, cam);
+  for (const { b, v } of pins) {
+    const p = v.clone().project(cam);
+    b.hidden =
+      !!drag ||
+      performance.now() < moving - 60 ||
+      (mode !== 0 && mode !== 5) ||
+      Math.abs(p.x) > 0.82 ||
+      Math.abs(p.y) > 0.83;
+    if (!b.hidden) {
+      b.style.left = ((1 + p.x) * w) / 2 + "px";
+      b.style.top = ((1 - p.y) * h) / 2 - 18 + "px";
+    }
+  }
+}
+function write(el, value) {
+  if (el.textContent !== String(value)) {
+    el.textContent = value;
+    animateIn(el);
+  }
+}
+function metric(id, key, i) {
+  const el =
+    i == null
+      ? document.createElement("div")
+      : btn(id, "", () => view(i, i === 3 ? -1 : null));
+  if (i == null) $(id).append(el);
+  el.className = "stat";
+  el.innerHTML = "<span>" + key + "</span><b></b>";
+  return (value) => write(el.lastElementChild, value);
+}
+const scanCount = metric("daily", "本班扫码 / 箱"),
+  putCount = metric("daily", "本班上架 / 托"),
+  opsRows = ["满托待拉", "暂存待取", "RC-02", "VNA-01"].map((s, i) =>
+    metric("ops", s + "  ›", i + 1),
+  );
+const dockRows = docks.map((_, d) => {
+  const el = btn("docks", "D0" + (d + 1) + "  ›", () => view(1, d));
+  el.insertAdjacentHTML(
+    "beforeend",
+    '<span class="meter"><i></i></span><b></b>',
+  );
+  return (n) => {
+    el.querySelector("i").style.transform = "scaleX(" + n / 72 + ")";
+    write(el.lastChild, n + " 箱");
+  };
+});
+const usedRow = metric("inventory", "在库 / 总计"),
+  heldRow = metric("inventory", "预留 / 空闲"),
+  outRow = metric("inventory", "累计模拟出库");
+function updateLedger() {
+  const used = stock.cells.filter((c) => c.stored !== null).length,
+    held = stock.cells.filter((c) => c.id !== null && c.stored === null).length,
+    free = stock.cells.length - used - held;
+  usedRow(used + " / " + stock.cells.length);
+  heldRow(held + " / " + free);
+  outRow(stock.shipped + " 托");
+  const percent = (100 * used) / stock.cells.length;
+  $("ring").style.setProperty("--fill", percent + "%");
+  write(
+    $("ring").firstChild,
+    free ? Math.floor(percent) + "%" : used === 360 ? "满仓" : "已分配",
+  );
+}
+view(0);

@@ -11,7 +11,9 @@ def warehouse_html() -> str:
     vendor = FRONTEND / "vendor/three"
     license_text = (vendor / "LICENSE").read_text(encoding="utf8")
     engine = (vendor / "three.min.js").read_text(encoding="utf8")
-    scripts = ["layout", "inventory", "dispatch", "routes", "ledger", "viewer"]
+    ola = FRONTEND / "vendor/ola"
+    engine += "\n;/*" + (ola / "LICENSE").read_text("utf8") + "*/\n" + (ola / "ola.min.js").read_text("utf8")
+    scripts = ["layout", "inventory", "dispatch", "routes", "ledger", "dashboard", "viewer"]
     code = "\n".join((folder / f"{name}.js").read_text(encoding="utf8") for name in scripts)
     body = f"<script>/*{license_text}*/\n{engine}\n</script><script>\n{code}\n</script>"
     return (folder / "page.html").read_text(encoding="utf8").replace("<!--APP-->", body)

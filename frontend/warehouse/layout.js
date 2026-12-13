@@ -1,17 +1,17 @@
 const $ = (id) => document.getElementById(id);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color("#344950");
+scene.background = null;
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
-  preserveDrawingBuffer: true,
+  alpha: true,
 });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $("mount").append(renderer.domElement);
 const cam = new THREE.OrthographicCamera(-18, 18, 10, -10, 0.1, 170);
-scene.add(new THREE.HemisphereLight(0xfffae8, 0xc1d1d8, 2.0));
-const sun = new THREE.DirectionalLight(0xffefcf, 2.4);
+scene.add(new THREE.HemisphereLight(0xf8fbff, 0xc1d1d8, 2.0));
+const sun = new THREE.DirectionalLight(0xfff7ee, 2.4);
 sun.position.set(-18, 30, 10);
 sun.castShadow = true;
 Object.assign(sun.shadow.camera, {
@@ -32,7 +32,7 @@ Object.assign(sun.shadow.camera, {
   bottom: -34,
   far: 100,
 });
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.normalBias = 0.027;
 scene.add(sun);
 const nearLabels = [];
@@ -91,7 +91,7 @@ function tag(
   scene.add(m);
   if (nearRow) nearLabels.push(m);
 }
-const steel = "#345664",
+const steel = "#315078",
   beam = "#da8543",
   wood = "#b68b58",
   tape = "#f1d4a3",
@@ -261,18 +261,25 @@ function rect(x, z, w, d, c) {
     box(x, 0.143, z + (sign * d) / 2, w, 0.015, 0.045, c);
   }
 }
-box(0, -0.7, 10, 240, 0.45, 240, "#344950");
-box(0, -0.25, 15, 31, 0.6, 60, "#566968");
-box(0, 0.07, 15, 30.85, 0.09, 59.85, "#b2b8a9");
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(140, 140),
+  new THREE.ShadowMaterial({ opacity: 0.16 }),
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.set(0, -0.57, 15);
+ground.receiveShadow = true;
+scene.add(ground);
+box(0, -0.25, 15, 31, 0.6, 60, "#647997");
+box(0, 0.07, 15, 30.85, 0.09, 59.85, "#c1cfde");
 for (let x = -15; x <= 15; x += 2)
-  box(x, 0.124, 15, 0.025, 0.012, 59.7, "#98a398");
+  box(x, 0.124, 15, 0.025, 0.012, 59.7, "#a3b6ca");
 for (let z = -14; z <= 44; z += 2)
-  box(0, 0.124, z, 30.7, 0.012, 0.025, "#98a398");
+  box(0, 0.124, z, 30.7, 0.012, 0.025, "#a3b6ca");
 const docks = [],
   rackSlots = [];
 for (let d = 0; d < 3; d++) {
   let x = dockX(d);
-  box(x, 2, -12.2, 8.52, 4, 0.2, "#88a49c");
+  box(x, 2, -12.2, 8.52, 4, 0.2, "#7996ba");
   box(x, 1.5, -12, 3.45, 3, 0.25, "#31444b");
   for (let k = 0; k < 3; k++)
     box(x, 2.95 - k * 0.21, -11.82, 3.4, 0.19, 0.08, "#c1c9ba");
