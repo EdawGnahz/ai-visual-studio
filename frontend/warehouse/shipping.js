@@ -1,4 +1,6 @@
-const shipping = new ShippingSorter(),
+const shipping = new ShippingSorter((tick, free, lanes) =>
+    outbound.step(tick, free, lanes),
+  ),
   annex = group(),
   frameSteel = "#263f60",
   cyan = "#1387ec",
@@ -49,7 +51,7 @@ annex.add(carriers);
 const packages = new THREE.InstancedMesh(
   geo,
   new THREE.MeshStandardMaterial({ roughness: 0.72 }),
-  1300,
+  1800,
 );
 packages.castShadow = packages.receiveShadow = true;
 packages.frustumCulled = carriers.frustumCulled = false;
@@ -92,7 +94,7 @@ for (const side of [-1, 1]) {
 }
 fixture(17.35, 2.53, 2, 0.32, 0.16, 1.75, cyan);
 fixture(17.35, 2.42, 2, 0.15, 0.06, 1.32, "#42f7c6");
-signboard("INDUCT", 17.2, 0.16, 3.5, 2.4, 0.65, frameSteel);
+signboard("RFID", 17.2, 0.16, 3.5, 2.4, 0.65, frameSteel);
 const laneModels = shipping.lanes.map((lane, index) => {
   const { x, z } = loopAt(lane.exit),
     dir = lane.live ? -1 : 1,
@@ -207,7 +209,7 @@ function destination(lane, m, n) {
 function renderShipping(t) {
   annex.visible = !story;
   if (story) return;
-  shipping.advance(t, shiftBase);
+
   packageIndex = 0;
   const clock = t / pitchTime;
   for (let k = 0; k < 48; k++) {
@@ -216,11 +218,7 @@ function renderShipping(t) {
     const item = shipping.carriers[k];
     if (item) cargo(p.x, 1.76, p.z, p.yaw, item.lane.live ? cyan : coral);
   }
-  for (let i = 1; i <= 3; i++) {
-    const slot = (shipping.tick + i) % 48;
-    if (!shipping.carriers[slot])
-      cargo(19 - (shipping.tick + i - clock) * 1.07, 1.71, 2, 0, "#fff3d5");
-  }
+  drawOutbound(t);
   for (const [i, lane] of shipping.lanes.entries()) {
     const m = laneModels[i],
       { x, z, color, dir, hand } = m;

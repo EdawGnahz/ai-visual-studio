@@ -9,6 +9,12 @@ const { ShippingSorter, loopAt } = vm.runInNewContext(
     "utf8",
   ) + "\n;({ShippingSorter,loopAt})",
 );
+function testRing() {
+  let id = 0;
+  return new ShippingSorter((tick, free, lanes) =>
+    free ? { lane: lanes[id % 6], id: id++ } : null,
+  );
+}
 function audit(s) {
   const all = [
     ...s.carriers.filter(Boolean),
@@ -22,7 +28,7 @@ function audit(s) {
   for (const l of s.lanes) assert.ok(l.flow.every((e) => e.item.lane === l));
 }
 test("closed loop and aligned live / pallet exits", () => {
-  const s = new ShippingSorter();
+  const s = testRing();
   for (let k = -48; k <= 48; k++) {
     assert.deepEqual(loopAt(k), loopAt(k + 48));
     const a = loopAt(k),
@@ -38,7 +44,7 @@ test("closed loop and aligned live / pallet exits", () => {
   }
 });
 test("blocked lanes recirculate, full ring stops induction, recovery conserves boxes", () => {
-  const s = new ShippingSorter();
+  const s = testRing();
   for (const l of s.lanes) l.open = false;
   s.advance(100, 0);
   audit(s);
@@ -58,7 +64,7 @@ test("blocked lanes recirculate, full ring stops induction, recovery conserves b
   audit(s);
 });
 test("single paused chute drains while other lanes keep running and shifts preserve WIP", () => {
-  const s = new ShippingSorter();
+  const s = testRing();
   s.lanes[1].open = false;
   s.advance(12, 0);
   const stop = s.lanes[1].count;

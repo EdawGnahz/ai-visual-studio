@@ -7,6 +7,8 @@ const poses = [
   "VNA 高位",
   "俯视",
   "出货分拣",
+  "2F 平台",
+  "RFID",
 ];
 const shots = [
   [15.5, 2, 15, 39, 17, 49, 41],
@@ -16,10 +18,14 @@ const shots = [
   [0, 4, 32, 14, 26, 39, 18],
   [15.5, 0, 15, 41, 0, 89.99, 33],
   [31, 1, 1.5, 23, 0, 59, 17],
+  [25, 4, 31, 19, 11, 54, 18],
+  [17.5, 1.8, 2, 5.2, -28, 39, 6],
 ];
 function shot(i, d) {
   if (i === 0 && $("mount").clientWidth < $("mount").clientHeight * 0.8)
     return { x: 15.5, y: 2, z: 15, size: 40, angle: 0, tilt: 60, width: 34 };
+  if (i === 7 && $("mount").clientWidth < $("mount").clientHeight * 0.8)
+    return { x: 25, y: 4, z: 31, size: 21, angle: 6, tilt: 55, width: 19 };
   const [x, y, z, size, angle, tilt, width] = shots[i];
   return d == null
     ? { x, y, z, size, angle, tilt, width }
@@ -65,6 +71,11 @@ function view(i, d = null, auto = false) {
   mode = i;
   selectedLane = -1;
   shippingPanel();
+  outboundPanel();
+  if (i === 7)
+    [...$("angles2").children].forEach((b, k) =>
+      b.classList.toggle("active", k === 0),
+    );
   focusDock = d;
   follow = i === 3 && d === -1;
   if (follow) {
@@ -99,18 +110,22 @@ function view(i, d = null, auto = false) {
           "VNA 高位区",
           "平面总览",
           "环形出货分拣",
+          "二楼钢平台",
+          "RFID 通道机",
         ][i];
   $("legend").textContent =
     d != null
       ? "左右各 3 个码托位 · 12 箱成托"
       : [
-          "三门收货 → 暂存 → G1 → 高位上架",
+          "三门收货 → VNA → 二楼 → 分拣",
           "随机分箱 · 18 个线侧托盘位",
           "距滚筒线末端 5 个托盘位",
           "RC 叉车穿门转运至交接位",
           "6 排五层货架 · 3 条窄巷道",
           "拖动旋转 · 点击区域进入近景",
           "Shipping Sorter · 48 个载盘",
+          "流利架拣箱 → 自动贴标 / 零件分拆",
+          "1F · 整箱读码后进入分拣环线",
         ][i];
   if (follow) {
     $("title").textContent = "RC-02 跟拍";
@@ -119,7 +134,8 @@ function view(i, d = null, auto = false) {
   const label = $("shotLabel");
   label.hidden = !auto && !follow;
   label.firstChild.textContent =
-    (auto ? "0" + (cut + 1) + "   /   " : "") + $("title").textContent;
+    (auto ? String(cut + 1).padStart(2, "0") + "   /   " : "") +
+    $("title").textContent;
   label.lastChild.textContent = $("legend").textContent;
   if (!label.hidden && !reduced.matches)
     label.animate(
@@ -131,7 +147,7 @@ function view(i, d = null, auto = false) {
     );
   animateIn($("title").parentElement);
 }
-const tourShots = [[1, 0], [1], [2], [3, -1], [4], [6], [5], [0]];
+const tourShots = [[1, 0], [1], [2], [3, -1], [4], [7], [8], [6], [5], [0]];
 function tourStep(ts) {
   view(tourShots[cut][0], tourShots[cut][1] ?? null, true);
   cut = (cut + 1) % tourShots.length;
@@ -184,6 +200,7 @@ const pins = [
   [2, 0, 1, 6],
   [4, 0, 9, 32],
   [6, 31, 2, 2],
+  [7, 27, 6, 31],
 ].map(([i, x, y, z]) => {
   const b = btn("mount", poses[i] + "  ›", () => view(i));
   b.className = "pin";
@@ -348,7 +365,7 @@ const dockRows = docks.map((_, d) => {
 });
 const usedRow = metric("inventory", "在库 / 总计"),
   heldRow = metric("inventory", "预留 / 空闲"),
-  outRow = metric("inventory", "累计模拟出库");
+  outRow = metric("inventory", "累计 VNA 出库");
 function updateLedger() {
   const used = stock.cells.filter((c) => c.stored !== null).length,
     held = stock.cells.filter((c) => c.id !== null && c.stored === null).length,

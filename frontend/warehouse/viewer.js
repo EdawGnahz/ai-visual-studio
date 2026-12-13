@@ -45,6 +45,7 @@ function render() {
   if (!story) {
     generate(now);
     stock.settle(jobs, t);
+    shipping.advance(t, shiftBase);
   }
   visibility(t);
   for (const d of Object.values(draws)) d.n = 0;
@@ -258,6 +259,7 @@ function render() {
   $("live").textContent = paused ? "已暂停" : night ? "夜间快进" : "模拟运行中";
   updateLedger();
   shippingPanel();
+  outboundPanel();
   let m = night
     ? (1020 + Math.floor((night / 6) * 900)) % 1440
     : 480 + Math.floor(minutes);
@@ -292,6 +294,7 @@ function advance(dt) {
       if (night >= 6) {
         generate(now);
         stock.settle(jobs, now);
+        shipping.advance(now, shiftBase);
         shiftDay++;
         shiftBase = now;
         minutes = 0;
@@ -360,10 +363,13 @@ function frame(ts) {
   requestAnimationFrame(frame);
 }
 view(
-  location.hash === "#shipping" ||
-    document.documentElement.dataset.start === "shipping"
-    ? 6
-    : 0,
+  location.hash === "#outbound" ||
+    document.documentElement.dataset.start === "outbound"
+    ? 7
+    : location.hash === "#shipping" ||
+        document.documentElement.dataset.start === "shipping"
+      ? 6
+      : 0,
 );
 render();
 bootComposition();

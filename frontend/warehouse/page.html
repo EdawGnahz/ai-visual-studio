@@ -944,6 +944,122 @@
         font-size: 11px;
       }
     }
+
+    #outLinks {
+      display: flex;
+      margin-bottom: 12px;
+      gap: 4px;
+    }
+    #outLinks button,
+    #outUI button:not(.active) {
+      background: #e8f1ff;
+      color: #135cca;
+    }
+    #outLinks button {
+      flex: 1;
+      padding: 10px 3px;
+      white-space: nowrap;
+      font-size: 13px;
+      margin: 0;
+    }
+    #outLinks button:first-child {
+      flex: 1.4;
+    }
+    .outbound #outLinks,
+    .outbound aside section + section,
+    .outbound #daily {
+      display: none;
+    }
+    #outUI button {
+      font-size: 12px;
+      margin: 3px 4px 3px 0;
+      padding: 9px 11px;
+    }
+    #angles2 {
+      margin-top: 12px;
+    }
+    #outUI p {
+      font-size: 13px;
+      margin: 7px 0;
+    }
+    #lineState,
+    #reads {
+      color: #00836f;
+    }
+    #outUI h3 {
+      font-size: 15px;
+      margin: 16px 0 7px;
+    }
+    #rfLog > button {
+      display: grid;
+      gap: 3px;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 6px;
+      background: #edf3fa;
+      font-size: 12px;
+    }
+    #rfLog > button:first-child {
+      background: #dbf6f2;
+      color: #006a61;
+    }
+    #rfLog b {
+      font-family: Consolas, monospace;
+      font-size: 14px;
+    }
+    @media (max-width: 1250px) {
+      #views button {
+        padding: 9px 6px;
+        font-size: 12px;
+      }
+    }
+    @media (max-width: 670px) {
+      #views {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      #views button {
+        font-size: 11px;
+        padding: 7px 6px;
+      }
+    }
+    #outUI #rfLog button {
+      width: 100%;
+      text-align: left;
+      position: relative;
+      border-radius: 13px;
+    }
+    #rfLog strong {
+      color: #036a74;
+      font-size: 11px;
+    }
+    #outUI #rfLog button:hover {
+      background: #d3e9ff;
+    }
+    #outUI #angles2[hidden] {
+      display: none;
+    }
+    @media (max-width: 670px) {
+      #views {
+        width: 96%;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 3px;
+        overflow: visible;
+        background: #f7fbffed;
+      }
+      #views button {
+        padding: 8px 0;
+        min-width: 0;
+      }
+      .replay #views,
+      .selection {
+        display: none;
+      }
+      #views button.active {
+        background: var(--blue);
+      }
+    }
   </style>
   <header>
     <span class="logo"
@@ -1020,12 +1136,26 @@
       </div>
     </article>
     <aside>
-      <button id="shipEnter">出货分拣　›</button>
+      <div id="outLinks">
+        <button id="deckEnter">2F 钢平台</button
+        ><button id="rfEnter">RFID</button
+        ><button id="shipEnter">分拣 ›</button>
+      </div>
 
       <section>
         <h1 id="title"></h1>
         <div id="legend"></div>
         <div id="daily"></div>
+        <div id="outUI" hidden>
+          <div id="angles2"></div>
+          <h3 id="lineState"></h3>
+          <p id="sum2"></p>
+          <p id="sum3"></p>
+          <button id="showRF"></button><button id="showLoop">环线 ›</button>
+          <h3>RFID 模拟读取　<span id="reads"></span></h3>
+          <small>累计数据含开班预跑 · 最近 12 次</small>
+          <div id="rfLog"></div>
+        </div>
         <div id="shipUI" hidden>
           <p id="shipStats"></p>
           <h3>Live Loading · 直装 <b id="liveTotal"></b></h3>
@@ -1034,7 +1164,7 @@
           <div id="palletLanes"></div>
           <button id="shipHome">查看整条环线</button>
           <p>
-            独立出货波次 ·
+            二楼整箱经 RFID 读码入环 ·
             暂停后在滑道内的箱子继续下滑。未分流的箱子随环线回流。
           </p>
         </div>
@@ -1054,7 +1184,8 @@
           <div id="inventory"></div>
         </div>
         <label
-          ><input type="checkbox" checked id="fifo" /> 85% 起模拟先进先出</label
+          ><input type="checkbox" checked id="fifo" /> VNA 自动出库 ·
+          先进先出</label
         ><button id="warehouseStock">查看货位与流水　›</button>
       </section>
     </aside>

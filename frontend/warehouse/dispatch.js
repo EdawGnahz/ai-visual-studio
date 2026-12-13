@@ -42,6 +42,7 @@ function generate(until) {
   while (step * 2.55 < until) {
     const base = step * 2.55;
     stock.settle(jobs, base);
+    shipping.advance(base, shiftBase);
     while (waiting.length && waiting[0].full <= base && stock.ready(base))
       dispatch(waiting.shift(), base);
     for (let d = 0; d < 3; d++) {

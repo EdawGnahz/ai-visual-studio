@@ -16,23 +16,35 @@ class Inventory {
     this.history.unshift({ time, action, code: cell.loc.code, id: cell.id });
     this.history.length = Math.min(this.history.length, 12);
   }
+  take(time) {
+    if (!this.auto) return null;
+    const first = this.cells.reduce(
+      (best, c) =>
+        c.stored !== null &&
+        c.stored <= time &&
+        (!best || c.stored < best.stored)
+          ? c
+          : best,
+      null,
+    );
+    if (!first) return null;
+    const source = { id: first.id, loc: first.loc };
+    this.record(time, "VNA 出库", first);
+    first.initial = false;
+    first.id = null;
+    first.stored = null;
+    first.release = time + 6 * pitchTime;
+    this.shipped++;
+    return source;
+  }
   ready(time) {
-    const occupied = this.cells.filter((c) => c.stored !== null);
-    if (this.auto && occupied.length >= Math.ceil(0.85 * this.cells.length)) {
-      const first = occupied.reduce((a, b) => (a.stored < b.stored ? a : b));
-      this.record(time, "模拟出库", first);
-      first.initial = false;
-      first.id = null;
-      first.stored = null;
-      this.shipped++;
-    }
-    return this.cells.some((c) => c.id === null);
+    return this.cells.some((c) => c.id === null && !(c.release > time));
   }
   reserve(id, time) {
     for (let i = 0; i < this.cells.length; i++) {
       const c = this.cells[this.cursor];
       this.cursor = (this.cursor + 1) % this.cells.length;
-      if (c.id !== null) continue;
+      if (c.id !== null || c.release > time) continue;
       c.id = id;
       this.record(time, "预留", c);
       return c.loc;

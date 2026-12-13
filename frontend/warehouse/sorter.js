@@ -1,5 +1,5 @@
 // One clock tick advances the closed loop by one carrier pitch.
-// Orders come from an independent outbound picking wave, not the FIFO demo.
+// The induction point accepts labeled cartons from the mezzanine.
 const carrierCount = 48,
   pitchTime = 0.6,
   loopLength = 32 + 8 * Math.PI;
@@ -26,8 +26,9 @@ function loopAt(slot) {
   };
 }
 class ShippingSorter {
-  constructor() {
-    this.tick = -61;
+  constructor(feed) {
+    this.feed = feed;
+    this.tick = -161;
     this.carriers = Array(carrierCount).fill(null);
     this.induced = 0;
     this.lanes = exits.map((exit, i) => ({
@@ -42,7 +43,6 @@ class ShippingSorter {
       last: -Infinity,
     }));
     this.day = -1;
-    this.advance(0, 0);
   }
   advance(t, base) {
     const end = Math.floor(t / pitchTime + 1e-8);
@@ -61,22 +61,24 @@ class ShippingSorter {
           item = this.carriers[k];
         if (item?.lane === lane) {
           if (lane.open && tick - lane.last >= 2) {
+            if (item.scan) item.scan.status = "滑道分流";
             this.carriers[k] = null;
             lane.last = tick;
             lane.flow.push({ item, start: tick, end: tick + 8 });
           } else if (tick * pitchTime >= base) lane.passed++;
         }
         if (lane.flow.length && lane.flow[0].end <= tick) {
-          lane.flow.shift();
+          const { item } = lane.flow.shift();
+          if (item.scan) item.scan.status = lane.live ? "已装车" : "已码托";
           lane.count++;
           if (tick * pitchTime >= base) lane.today++;
         }
       }
       const k = slot(0);
-      if (!this.carriers[k]) {
-        const id = this.induced++;
-        const index = (id * 5 + Math.floor(id / 6) * 2) % 6;
-        this.carriers[k] = { id, lane: this.lanes[index] };
+      const incoming = this.feed?.(tick, !this.carriers[k], this.lanes);
+      if (incoming) {
+        this.induced++;
+        this.carriers[k] = incoming;
       }
     }
   }
