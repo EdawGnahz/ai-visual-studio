@@ -73,19 +73,6 @@ const pickDecks = [0, 1].map((f) => {
         add(x, y + 1.23, z + sign * 1.77, 0.97, 2.46, 0.086, steel);
       for (let l = 0; l < 4; l++) {
         add(x, y + 0.16 + l * 0.61, z, 1.06, 0.09, 3.57, steel);
-        for (let k = 0; k < 4; k++) {
-          const p = z + (k - 1.5) * 0.85;
-          add(
-            x,
-            y + 0.41 + l * 0.61,
-            p,
-            0.92,
-            0.41,
-            0.76,
-            swatches[(k + b + 2 * l + r + f) % 6],
-          );
-          add(x + 0.47, y + 0.43 + l * 0.61, p, 0.025, 0.14, 0.34, "#faffff");
-        }
       }
     }
     for (let s of [-1, 1])
@@ -125,6 +112,56 @@ const pickDecks = [0, 1].map((f) => {
     for (let x of [28, 31, 34, 37.3])
       add(x, y + 0.016, z, 0.065, 0.02, 1.45, "#fff2ba");
   bakeParts(frame);
+  // One instanced stack and ticket per slot. The pick face is always the row nearest W01–W04.
+  const stacks = new THREE.InstancedMesh(
+      geo,
+      new THREE.MeshStandardMaterial(),
+      256,
+    ),
+    tickets = new THREE.InstancedMesh(geo, material("#fffefe"), 256);
+  for (const m of [stacks, tickets]) {
+    m.castShadow = m.receiveShadow = true;
+    m.frustumCulled = false;
+    level.add(m);
+  }
+  const last = Array(256).fill(-1);
+  level.userData.refreshBins = () => {
+    let changed = false;
+    for (let v = 0; v < 64; v++) {
+      const c = apparel.inventory.cells[64 * f + v];
+      const z = 52 + c.bench * 4 + (c.size - 1.5) * 0.85;
+      for (let r = 0; r < 4; r++) {
+        const index = v * 4 + r,
+          count = r === 3 ? c.face : Math.max(0, Math.min(6, c.back - r * 6));
+        const labeled =
+          r === 3 && skuTarget?.floor === f && skuTarget?.bench === c.bench;
+        const state = labeled ? 10 + count : count;
+        if (last[index] === state) continue;
+        last[index] = state;
+        changed = true;
+        const h = count * 0.07,
+          x = 26.5 + 3 * r,
+          center = y + 0.21 + 0.61 * c.color + h / 2;
+        shipPart(stacks, index, x, center, z, 0.92, h, 0.76);
+        shipPart(
+          tickets,
+          index,
+          x + 0.47,
+          center,
+          z,
+          0.025,
+          labeled ? 0 : Math.min(h * 0.66, 0.14),
+          0.34,
+        );
+        stacks.setColorAt(index, tone.set(garmentPaint[c.color]));
+      }
+    }
+    if (changed) {
+      stacks.instanceMatrix.needsUpdate =
+        tickets.instanceMatrix.needsUpdate = true;
+      stacks.instanceColor.needsUpdate = true;
+    }
+  };
   return level;
 });
 const ringRadius = 10 / Math.PI;
@@ -209,24 +246,156 @@ function shirt(x, y, z, k, r = 0) {
     );
     packages.setColorAt(packageIndex++, tone.set(col));
   }
-  piece(0, 0, 0.049, 0.53, 0.79, swatches[k]);
-  piece(0, -0.19, 0.054, 0.87, 0.29, swatches[k]);
+  piece(0, 0, 0.049, 0.53, 0.79, garmentPaint[k]);
+  piece(0, -0.19, 0.054, 0.87, 0.29, garmentPaint[k]);
   piece(0, -0.313, 0.062, 0.17, 0.15, "#f2f6ff");
   piece(0.12, -0.096, 0.069, 0.102, 0.07, "#fffaf4");
 }
+// A single, reusable texture labels the four-by-four section in local shelf coordinates.
+const rackLegend = (() => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1536;
+  canvas.height = 1280;
+  const ctx = canvas.getContext("2d"),
+    map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const plane = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.84, 3.2),
+    new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
+  );
+  plane.rotation.y = Math.PI / 2;
+  plane.visible = false;
+  fashion.add(plane);
+  let previous = "";
+  function update(target) {
+    plane.visible = !!target;
+    if (!target) return;
+    const start = target.i - (target.i % 16);
+    const group = apparel.inventory.cells.slice(start, start + 16);
+    const key =
+      target.i +
+      "/" +
+      group.map((c) => c.face + ":" + apparel.inventory.available(c)).join(",");
+    if (key === previous) return;
+    previous = key;
+    plane.position.set(
+      36.1,
+      deck + target.floor * 5 + 1.32,
+      52 + target.bench * 4,
+    );
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#173454";
+    ctx.fillRect(52, 40, 1432, 120);
+    ctx.fillStyle = "#ffffff";
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.font = "bold 65px Arial,Microsoft YaHei";
+    ctx.fillText(
+      target.slot.slice(0, 6) + "   /   " + apparelStyles[target.bench],
+      114,
+      100,
+    );
+    ctx.fillStyle = "#a5d9ff";
+    ctx.textAlign = "right";
+    ctx.font = "bold 48px Arial,Microsoft YaHei";
+    ctx.fillText("尺码  ·  可用件数", 1420, 100);
+    ctx.textAlign = "center";
+    for (const c of group) {
+      const x = 768 + (1.5 - c.size) * 340,
+        y = (2.92 - 0.46 - 0.61 * c.color) * 400;
+      ctx.fillStyle = c === target ? "#ffbf34" : "#f5f8fc";
+      ctx.fillRect(x - 100, y - 37, 200, 74);
+      ctx.fillStyle = "#183549";
+      ctx.font = "bold 48px Arial";
+      ctx.fillText(
+        apparelSizes[c.size] + "  ·  " + apparel.inventory.available(c),
+        x,
+        y + 2,
+      );
+    }
+    map.needsUpdate = true;
+  }
+  function hit(event) {
+    const rect = surface.getBoundingClientRect(),
+      ray = new THREE.Raycaster();
+    ray.setFromCamera(
+      {
+        x: (2 * (event.clientX - rect.left)) / rect.width - 1,
+        y: 1 - (2 * (event.clientY - rect.top)) / rect.height,
+      },
+      cam,
+    );
+    const uv = ray.intersectObject(plane, false)[0]?.uv;
+    if (!uv) return null;
+    const col = Math.round(1.5 + ((0.5 - uv.x) * 3.84) / 0.85);
+    const row = Math.round((uv.y * 3.2 - 0.74) / 0.61);
+    if (col < 0 || col > 3 || row < 0 || row > 3) return null;
+    return Math.floor(skuTarget.i / 16) * 16 + row * 4 + col;
+  }
+  return { update, hit };
+})();
 function drawFashion(t) {
   const visible = [0, 5, 11].includes(mode);
   fashion.visible = visible;
   if (!visible) return;
   pickDecks[1].visible = fashionFloor !== 0;
+  pickDecks[0].visible = fashionFloor !== 1;
+  for (const level of pickDecks)
+    if (level.visible) level.userData.refreshBins();
+  rackLegend.update(skuTarget);
+  if (skuTarget) {
+    const c = skuTarget,
+      y = deck + 5 * c.floor,
+      z = 52 + 4 * c.bench;
+    eastPart(34.95, y + 1.26, z, 0.09, 2.48, 3.58, "#203348");
+    for (let k = 1; k < 4; k++)
+      eastPart(35.53, y + 1.28, z + 0.85 * (k - 2), 1.06, 2.44, 0.04, steel);
+    for (let i = 0; i < 16; i++) {
+      const slot = apparel.inventory.cells[Math.floor(c.i / 16) * 16 + i];
+      for (let j = 1; j < slot.face; j++)
+        eastPart(
+          35.972,
+          y + 0.21 + slot.color * 0.61 + j * 0.07,
+          z + (slot.size - 1.5) * 0.85,
+          0.016,
+          0.009,
+          0.73,
+          "#183554",
+        );
+    }
+  }
+  for (const c of apparel.inventory.cells) {
+    if (!pickDecks[c.floor].visible) continue;
+    const z = 52 + 4 * c.bench + (c.size - 1.5) * 0.85,
+      y = deck + 5 * c.floor + 0.46 + c.color * 0.61;
+    if (c === skuTarget || c.held || c.moving || c.count) {
+      const col =
+        c === skuTarget
+          ? "#ffb51c"
+          : c.count
+            ? "#c86ffa"
+            : c.moving
+              ? "#27dbea"
+              : "#6dfe8b";
+      for (const sign of [-1, 1]) {
+        eastPart(36.06, y + sign * 0.258, z, 0.056, 0.046, 0.84, col);
+        eastPart(36.06, y, z + sign * 0.395, 0.056, 0.516, 0.045, col);
+      }
+    }
+  }
   const lower = fashionFloor !== 1;
   for (const { w, f, b, y, z } of workTeams) {
     const task = apparel.active.find(
       (o) => o.floor === f && o.bench === b && t - o.start < 24,
     );
     const age = task ? t - task.start : 23.99;
-    const walk = smooth(between(age, 2, 9)) - smooth(between(age, 15, 22));
-    w.g.position.set(36.62 + 1.69 * walk, y, z + 0.39);
+    const walk = smooth(between(age, 3, 9)) - smooth(between(age, 15, 22));
+    const reach = smooth(between(age, 0, 2)) - smooth(between(age, 3, 9));
+    w.g.position.set(
+      36.62 + 1.69 * walk,
+      y,
+      z + 0.39 + reach * ((task ? task.cell.size : 1) - 1.5) * 0.85,
+    );
     w.g.rotation.y =
       -Math.PI / 2 -
       Math.PI * (smooth(between(age, 1, 3)) - smooth(between(age, 14, 16)));
@@ -254,12 +423,22 @@ function drawFashion(t) {
       r = 0;
     if (o.floor === 1 && fashionFloor === 0 && a < 31) continue;
     if (!lower && (o.floor !== 1 || a >= 29)) continue;
+    if (a < 3) continue;
     if (a < 12) {
+      const reach = smooth(between(a, 3, 5)),
+        walk = smooth(between(a, 3, 9));
       x =
-        lerp(35.9, 36.62, smooth(between(a, 0, 2))) +
-        1.69 * smooth(between(a, 2, 9)) +
+        lerp(35.94, 36.62, reach) +
+        1.69 * walk +
         1.12 * smooth(between(a, 9, 12));
-      y += 0.15 * Math.sin((a / 12) * Math.PI);
+      z += (o.cell.size - 1.5) * 0.85 * (1 - walk);
+      y =
+        lerp(
+          deck + 5 * o.floor + 0.29 + 0.61 * o.cell.color + o.cell.face * 0.07,
+          y,
+          reach,
+        ) +
+        0.15 * Math.sin(walk * Math.PI);
     } else if (a < 28) {
       const out = 28 - (station - 49);
       x = lerp(39.43, 41, between(a, out - 2, out));
@@ -289,6 +468,6 @@ function drawFashion(t) {
         z = lerp(68, 25.5, between(s, 53, 66));
       }
     }
-    shirt(x, y, z, o.lane, r);
+    shirt(x, y, z, o.cell.color, r);
   }
 }

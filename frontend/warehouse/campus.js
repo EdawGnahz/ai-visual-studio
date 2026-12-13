@@ -6,6 +6,7 @@ function campusMove(i, pose) {
 const pickButtons = ["全部", "二楼", "三楼", "服装分拣", "工作台"].map(
   (label, i) =>
     btn("pickTabs", label, () => {
+      skuTarget = null;
       fashionFloor = [-1, 0, 1, 0, 0][i];
       pickButtons.forEach((b, k) => b.classList.toggle("active", i === k));
       campusMove(
@@ -80,12 +81,14 @@ function setupCampus() {
   followCrane = false;
   hallFloor = -1;
   fashionFloor = -1;
+  skuTarget = null;
   pickButtons.forEach((b, i) => b.classList.toggle("active", i === 0));
   campusPanel();
   if (paused) render();
 }
 function campusPanel() {
   networkPanel();
+  skuSide();
   document.body.classList.toggle("campus", [11, 12, 14, 15, 16].includes(mode));
   $("fashionUI").hidden = mode !== 11;
   $("asrsUI").hidden = mode !== 12;
@@ -125,6 +128,8 @@ function campusPanel() {
       .map(
         (o) =>
           o.id +
+          " · " +
+          o.cell.sku +
           "   ·   " +
           (o.floor + 2) +
           "F W0" +

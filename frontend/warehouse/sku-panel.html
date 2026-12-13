@@ -1,0 +1,101 @@
+<dialog id="skuBoard" aria-labelledby="skuHeading">
+  <div class="skuTop">
+    <div class="skuMark">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M2.5 6.7 12 2l9.5 4.7V17L12 22l-9.5-5V6.7Z M2.5 6.7 12 12l9.5-5.3M12 12v10M7.3 4.3l9.6 5v4.5"
+        />
+      </svg>
+    </div>
+    <div>
+      <h2 id="skuHeading">SKU 库存</h2>
+      <small id="skuTime"></small>
+    </div>
+    <button id="skuClose" aria-label="关闭库存看板">×</button>
+    <div class="skuTools">
+      <button id="skuAuto" role="switch" aria-checked="true">
+        自动补货<i></i>
+      </button>
+      <button id="skuPlay">暂停仓库</button>
+      <button id="skuCsv">导出 CSV</button>
+    </div>
+  </div>
+  <div id="skuTotals"></div>
+  <div class="skuBody">
+    <div class="skuTable">
+      <div class="skuFilters">
+        <input
+          id="skuQuery"
+          type="search"
+          placeholder="搜索款号、颜色、尺码、货位"
+          aria-label="搜索款号、颜色、尺码、货位"
+        />
+        <select id="skuFloor" aria-label="选择楼层">
+          <option value="">全楼</option>
+          <option value="0">2F</option>
+          <option value="1">3F</option>
+        </select>
+        <select id="skuState" aria-label="库存状态">
+          <option value="">全部状态</option>
+          <option>低库存</option>
+          <option>缺货</option>
+          <option>补货中</option>
+          <option>已预留</option>
+          <option>盘点中</option>
+          <option>待复核</option>
+          <option>有挂单</option>
+        </select>
+      </div>
+      <div class="skuGrid skuLabels">
+        <span>款色码</span><span>拣选位</span><span>可用</span><span>预留</span
+        ><span>后备</span><span>状态</span>
+      </div>
+      <div id="skuList"></div>
+      <div class="skuFoot">
+        <span id="skuMatches"></span><button id="skuClear">清除筛选</button>
+      </div>
+    </div>
+    <div class="skuInspect">
+      <div id="skuItem"></div>
+      <div id="skuBins"></div>
+      <div class="skuOps">
+        <button id="skuLocate">定位货架</button
+        ><button id="skuRefill">立即补货</button>
+        <button id="skuReceive">后备到货</button
+        ><button id="skuCount">发起盘点</button>
+      </div>
+      <div id="skuReview" hidden>
+        <div id="skuDiff"></div>
+        <div class="row">
+          <input
+            id="skuActual"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            max="6"
+            step="1"
+            placeholder="0–6 件"
+            aria-label="实盘件数"
+          />
+          <button id="skuSubmit">提交复核</button>
+          <button id="skuCancel">取消</button>
+        </div>
+      </div>
+      <div id="skuHint" role="status"></div>
+      <div class="skuFoot">
+        <b>货位履历</b><button id="skuBills">查装车单 ›</button>
+      </div>
+      <div id="skuEvents"></div>
+    </div>
+  </div>
+  <div class="skuBottom">
+    演示库存 · 每个拣选位最多 6 件，可用量 ≤ 2
+    时自动补货。后备不足时模拟外部到货。盘点期间冻结该拣选位。
+  </div>
+</dialog>

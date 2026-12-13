@@ -1,0 +1,497 @@
+#skuBoard {
+  width: min(1120px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: 24px;
+  background: #f1f5fa;
+  color: #193050;
+  border-radius: 26px;
+  box-shadow: 0 24px 80px #061c4054;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#skuBoard::backdrop {
+  background: #13294a59;
+  backdrop-filter: blur(12px);
+}
+#skuBoard button,
+#skuBoard select,
+#skuBoard input {
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 11px;
+  padding: 9px 12px;
+  min-width: 0;
+}
+#skuBoard input,
+#skuBoard select {
+  border: 1px solid #d8e2f0;
+  background: white;
+  color: #223f60;
+}
+.skuTop,
+.skuTools,
+.skuFoot,
+.skuFilters,
+#skuItem,
+.skuChip,
+.skuRack,
+.skuLine,
+#skuAuto {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.skuTop {
+  gap: 13px;
+}
+.skuTop h2 {
+  margin: 0 0 2px;
+  font-size: 22px;
+  letter-spacing: -0.4px;
+}
+.skuMark {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  color: white;
+  background: linear-gradient(140deg, #47b9ff, #0f59dc 76%);
+  padding: 10px;
+}
+.skuTools {
+  margin-left: auto;
+  gap: 6px;
+}
+.skuTools button,
+#skuClose {
+  background: white;
+  color: #164d9b;
+}
+#skuBoard #skuClose {
+  order: 2;
+  border-radius: 50%;
+  height: 34px;
+  width: 34px;
+  font-size: 22px;
+  line-height: 1;
+  padding: 0;
+}
+#skuAuto i {
+  width: 29px;
+  height: 17px;
+  display: inline-flex;
+  border-radius: 22px;
+  padding: 2px;
+  background: #a5b4c7;
+}
+#skuAuto i:before {
+  content: "";
+  height: 13px;
+  width: 13px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+#skuAuto[aria-checked="true"] i {
+  background: #00a781;
+}
+#skuAuto[aria-checked="true"] i:before {
+  transform: translateX(12px);
+}
+#skuTotals {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin: 20px 0 14px;
+}
+#skuTotals div {
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: white;
+  color: #5a708d;
+  font-size: 12px;
+}
+#skuTotals b {
+  font-size: 24px;
+  color: #17375b;
+  display: block;
+  margin-top: 5px;
+  font-weight: 650;
+}
+#skuTotals div:first-child {
+  background: linear-gradient(128deg, #206ce4, #114dbc);
+  color: #e0f2ff;
+}
+#skuTotals div:first-child b {
+  color: white;
+}
+#skuTotals div:last-child b {
+  color: #c76517;
+}
+.skuBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(315px, 1fr);
+  gap: 14px;
+}
+.skuTable,
+.skuInspect {
+  background: white;
+  border-radius: 19px;
+  min-width: 0;
+}
+.skuTable {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.skuInspect {
+  padding: 17px;
+}
+.skuFilters {
+  padding: 14px;
+  gap: 6px;
+}
+#skuQuery {
+  flex: 1;
+}
+#skuBoard .skuGrid {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2.65fr 1.85fr 0.72fr 0.72fr 0.72fr 1.12fr;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 0;
+  font-size: 13px;
+}
+#skuBoard .skuLabels {
+  font-size: 12px;
+  color: #617695;
+  background: #f5f8fc;
+}
+#skuList {
+  height: clamp(285px, 41dvh, 490px);
+  flex: 1 0 auto;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  contain: size;
+}
+#skuList button {
+  border-bottom: 1px solid #edf2f8;
+}
+#skuList button[aria-pressed="true"] {
+  background: #edf5ff;
+  box-shadow: inset 3px 0 #1675ed;
+  color: #114fb3;
+}
+#skuList button:hover {
+  background: #f1f7fe;
+}
+.skuChip {
+  gap: 8px;
+}
+#skuBoard .skuChip b {
+  display: block;
+  line-height: 1.6;
+  font-size: 13px;
+}
+#skuBoard .skuChip small,
+#skuBoard .skuLine,
+#skuBoard .skuFoot,
+#skuBoard .skuRack,
+#skuBoard #skuHint,
+#skuBoard #skuDiff {
+  font-size: 12px;
+  color: #58708c;
+}
+.skuChip svg {
+  width: 34px;
+  height: 34px;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--chip, #edf3fb);
+  flex-shrink: 0;
+}
+.skuGrid em {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  font-style: normal;
+  background: #e4f7f2;
+  color: #00745c;
+  border-radius: 20px;
+  padding: 5px 0;
+}
+.skuGrid em[data-state="低库存"],
+.skuGrid em[data-state="缺货"] {
+  color: #a94a11;
+  background: #fff0df;
+}
+.skuGrid em[data-state="补货中"] {
+  color: #105cbc;
+  background: #e3efff;
+}
+.skuGrid em[data-state="盘点中"],
+.skuGrid em[data-state="待复核"] {
+  color: #7252bd;
+  background: #f1eaff;
+}
+.skuFoot {
+  justify-content: space-between;
+  padding: 3px 12px;
+}
+.skuFoot button {
+  color: #1365d7;
+}
+#skuItem {
+  justify-content: space-between;
+}
+#skuBoard #skuItem b {
+  font-size: 18px;
+}
+#skuItem svg {
+  width: 45px;
+  height: 45px;
+}
+#skuItem > small {
+  font-size: 11px;
+}
+#skuBins {
+  margin: 12px 0;
+  background: #f5f8fc;
+  padding: 12px;
+  border-radius: 13px;
+}
+#skuBins small {
+  font-size: 12px;
+  line-height: 1.65;
+  display: block;
+}
+.skuRack {
+  gap: 4px;
+  margin: 4px 0 8px;
+}
+.skuRack span {
+  min-width: 54px;
+}
+.skuRack i {
+  flex: 1;
+  height: 13px;
+  border-radius: 3px;
+  background: #dee7f1;
+}
+.skuRack i:nth-of-type(6n):not(:last-child) {
+  margin-right: 4px;
+}
+.skuOps {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.skuOps button,
+#skuCancel {
+  background: #eaf2fe;
+  color: #185eb5;
+}
+#skuLocate,
+#skuSubmit {
+  color: white;
+  background: #1266ef;
+}
+#skuBoard button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#skuBoard button:enabled:hover:not(.skuGrid) {
+  filter: brightness(0.95);
+}
+#skuHint {
+  padding: 8px 2px;
+  min-height: 30px;
+  line-height: 1.6;
+}
+#skuReview {
+  background: #f2eefc;
+  padding: 10px;
+  border-radius: 12px;
+}
+#skuDiff {
+  margin-bottom: 8px;
+}
+#skuActual {
+  width: 85px;
+}
+#skuBoard .skuInspect .skuFoot {
+  padding: 0;
+  border-top: 1px solid #e1eaf5;
+}
+.skuInspect .skuFoot b {
+  color: #1c3451;
+  font-size: 13px;
+}
+#skuEvents {
+  height: 106px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.skuLine {
+  justify-content: space-between;
+  line-height: 2.05;
+}
+.skuLine b {
+  color: #2a496c;
+}
+.skuBottom {
+  font-size: 12px;
+  color: #5d718a;
+  margin: 14px 2px 0;
+  line-height: 1.6;
+}
+#skuOpen,
+#skuFocus {
+  display: block;
+  width: 100%;
+  margin: 9px 0;
+  padding: 12px 13px;
+  text-align: left;
+  background: linear-gradient(125deg, #285ad6, #087aaf);
+  color: white;
+  font-weight: 600;
+}
+#skuOpen small,
+#skuFocus small {
+  display: block;
+  color: #d6ecff;
+  margin-top: 5px;
+  font-weight: 400;
+  font-size: 12px;
+}
+#skuFocus {
+  background: #e8f2ff;
+  color: #115ebd;
+}
+#skuFocus small {
+  color: #345e8f;
+}
+#skuFocus[hidden] {
+  display: none;
+}
+#campusLinks #skuHome {
+  background: #dceaff;
+  color: #0959b7;
+}
+@media (max-width: 960px) {
+  #skuBoard {
+    padding: 14px;
+  }
+  .skuBody {
+    grid-template-columns: 1fr;
+  }
+  #skuList {
+    height: 250px;
+  }
+  .skuInspect {
+    padding: 14px;
+  }
+  #skuTotals div {
+    padding: 10px;
+  }
+}
+@media (max-width: 640px) {
+  #skuBoard {
+    padding: 11px;
+  }
+  .skuTop {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .skuTop h2 {
+    font-size: 18px;
+  }
+  .skuTop small {
+    font-size: 11px;
+  }
+  .skuMark {
+    width: 37px;
+    height: 37px;
+    padding: 8px;
+  }
+  #skuBoard #skuClose {
+    order: 0;
+    margin-left: auto;
+  }
+  .skuTools {
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+  #skuTotals {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin: 10px 0;
+  }
+  #skuTotals div {
+    border-radius: 11px;
+    padding: 8px;
+  }
+  #skuTotals b {
+    font-size: 18px;
+    margin-top: 1px;
+  }
+  .skuFilters {
+    padding: 7px;
+  }
+  #skuBoard button,
+  #skuBoard select,
+  #skuBoard input {
+    font-size: 12px;
+    padding: 8px 6px;
+  }
+  #skuBoard .skuGrid {
+    grid-template-columns: 1.65fr 1.2fr 0.45fr 0.82fr;
+    padding: 8px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  #skuBoard .skuGrid > :nth-child(4),
+  #skuBoard .skuGrid > :nth-child(5),
+  .skuGrid svg {
+    display: none;
+  }
+  #skuBoard .skuGrid .skuChip b,
+  #skuBoard .skuGrid .skuChip small {
+    font-size: 11px;
+  }
+  #skuList {
+    height: 192px;
+  }
+  .skuBody {
+    gap: 9px;
+  }
+}
+
+#skuTiles,
+#skuSizes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+#skuSizes {
+  font-size: 12px;
+  color: #4e6681;
+  margin: 8px 0;
+}
+#skuTiles button {
+  color: white;
+  border-radius: 8px;
+  padding: 7px;
+  font-weight: 600;
+  box-shadow: inset 0 -2px 2px #11285325;
+}
+#skuTiles button[aria-pressed="true"] {
+  outline: 3px solid #f5a91a;
+  outline-offset: 1px;
+}

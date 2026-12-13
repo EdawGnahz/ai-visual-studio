@@ -32,13 +32,16 @@ def warehouse_html() -> str:
         source = FRONTEND / "vendor" / name
         notice = (source / license_name).read_text("utf8").replace("*/", "* /")
         engine += "\n;/*" + notice + "*/\n" + (source / script).read_text("utf8")
-    scripts = ["layout", "fulfillment", "sorter", "yard", "fleet-art", "shipping", "outbound", "inventory", "dispatch", "routes", "ledger", "dashboard", "story", "activity", "shipping-panel", "mezzanine", "outbound-panel", "east", "tower", "automation", "network", "asrs", "fashion", "campus", "robot-floor", "network-panel", "control", "dispatch-board", "video", "film", "room", "viewer"]
+    scripts = ["layout", "fulfillment", "sorter", "yard", "fleet-art", "shipping", "outbound", "inventory", "dispatch", "routes", "ledger", "dashboard", "story", "activity", "shipping-panel", "mezzanine", "outbound-panel", "east", "tower", "sku", "automation", "network", "asrs", "fashion", "campus", "sku-panel", "robot-floor", "network-panel", "control", "dispatch-board", "video", "film", "room", "viewer"]
     code = _scripts("warehouse", scripts)
     # The lab runs in its own scope. Its detailed equipment is built on first entry.
     code = code.replace("/*LAB_TOOLS*/", _scripts("lab", LAB_TOOLS))
     code = code.replace("/*LAB_INTERIOR*/", _scripts("lab", LAB_INTERIOR))
     body = f"<script>/*{license_text}*/\n{engine}\n</script><script>\n{code}\n</script>"
-    return (folder / "page.html").read_text(encoding="utf8").replace("<!--APP-->", body)
+    page = (folder / "page.html").read_text("utf8")
+    page = page.replace("/*SKU_CSS*/", (folder / "sku-panel.css").read_text("utf8"))
+    page = page.replace("<!--SKU_PANEL-->", (folder / "sku-panel.html").read_text("utf8"))
+    return page.replace("<!--APP-->", body)
 
 @lru_cache(maxsize=1)
 def lab_html() -> str:

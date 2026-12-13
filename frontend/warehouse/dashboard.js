@@ -273,7 +273,8 @@ const pins = [
 });
 function zoom(f) {
   tourState(false);
-  const k = Math.max(3, Math.min(150, lens.$size * f)) / lens.$size;
+  const k =
+    Math.max(skuTarget ? 1.5 : 3, Math.min(150, lens.$size * f)) / lens.$size;
   moveTo({ size: lens.$size * k, width: lens.$width * k }, 260);
 }
 $("plus").onclick = () => zoom(0.78);
@@ -319,7 +320,7 @@ surface.onpointermove = (e) => {
         angle: drag[2] - (e.clientX - drag[0]) * 0.36,
         tilt: Math.min(
           89.99,
-          Math.max(17, drag[3] + (e.clientY - drag[1]) * 0.23),
+          Math.max(skuTarget ? 4 : 17, drag[3] + (e.clientY - drag[1]) * 0.23),
         ),
       },
       100,
@@ -361,6 +362,16 @@ function paintCamera() {
   cam.right = -cam.left;
   cam.top = span - 0.025 * span;
   cam.bottom = -span - 0.025 * span;
+  // A frontal rack section removes the operator and monitor between the lens and the bins.
+  cam.near =
+    skuTarget &&
+    !story &&
+    Math.sin(a) > 0.999 &&
+    tilt < 7 &&
+    Math.abs(x - 35.55) < 0.06
+      ? 174.26
+      : 0.1;
+  cam.far = cam.near>1 ? 176.1 : 390;
   cam.updateProjectionMatrix();
   cam.position.set(
     x + 175 * Math.sin(a) * Math.cos(b),

@@ -385,6 +385,7 @@ function eastPanel() {
       p.units +
       " 件</b><small>CTN-" +
       p.source +
+      (p.sku ? " · " + p.sku : "") +
       "　/　" +
       (typeof p.pallet === "number" ? "PLT-" + p.pallet : p.pallet) +
       "</small>";
@@ -405,7 +406,17 @@ function renderManifest() {
       ),
     ].join(" · ");
     if (
-      ![boxes, pallets, r.bill, r.chute, r.truck, r.door, ...r.tags]
+      ![
+        boxes,
+        pallets,
+        r.bill,
+        r.chute,
+        r.truck,
+        r.door,
+        r.sku,
+        r.slot,
+        ...r.tags,
+      ]
         .join(" ")
         .toUpperCase()
         .includes(q)
@@ -428,6 +439,7 @@ function renderManifest() {
       r.door +
       " ›</span><small>" +
       (r.truck ? r.truck + "　/　" : "") +
+      (r.sku ? r.sku + " · " + r.slot + "　/　" : "") +
       (r.chute ? "服装滑道 " + r.chute : boxes) +
       "　/　" +
       pallets +

@@ -3,7 +3,7 @@ const { test } = require("node:test"),
 const fs = require("node:fs"),
   path = require("node:path"),
   vm = require("node:vm");
-const src = ["automation", "fulfillment"]
+const src = ["sku", "automation", "fulfillment"]
   .map((n) =>
     fs.readFileSync(
       path.join(__dirname, "../frontend/warehouse", n + ".js"),

@@ -1860,6 +1860,7 @@
     #gallery button {
       border-radius: 12px;
     }
+    /*SKU_CSS*/
   </style>
   <header>
     <span class="logo"
@@ -1965,6 +1966,7 @@
         ><button id="robotOpen">机器人中心 ›</button>
         <button id="goFashion">服装拣选 ›</button
         ><button id="goHall">箱式 AS/RS ›</button>
+        <button id="skuHome">SKU 库存 ›</button>
         <button id="roomOpen">D 栋 · 独立机器人实验室 ›</button>
       </div>
       <button id="towerEnter">运营控制塔　›</button
@@ -1981,6 +1983,20 @@
         <div id="daily"></div>
         <div id="fashionUI" hidden>
           <div id="pickTabs"></div>
+          <button id="skuOpen">
+            SKU 库存管理　›<small id="skuSummary"></small>
+          </button>
+          <button id="skuFocus" hidden>
+            <span id="skuSpot"></span
+            ><small id="skuSpotInfo" style="white-space: pre-line"></small>
+          </button>
+          <div id="skuPicker" hidden>
+            <small>货架剖面 · 点击查看各尺码可用件数</small>
+            <div id="skuSizes">
+              <span>XL</span><span>L</span><span>M</span><span>S</span>
+            </div>
+            <div id="skuTiles"></div>
+          </div>
           <div
             class="campusCard"
             style="background: linear-gradient(120deg, #283765, #6657bc)"
@@ -2222,8 +2238,8 @@
     <input
       id="manifestFilter"
       type="search"
-      aria-label="按箱号、托盘、EPC 或月台查询"
-      placeholder="输入车号、箱号、托盘、EPC 或月台"
+      aria-label="按 SKU、货位、箱号、托盘、EPC 或月台查询"
+      placeholder="搜索 SKU、货位、车号、箱号、托盘、EPC 或月台"
     />
     <div id="manifestRows"></div>
   </dialog>
@@ -2252,5 +2268,6 @@
       <small id="photoResult"></small><a id="saveShot" download>保存 PNG ↓</a>
     </div>
   </dialog>
+  <!--SKU_PANEL-->
   <!--APP-->
 </html>

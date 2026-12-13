@@ -116,27 +116,71 @@ class ApparelOrders {
     this.released = 0;
     this.counter = 0;
     this.waiting = [];
+    this.inventory = new ApparelInventory();
+    this.backlog = [];
+    this.freeAt = Array(8).fill(-Infinity);
+  }
+  request() {
+    const n = this.counter++,
+      floor = n % 2,
+      bench = Math.floor(n / 2) % 4,
+      round = Math.floor(n / 8);
+    // A popular size recurs on each floor. Other demand rotates over every variant.
+    const local =
+      round % 4 === 0
+        ? 1
+        : ((round - Math.floor(round / 4)) * 7 + bench * 5 + floor * 3) % 16;
+    return {
+      n,
+      id: "FW-" + (n + 1),
+      floor,
+      bench,
+      variant: bench * 16 + local,
+      lane: (n * 5 + Math.floor(n / 6)) % 6,
+    };
+  }
+  assign(tick) {
+    for (let i = 0; i < this.backlog.length; i++) {
+      const o = this.backlog[i];
+      for (const f of [o.floor, 1 - o.floor]) {
+        const cell = this.inventory.cells[64 * f + o.variant],
+          team = 4 * f + o.bench;
+        if (tick < this.freeAt[team] || !this.inventory.reserve(cell, o))
+          continue;
+        this.freeAt[team] = tick + 24;
+        if (o.short) this.inventory.cells[o.floor * 64 + o.variant].short--;
+        o.floor = f;
+        o.start = tick;
+        o.induct = tick + 47;
+        this.active.push(o);
+        this.backlog.splice(i, 1);
+        return true;
+      }
+      if (
+        !o.short &&
+        !this.inventory.available(this.inventory.cells[o.variant]) &&
+        !this.inventory.available(this.inventory.cells[o.variant + 64])
+      ) {
+        o.short = true;
+        const origin = this.inventory.cells[o.variant + o.floor * 64];
+        origin.short++;
+        this.inventory.event(origin, "缺货挂起", o.id);
+      }
+    }
   }
   step(tick, parcels) {
+    this.inventory.step(tick);
     if (tick % 3 === 0) {
-      const n = this.counter++,
-        floor = n % 2,
-        bench = Math.floor(n / 2) % 4;
-      // Station to lift distances differ. Reserve a distinct sorter tray.
-      const start = tick,
-        induct = start + 47;
-      this.active.push({
-        n,
-        floor,
-        bench,
-        start,
-        induct,
-        lane: (n * 5 + Math.floor(n / 6)) % 6,
-        id: "FW-" + (n + 1),
-      });
+      // Delayed work gets first claim on this induction slot. A blocked
+      // size must not stop the other stations from receiving orders.
+      if (!this.assign(tick) && this.backlog.length < 128) {
+        this.backlog.push(this.request());
+        this.assign(tick);
+      }
     }
     for (const o of this.active) {
-      if (tick === o.start + 12) this.picked[o.floor]++;
+      if (tick === o.start + 3 && this.inventory.pick(o))
+        this.picked[o.floor]++;
       if (tick === o.induct + 38 - 2 * o.lane) this.sorted[o.lane]++;
       if (tick === o.induct + 66) this.waiting.push(o);
     }
@@ -153,6 +197,9 @@ class ApparelOrders {
         units: 1,
         start: tick - 11,
         garment: true,
+        sku: o.cell.sku,
+        slot: o.cell.slot,
+        cellIndex: o.cell.i,
         lane: o.lane,
       });
       parcels.sort((a, b) => a.start - b.start);

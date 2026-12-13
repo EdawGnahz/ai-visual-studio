@@ -368,6 +368,7 @@ const entryViews = {
   east: 9,
   yard: 10,
   fashion: 11,
+  sku: 11,
   asrs: 12,
   bridge: 14,
   robots: 15,
@@ -382,5 +383,6 @@ if (
 )
   $("fleetView").click();
 render();
+if (startView === "sku") openSku();
 bootComposition();
 requestAnimationFrame(frame);

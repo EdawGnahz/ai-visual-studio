@@ -21,6 +21,7 @@ class Fulfillment {
     const data = { tick, door, bill, boxes, pallet, tags, truck, chute };
     this.log.unshift(data);
     if (this.log.length > 300) this.log.pop();
+    return data;
   }
   split(p, b, tick) {
     for (let i = 0; i < 2; i++) {
@@ -65,7 +66,7 @@ class Fulfillment {
       if (a === 24) this.sealed++;
       if (a === 50) {
         this.loaded++;
-        this.record(
+        const record = this.record(
           tick,
           "PARCEL",
           parcel.id,
@@ -75,6 +76,14 @@ class Fulfillment {
           "",
           parcel.garment ? "F0" + (parcel.lane + 1) : "",
         );
+        if (parcel.garment) {
+          record.sku = parcel.sku;
+          record.slot = parcel.slot;
+          const inventory = this.apparel.inventory;
+          const cell = inventory.cells[parcel.cellIndex];
+          cell.loaded++;
+          inventory.event(cell, "已装车", parcel.id);
+        }
         this.latest.unshift(parcel);
         this.latest.length = Math.min(this.latest.length, 6);
       }
