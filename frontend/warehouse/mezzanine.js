@@ -1,4 +1,4 @@
-const outbound = new OutboundLine(stock);
+const outbound = new OutboundLine(stock, fleet);
 const platform = group(annex),
   deck = 4.4,
   conveyor = 5.38,
@@ -30,6 +30,7 @@ for (const z of [18.22, 44.72]) {
     beam2(x, deck + 0.55, z, 0.07, 1.1, 0.07, rail);
 }
 for (let z = 18.5; z < 44; z += 2) {
+  if (z >= 23 && z < 27) continue;
   beam2(38.2, deck + 0.55, z, 0.07, 1.1, 0.07, rail);
   for (const h of [0.56, 1.08])
     beam2(38.2, deck + h, z + 0.94, 0.07, 0.07, 2, rail);

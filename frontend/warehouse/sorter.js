@@ -26,9 +26,10 @@ function loopAt(slot) {
   };
 }
 class ShippingSorter {
-  constructor(feed) {
+  constructor(feed, fulfillment = null) {
+    this.fulfillment = fulfillment;
     this.feed = feed;
-    this.tick = -161;
+    this.tick = fulfillment ? -341 : -161;
     this.carriers = Array(carrierCount).fill(null);
     this.induced = 0;
     this.lanes = exits.map((exit, i) => ({
@@ -70,10 +71,23 @@ class ShippingSorter {
         if (lane.flow.length && lane.flow[0].end <= tick) {
           const { item } = lane.flow.shift();
           if (item.scan) item.scan.status = lane.live ? "已装车" : "已码托";
+          if (lane.live)
+            this.fulfillment?.record(
+              tick,
+              lane.id,
+              "CTN-" + item.id,
+              [item.id],
+              item.pallet,
+              [item.epc],
+            );
+          item.seq = lane.count;
           lane.count++;
+          if (!lane.live)
+            this.fulfillment?.collect(this.lanes.indexOf(lane) - 3, item, tick);
           if (tick * pitchTime >= base) lane.today++;
         }
       }
+      this.fulfillment?.advance(tick);
       const k = slot(0);
       const incoming = this.feed?.(tick, !this.carriers[k], this.lanes);
       if (incoming) {

@@ -28,11 +28,11 @@ sun.target.position.x = 14;
 sun.target.position.z = 10;
 scene.add(sun.target);
 Object.assign(sun.shadow.camera, {
-  left: -50,
-  right: 50,
+  left: -72,
+  right: 72,
   top: 46,
   bottom: -46,
-  far: 100,
+  far: 150,
 });
 sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.normalBias = 0.027;
@@ -340,7 +340,7 @@ function rect(x, z, w, d, c) {
   }
 }
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(140, 140),
+  new THREE.PlaneGeometry(200, 200),
   new THREE.ShadowMaterial({ opacity: 0.16 }),
 );
 ground.rotation.x = -Math.PI / 2;
@@ -436,7 +436,16 @@ for (let x of [-1.96, 1.96]) {
 box(0, 3.82, wallZ, 4.13, 0.25, 0.46, steel);
 tag("G1  /  VNA", 0, 3.82, wallZ + 0.25, 2.6, 0.34);
 const aisleCenters = [24, 32, 40],
-  crossX = -12.3;
+  crossX = -32.4;
+box(-26.5, -0.25, 30, 22, 0.6, 30, "#647997");
+box(-26.5, 0.07, 30, 21.95, 0.09, 29.9, "#c1cfde");
+for (let x = -36; x < -15; x += 2)
+  box(x, 0.124, 30, 0.025, 0.012, 29.8, "#a3b6ca");
+for (let z = 16; z < 45; z += 2)
+  box(-26.5, 0.124, z, 21.8, 0.012, 0.025, "#a3b6ca");
+box(-26.5, 1.32, 15.15, 22, 2.43, 0.31, "#829b99");
+box(-26.5, 2.55, 15.15, 22, 0.12, 0.38, steel);
+tag("VNA WEST", -35.5, 0.16, 18, 3.5, 0.85, white, steel, true);
 rect(0, handoff, 1.7, 1.5, "#dcb75c");
 for (let z = stageBack + 0.2; z < handoff; z += 1.05)
   box(0, 0.142, z, 0.08, 0.014, 0.6, "#4f8c78");
@@ -460,7 +469,7 @@ for (let [aisle, az] of aisleCenters.entries()) {
   );
   for (let sign of [-1, 1]) {
     for (let zsign of [-1, 1]) {
-      const x = sign * 10.05,
+      const x = sign === 1 ? 10.05 : -30.15,
         z = az + zsign * 2.1;
       box(x, 0.39, z, 0.2, 0.55, 1.96, "#f4ac30");
       for (let l = 0; l < 5; l++) {
@@ -480,8 +489,8 @@ for (let [aisle, az] of aisleCenters.entries()) {
     }
   }
   for (let side of [-1, 1])
-    for (let b = 0; b < 6; b++) {
-      const x = (b - 2.5) * 3.35,
+    for (let b = 0; b < 12; b++) {
+      const x = (b < 6 ? b - 2.5 : 2.5 - b) * 3.35,
         z = az + side * 2.1;
       for (let dx of [-1.58, 1.58])
         for (let dz of [-0.79, 0.79])

@@ -1,5 +1,6 @@
-const shipping = new ShippingSorter((tick, free, lanes) =>
-    outbound.step(tick, free, lanes),
+const shipping = new ShippingSorter(
+    (tick, free, lanes) => outbound.step(tick, free, lanes),
+    fleet,
   ),
   annex = group(),
   frameSteel = "#263f60",
@@ -51,7 +52,7 @@ annex.add(carriers);
 const packages = new THREE.InstancedMesh(
   geo,
   new THREE.MeshStandardMaterial({ roughness: 0.72 }),
-  1800,
+  3000,
 );
 packages.castShadow = packages.receiveShadow = true;
 packages.frustumCulled = carriers.frustumCulled = false;
@@ -219,13 +220,14 @@ function renderShipping(t) {
     if (item) cargo(p.x, 1.76, p.z, p.yaw, item.lane.live ? cyan : coral);
   }
   drawOutbound(t);
+  drawEast(clock);
   for (const [i, lane] of shipping.lanes.entries()) {
     const m = laneModels[i],
       { x, z, color, dir, hand } = m;
     m.lamp.material = material(lane.open ? "#1ad9ac" : "#fd4539");
-    const n = lane.count % (lane.live ? 60 : 24);
+    const n = lane.live ? lane.count % 60 : lane.count % 12;
     for (let k = 0; k < n; k++) {
-      const p = destination(lane, m, k);
+      const p = destination(lane, m, lane.live ? k : lane.count - n + k);
       cargo(p.x, p.y, p.z, 0, color);
     }
     const point = destination(lane, m, lane.count);

@@ -1,7 +1,8 @@
 // All stages share the carrier pitch clock. A blocked induction point holds
 // the outbound line, including the reader. The ring itself keeps rotating.
 class OutboundLine {
-  constructor(stock) {
+  constructor(stock, fulfillment = null) {
+    this.fulfillment = fulfillment;
     this.stock = stock;
     this.clock = 0;
     this.loads = [];
@@ -51,7 +52,10 @@ class OutboundLine {
       for (const b of p.boxes) {
         const age = next - p.start - b.n;
         if (b.loose) {
-          if (age === 52) this.repack++;
+          if (age === 52) {
+            this.repack++;
+            this.fulfillment?.split(p, b, tick);
+          }
           continue;
         }
         if (age === 45) this.labeled++;

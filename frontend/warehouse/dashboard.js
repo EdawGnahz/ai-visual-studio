@@ -9,21 +9,23 @@ const poses = [
   "出货分拣",
   "2F 平台",
   "RFID",
+  "东区发运",
 ];
 const shots = [
-  [15.5, 2, 15, 39, 17, 49, 41],
+  [18, 2, 15, 43, 10, 50, 62],
   [0, 1, -7, 10, 12, 49, 16],
   [0, 1, 6, 9, 17, 42, 17],
   [0, 2, 15, 7, 15, 38, 9],
-  [0, 4, 32, 14, 26, 39, 18],
-  [15.5, 0, 15, 41, 0, 89.99, 33],
+  [-10, 4, 32, 19, 18, 41, 26],
+  [18, 0, 15, 42, 0, 89.99, 60],
   [31, 1, 1.5, 23, 0, 59, 17],
   [25, 4, 31, 19, 11, 54, 18],
   [17.5, 1.8, 2, 5.2, -28, 39, 6],
+  [57, 2, 14, 35, 10, 59, 24],
 ];
 function shot(i, d) {
   if (i === 0 && $("mount").clientWidth < $("mount").clientHeight * 0.8)
-    return { x: 15.5, y: 2, z: 15, size: 40, angle: 0, tilt: 60, width: 34 };
+    return { x: 18, y: 2, z: 15, size: 42, angle: 0, tilt: 60, width: 60 };
   if (i === 7 && $("mount").clientWidth < $("mount").clientHeight * 0.8)
     return { x: 25, y: 4, z: 31, size: 21, angle: 6, tilt: 55, width: 19 };
   const [x, y, z, size, angle, tilt, width] = shots[i];
@@ -72,6 +74,11 @@ function view(i, d = null, auto = false) {
   selectedLane = -1;
   shippingPanel();
   outboundPanel();
+  eastPanel();
+  if (i === 9)
+    [...$("eastViews").children].forEach((b, k) =>
+      b.classList.toggle("active", k === 0),
+    );
   if (i === 7)
     [...$("angles2").children].forEach((b, k) =>
       b.classList.toggle("active", k === 0),
@@ -112,6 +119,7 @@ function view(i, d = null, auto = false) {
           "环形出货分拣",
           "二楼钢平台",
           "RFID 通道机",
+          "东区发运",
         ][i];
   $("legend").textContent =
     d != null
@@ -121,11 +129,12 @@ function view(i, d = null, auto = false) {
           "随机分箱 · 18 个线侧托盘位",
           "距滚筒线末端 5 个托盘位",
           "RC 叉车穿门转运至交接位",
-          "6 排五层货架 · 3 条窄巷道",
+          "720 个货位 · 3 条窄巷道",
           "拖动旋转 · 点击区域进入近景",
           "Shipping Sorter · 48 个载盘",
           "流利架拣箱 → 自动贴标 / 零件分拆",
           "1F · 整箱读码后进入分拣环线",
+          "整托集货 · 小件复核与包装",
         ][i];
   if (follow) {
     $("title").textContent = "RC-02 跟拍";
@@ -147,7 +156,19 @@ function view(i, d = null, auto = false) {
     );
   animateIn($("title").parentElement);
 }
-const tourShots = [[1, 0], [1], [2], [3, -1], [4], [7], [8], [6], [5], [0]];
+const tourShots = [
+  [1, 0],
+  [1],
+  [2],
+  [3, -1],
+  [4],
+  [7],
+  [8],
+  [6],
+  [9],
+  [5],
+  [0],
+];
 function tourStep(ts) {
   view(tourShots[cut][0], tourShots[cut][1] ?? null, true);
   cut = (cut + 1) % tourShots.length;
@@ -198,9 +219,10 @@ $("views").onscroll = slideSelection;
 const pins = [
   [1, 0, 3, -9],
   [2, 0, 1, 6],
-  [4, 0, 9, 32],
+  [4, -11, 9, 32],
   [6, 31, 2, 2],
   [7, 27, 6, 31],
+  [9, 56, 2, 8],
 ].map(([i, x, y, z]) => {
   const b = btn("mount", poses[i] + "  ›", () => view(i));
   b.className = "pin";
@@ -208,7 +230,7 @@ const pins = [
 });
 function zoom(f) {
   tourState(false);
-  const k = Math.max(3, Math.min(48, lens.$size * f)) / lens.$size;
+  const k = Math.max(3, Math.min(78, lens.$size * f)) / lens.$size;
   moveTo({ size: lens.$size * k, width: lens.$width * k }, 260);
 }
 $("plus").onclick = () => zoom(0.78);
@@ -377,6 +399,10 @@ function updateLedger() {
   $("ring").style.setProperty("--fill", percent + "%");
   write(
     $("ring").firstChild,
-    free ? Math.floor(percent) + "%" : used === 360 ? "满仓" : "已分配",
+    free
+      ? Math.floor(percent) + "%"
+      : used === stock.cells.length
+        ? "满仓"
+        : "已分配",
   );
 }

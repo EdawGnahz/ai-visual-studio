@@ -1,5 +1,5 @@
 const cg = new THREE.BoxGeometry(),
-  capacity = 6000,
+  capacity = 10000,
   draws = {};
 for (const [name, col] of Object.entries({
   carton: "#c79a68",
@@ -260,6 +260,7 @@ function render() {
   updateLedger();
   shippingPanel();
   outboundPanel();
+  eastPanel();
   let m = night
     ? (1020 + Math.floor((night / 6) * 900)) % 1440
     : 480 + Math.floor(minutes);
@@ -363,15 +364,18 @@ function frame(ts) {
   requestAnimationFrame(frame);
 }
 view(
-  location.hash === "#rfid" || document.documentElement.dataset.start === "rfid"
-    ? 8
-    : location.hash === "#outbound" ||
-        document.documentElement.dataset.start === "outbound"
-      ? 7
-      : location.hash === "#shipping" ||
-          document.documentElement.dataset.start === "shipping"
-        ? 6
-        : 0,
+  location.hash === "#east" || document.documentElement.dataset.start === "east"
+    ? 9
+    : location.hash === "#rfid" ||
+        document.documentElement.dataset.start === "rfid"
+      ? 8
+      : location.hash === "#outbound" ||
+          document.documentElement.dataset.start === "outbound"
+        ? 7
+        : location.hash === "#shipping" ||
+            document.documentElement.dataset.start === "shipping"
+          ? 6
+          : 0,
 );
 render();
 bootComposition();

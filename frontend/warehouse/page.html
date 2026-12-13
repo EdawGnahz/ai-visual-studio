@@ -1166,6 +1166,146 @@
         margin: 3px 0;
       }
     }
+
+    #eastEnter {
+      width: 100%;
+      background: #e7efff;
+      color: #1155b8;
+      font-weight: 600;
+      margin-bottom: 9px;
+    }
+    .shipping #eastEnter,
+    .outbound #eastEnter,
+    .east #eastEnter,
+    .east #outLinks,
+    .east #daily,
+    .east aside section + section {
+      display: none;
+    }
+    #eastUI h3 {
+      border-top: 1px solid #d6e0ee;
+      padding-top: 15px;
+      margin: 15px 0 10px;
+      font-size: 15px;
+    }
+    #eastUI h3 small {
+      float: right;
+      font-weight: 400;
+    }
+    #eastViews {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 13px;
+    }
+    #eastViews button {
+      font-size: 12px;
+      padding: 8px 10px;
+    }
+    #eastViews button:not(.active) {
+      color: #155ebf;
+      background: #e9f2ff;
+    }
+    #eastCounts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    #eastCounts div {
+      display: grid;
+      gap: 4px;
+      background: #f1f5fb;
+      border-radius: 13px;
+      padding: 9px 13px;
+    }
+    #eastCounts b {
+      font-size: 20px;
+      line-height: 1.2;
+    }
+    #dockCounts .stat {
+      padding: 3px 0;
+    }
+    #parcels div {
+      font-size: 12px;
+      padding: 9px;
+      background: #edf2ff;
+      border-radius: 11px;
+      margin-bottom: 5px;
+    }
+    #parcels small {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+    }
+    .cells {
+      grid-template-columns: repeat(24, 1fr);
+      gap: 2px;
+    }
+    .cells button {
+      font-size: 10px;
+    }
+    @media (max-width: 690px) {
+      .cells {
+        min-width: 605px;
+      }
+      #locations {
+        overflow-x: auto;
+      }
+    }
+    @media (min-width: 891px) and (max-width: 1150px) {
+      #views button {
+        padding: 7px 4px;
+        font-size: 11px;
+      }
+    }
+
+    #manifestOpen {
+      background: #e4edff;
+      color: #164fc0;
+      font-weight: 600;
+      width: 100%;
+      margin: 13px 0 0;
+    }
+    #manifest {
+      max-width: min(625px, 94vw);
+      padding: 23px;
+    }
+    #manifestFilter {
+      display: block;
+      width: 100%;
+      padding: 12px 15px;
+      margin: 17px 0;
+      border-radius: 13px;
+      border: 1px solid #cbd9eb;
+      font: inherit;
+    }
+    #manifestRows {
+      height: 51vh;
+      overflow: auto;
+    }
+    #manifestRows button {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      width: 100%;
+      text-align: left;
+      gap: 6px;
+      padding: 13px 10px;
+      border-bottom: 1px solid #dee6f1;
+    }
+    #manifestRows span {
+      color: #007a68;
+      text-align: right;
+    }
+    #manifestRows small {
+      grid-column: 1/-1;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 480px) {
+      #manifestRows button {
+        font-size: 11px;
+        padding: 10px 4px;
+      }
+    }
   </style>
   <header>
     <span class="logo"
@@ -1254,6 +1394,7 @@
       </div>
     </article>
     <aside>
+      <button id="eastEnter">东区发运　›</button>
       <div id="outLinks">
         <button id="deckEnter">2F 钢平台</button
         ><button id="rfEnter">RFID</button
@@ -1264,6 +1405,16 @@
         <h1 id="title"></h1>
         <div id="legend"></div>
         <div id="daily"></div>
+        <div id="eastUI" hidden>
+          <div id="eastViews"></div>
+          <button id="manifestOpen">查询发运记录　›</button>
+          <h3>小件订单 <small>累计 · 含预跑</small></h3>
+          <div id="eastCounts"></div>
+          <h3>整托发运</h3>
+          <div id="dockCounts"></div>
+          <h3>最近装车的小件</h3>
+          <div id="parcels"></div>
+        </div>
         <div id="outUI" hidden>
           <div id="readerData" hidden>
             <h3>标签内容</h3>
@@ -1352,6 +1503,18 @@
     <div id="bars"></div>
     <h3 id="rangeSummary"></h3>
     <div id="hourJobs"></div>
+  </dialog>
+  <dialog id="manifest">
+    <button id="manifestClose" style="float: right">关闭</button>
+    <h2>发运记录</h2>
+    <small>最近 300 条装车记录 · 点击定位月台</small>
+    <input
+      id="manifestFilter"
+      type="search"
+      aria-label="按箱号、托盘、EPC 或月台查询"
+      placeholder="输入 CTN 箱号、托盘、EPC 或月台"
+    />
+    <div id="manifestRows"></div>
   </dialog>
   <dialog id="ledger">
     <button style="float: right" onclick="this.closest('dialog').close()">
