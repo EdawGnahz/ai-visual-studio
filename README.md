@@ -48,3 +48,9 @@ Three.js 负责场景，镜头插值使用 [Ola 1.2.2](https://github.com/EdawGn
 4. 回放底部可导出离线 HTML、480×270 GIF 或 1280×720 无声 MP4。视频使用 24 fps 共 432 帧，需要本机文件、localhost 或 HTTPS 环境中支持 WebCodecs H.264 的浏览器。导出时请保持标签页在前台，软件渲染可能耗时数分钟。
 
 交互动效来自 [Anime.js 4.5.0](https://github.com/EdawGnahz/anime)。导出时使用 [HyperFrames](https://github.com/EdawGnahz/hyperframes) 的帧适配器，按秒定位同一条时间轴。导出的 HTML 暴露 window.__timelines.inbound 和 window.inboundFrames，可在本机调用 window.inboundFrames.seekFrame(336) 定位第 14 秒并隐藏控件，刷新后恢复正常播放。GIF 使用 gifenc。无需安装 HyperFrames CLI。第三方许可随 frontend/vendor 分发。完整回归测试命令为 node --test tests/inventory.test.cjs tests/story.test.cjs。
+
+### 环形出货分拣机
+
+打开 /warehouse#shipping 或在全仓点击「出货分拣」。48 个载盘沿闭环运行，入环扫码后按目标滑道分流。点击滑道或看板行可切换近景。蓝色 L01–L03 为 Live Loading，使用伸缩输送段直接装车。橙色 P01–P03 为 Palletize，每条滑道配两个码托位。演示默认每车 60 箱、每托 12 箱，满车自动换车，双托装满自动换空托，未模拟换车和移托耗时。
+
+可单独暂停滑道，已进入滑道的箱子会继续完成作业，后续目标箱留在载盘上回流，满环停止补箱。分拣使用独立的已拣货订单波次，与入库模拟共用班次时钟，未从 VNA 再次扣减库存。开班预跑会保留部分装载进度，本班计数只统计本班完成的箱子。运行 node --test tests/sorter.test.cjs 检查闭环、回流、恢复和跨班箱数守恒。

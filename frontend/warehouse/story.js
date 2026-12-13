@@ -227,6 +227,22 @@ surface.addEventListener("pointerup", (e) => {
     1 - (2 * (e.clientY - box.top)) / box.height,
   );
   ray.setFromCamera(touch, cam);
+  if (mode === 6) {
+    const p = ray.ray.intersectPlane(
+      new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.1),
+      new THREE.Vector3(),
+    );
+    if (p) {
+      const k = laneModels.findIndex(
+        (m) =>
+          Math.abs(m.x - p.x) < 1.9 &&
+          (p.z - m.z) * m.dir > 0.2 &&
+          (p.z - m.z) * m.dir < 13,
+      );
+      if (k >= 0) focusLane(k);
+    }
+    return;
+  }
   let first = null;
   let best = Infinity,
     hit;

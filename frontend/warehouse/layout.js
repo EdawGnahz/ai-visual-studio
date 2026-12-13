@@ -23,14 +23,15 @@ Object.assign(sun.shadow.camera, {
   near: 0.1,
   far: 78,
 });
-sun.position.set(-18, 42, 35);
+sun.position.set(-5, 42, 35);
+sun.target.position.x = 14;
 sun.target.position.z = 10;
 scene.add(sun.target);
 Object.assign(sun.shadow.camera, {
-  left: -34,
-  right: 34,
-  top: 34,
-  bottom: -34,
+  left: -50,
+  right: 50,
+  top: 46,
+  bottom: -46,
   far: 100,
 });
 sun.shadow.mapSize.set(1024, 1024);

@@ -231,6 +231,7 @@ function render() {
       1.61 * between(age, 4.6, 5.9) * (1 - between(age, 6.2, 6.8));
   }
 
+  renderShipping(t);
   updateTrace();
   paintCamera();
   if (story) {
@@ -256,6 +257,7 @@ function render() {
   $("progress").firstChild.style.transform = "scaleX(" + minutes / 540 + ")";
   $("live").textContent = paused ? "已暂停" : night ? "夜间快进" : "模拟运行中";
   updateLedger();
+  shippingPanel();
   let m = night
     ? (1020 + Math.floor((night / 6) * 900)) % 1440
     : 480 + Math.floor(minutes);
@@ -357,7 +359,12 @@ function frame(ts) {
   prev = ts;
   requestAnimationFrame(frame);
 }
-view(0);
+view(
+  location.hash === "#shipping" ||
+    document.documentElement.dataset.start === "shipping"
+    ? 6
+    : 0,
+);
 render();
 bootComposition();
 requestAnimationFrame(frame);

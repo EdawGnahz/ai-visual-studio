@@ -1,16 +1,25 @@
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const poses = ["全仓", "收货", "暂存", "G1 通道", "VNA 高位", "俯视"];
+const poses = [
+  "全仓",
+  "收货",
+  "暂存",
+  "G1 通道",
+  "VNA 高位",
+  "俯视",
+  "出货分拣",
+];
 const shots = [
-  [0, 2, 15, 35, 48, 52, 36],
+  [15.5, 2, 15, 39, 17, 49, 41],
   [0, 1, -7, 10, 12, 49, 16],
   [0, 1, 6, 9, 17, 42, 17],
   [0, 2, 15, 7, 15, 38, 9],
   [0, 4, 32, 14, 26, 39, 18],
-  [0, 0, 15, 41, 0, 89.99, 17],
+  [15.5, 0, 15, 41, 0, 89.99, 33],
+  [31, 1, 1.5, 23, 0, 59, 17],
 ];
 function shot(i, d) {
   if (i === 0 && $("mount").clientWidth < $("mount").clientHeight * 0.8)
-    return { x: 0, y: 2, z: 15, size: 40, angle: 10, tilt: 57, width: 22 };
+    return { x: 15.5, y: 2, z: 15, size: 40, angle: 0, tilt: 60, width: 34 };
   const [x, y, z, size, angle, tilt, width] = shots[i];
   return d == null
     ? { x, y, z, size, angle, tilt, width }
@@ -54,6 +63,8 @@ function view(i, d = null, auto = false) {
   clearTrace();
   if (!auto) tourState(false);
   mode = i;
+  selectedLane = -1;
+  shippingPanel();
   focusDock = d;
   follow = i === 3 && d === -1;
   if (follow) {
@@ -80,9 +91,15 @@ function view(i, d = null, auto = false) {
   $("title").textContent =
     d != null
       ? "D0" + (d + 1) + " 收货口"
-      : ["仓库总览", "三门收货", "暂存区", "G1 通道", "VNA 高位区", "平面总览"][
-          i
-        ];
+      : [
+          "仓库总览",
+          "三门收货",
+          "暂存区",
+          "G1 通道",
+          "VNA 高位区",
+          "平面总览",
+          "环形出货分拣",
+        ][i];
   $("legend").textContent =
     d != null
       ? "左右各 3 个码托位 · 12 箱成托"
@@ -93,6 +110,7 @@ function view(i, d = null, auto = false) {
           "RC 叉车穿门转运至交接位",
           "6 排五层货架 · 3 条窄巷道",
           "拖动旋转 · 点击区域进入近景",
+          "Shipping Sorter · 48 个载盘",
         ][i];
   if (follow) {
     $("title").textContent = "RC-02 跟拍";
@@ -113,7 +131,7 @@ function view(i, d = null, auto = false) {
     );
   animateIn($("title").parentElement);
 }
-const tourShots = [[1, 0], [1], [2], [3, -1], [4], [5], [0]];
+const tourShots = [[1, 0], [1], [2], [3, -1], [4], [6], [5], [0]];
 function tourStep(ts) {
   view(tourShots[cut][0], tourShots[cut][1] ?? null, true);
   cut = (cut + 1) % tourShots.length;
@@ -165,6 +183,7 @@ const pins = [
   [1, 0, 3, -9],
   [2, 0, 1, 6],
   [4, 0, 9, 32],
+  [6, 31, 2, 2],
 ].map(([i, x, y, z]) => {
   const b = btn("mount", poses[i] + "  ›", () => view(i));
   b.className = "pin";

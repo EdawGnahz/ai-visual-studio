@@ -862,6 +862,88 @@
     #inspectAction {
       padding: 5px 10px;
     }
+
+    #shipEnter,
+    #shipHome {
+      width: 100%;
+      background: #e6f1ff;
+      color: #065ac8;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .shipping #shipEnter,
+    .shipping aside section + section,
+    .shipping #daily {
+      display: none;
+    }
+    #shipUI p {
+      font-size: 12px;
+      line-height: 1.6;
+      color: #5b728c;
+    }
+    #shipUI h3 {
+      font-size: 14px;
+      margin: 17px 0 6px;
+    }
+    #shipUI h3 b {
+      float: right;
+    }
+    .shipLane {
+      display: flex;
+      align-items: center;
+      margin: 4px 0;
+      border-radius: 16px;
+      background: #f2f7fc;
+    }
+    .shipLane.highlight {
+      outline: 2px solid #75abf4;
+    }
+    .shipLane button:first-child {
+      flex: 1;
+      text-align: left;
+      font-size: 13px;
+      padding: 9px 11px;
+    }
+    .shipLane span {
+      float: right;
+      color: #567;
+    }
+    .shipLane i,
+    .shipLane em {
+      display: block;
+      border-radius: 5px;
+      height: 5px;
+      background: #d9e5f1;
+      margin: 6px 0;
+    }
+    .shipLane em {
+      background: #1387ec;
+      transition: width 0.25s;
+    }
+    #palletLanes em {
+      background: #ed8031;
+    }
+    .shipLane small {
+      font-size: 11px;
+    }
+    .shipLane button + button {
+      font-size: 12px;
+      color: #1562bd;
+      padding: 9px;
+    }
+    .shipLane button.stopped {
+      background: #ffdfb9;
+      color: #894000;
+    }
+    #shipHome {
+      margin: 14px 0 0;
+    }
+    @media (max-width: 540px) {
+      #views button {
+        padding: 9px 4px;
+        font-size: 11px;
+      }
+    }
   </style>
   <header>
     <span class="logo"
@@ -938,10 +1020,24 @@
       </div>
     </article>
     <aside>
+      <button id="shipEnter">出货分拣　›</button>
+
       <section>
         <h1 id="title"></h1>
         <div id="legend"></div>
         <div id="daily"></div>
+        <div id="shipUI" hidden>
+          <p id="shipStats"></p>
+          <h3>Live Loading · 直装 <b id="liveTotal"></b></h3>
+          <div id="liveLanes"></div>
+          <h3>Palletize · 码托 <b id="palletTotal"></b></h3>
+          <div id="palletLanes"></div>
+          <button id="shipHome">查看整条环线</button>
+          <p>
+            独立出货波次 ·
+            暂停后在滑道内的箱子继续下滑。未分流的箱子随环线回流。
+          </p>
+        </div>
       </section>
       <section>
         <h2>收货口 · 线侧在码</h2>
