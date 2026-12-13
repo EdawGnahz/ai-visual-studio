@@ -9,7 +9,8 @@ from uuid import UUID, uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from fastapi import FastAPI, HTTPException, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
+from .warehouse import warehouse_html
 from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,3 +88,7 @@ def starter():
                 archive.write(path, str(relative))
     return Response(buffer.getvalue(), media_type="application/zip",
                     headers={"Content-Disposition": 'attachment; filename="aisdk-threejs-starter.zip"'})
+
+@app.get("/warehouse", response_class=HTMLResponse, include_in_schema=False)
+def warehouse():
+    return warehouse_html()

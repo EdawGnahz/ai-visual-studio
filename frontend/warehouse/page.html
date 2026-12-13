@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>栈场 · 仓库运行</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #111a1d;
+      color: #e8f0eb;
+      font:
+        14px/1.5 "Segoe UI",
+        "Microsoft YaHei",
+        sans-serif;
+    }
+    main {
+      max-width: 1660px;
+      margin: auto;
+      padding: 20px 3vw;
+    }
+    header,
+    .bar,
+    .views {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #38464b;
+      padding: 10px 3vw;
+    }
+    header b {
+      font-size: 20px;
+    }
+    .logo {
+      background: #cef683;
+      color: #193425;
+      padding: 1px 9px;
+      border-radius: 5px;
+      font-size: 22px;
+    }
+    .right {
+      margin-left: auto;
+    }
+    .mono,
+    small {
+      font:
+        12px/1.6 Consolas,
+        monospace;
+      color: #aabbbc;
+    }
+    h1 {
+      font-size: 30px;
+      margin: 0 0 12px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 10px;
+    }
+    button,
+    select {
+      color: inherit;
+      background: #223037;
+      border: 1px solid #415456;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .active {
+      color: #c7ed8c;
+      border-color: #9fbe72;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 2px solid #d2ec8e;
+    }
+    .bar,
+    .views {
+      padding: 10px 0;
+    }
+    .bar b {
+      font:
+        600 22px Consolas,
+        monospace;
+      color: #d1f697;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 275px;
+      gap: 12px;
+    }
+    .stage,
+    aside {
+      border: 1px solid #3a4b4e;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .stage {
+      height: clamp(420px, 65vh, 720px);
+      position: relative;
+    }
+    .stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .overlay {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      color: white;
+      background: #172c30dd;
+      padding: 5px 9px;
+      border-radius: 4px;
+      font-size: 12px;
+      pointer-events: none;
+    }
+    aside {
+      background: #19252a;
+      padding: 18px;
+    }
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 6px 0;
+      border-bottom: 1px solid #304147;
+    }
+    .stat b {
+      color: #cbee94;
+    }
+    aside section {
+      margin: 0 0 20px;
+    }
+    .night .stage {
+      filter: brightness(0.64);
+    }
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .stage {
+        height: 55vh;
+      }
+      .bar .right {
+        margin-left: 0;
+      }
+      aside {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+      aside section {
+        flex: 1;
+        min-width: 175px;
+      }
+    }
+    aside {
+      overflow: auto;
+    }
+    .bar a,
+    header a {
+      color: #cbee94;
+      text-decoration: none;
+    }
+    dialog {
+      width: min(900px, 95vw);
+      background: #162328;
+      color: white;
+      border: 1px solid #55716b;
+      border-radius: 12px;
+    }
+    dialog::backdrop {
+      background: #051316bb;
+    }
+    .cells {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      margin: 6px 0 15px;
+    }
+    .cells button {
+      padding: 4px 0;
+      font-size: 12px;
+    }
+    .used {
+      background: #496b58;
+    }
+    .held {
+      background: #9b692c;
+    }
+    .cells button:focus {
+      outline: 2px solid white;
+    }
+    #records {
+      white-space: pre-line;
+      font:
+        13px/1.7 Consolas,
+        monospace;
+    }
+    #inspect {
+      color: #cff888;
+    }
+    aside section {
+      margin-bottom: 10px;
+    }
+    .stat {
+      padding: 4px 0;
+    }
+    #warehouseStock {
+      margin-top: 8px;
+    }
+    label {
+      cursor: pointer;
+    }
+  </style>
+  <header>
+    <span class="logo">≋</span><b>栈场</b><small>DEPOT / LIVE OPERATIONS</small
+    ><span class="right mono">● 本地模拟</span>
+  </header>
+  <main>
+    <h1>仓库运行总览</h1>
+    <div class="bar">
+      <b id="clock"></b><span id="shift"></span
+      ><label class="right"
+        >模拟速度
+        <select id="speed">
+          <option value="1">60×</option>
+          <option value="4">240×</option>
+          <option value="12">720×</option>
+        </select></label
+      ><button id="pause">暂停</button><button id="close">快进至收班</button>
+    </div>
+    <nav class="views" id="views"></nav>
+    <div class="grid">
+      <div class="stage" id="mount">
+        <span class="overlay" id="legend"></span>
+      </div>
+      <aside>
+        <section>
+          <h2>收货与码托</h2>
+          <div id="docks"></div>
+          <small>各门左、右各 3 托 · 12 箱满托</small>
+        </section>
+        <section>
+          <h2>场内物流</h2>
+          <div id="ops"></div>
+        </section>
+        <section>
+          <h2>本班累计</h2>
+          <div id="daily"></div>
+        </section>
+        <section>
+          <h2>货位占用</h2>
+          <div id="inventory"></div>
+          <label
+            ><input type="checkbox" checked id="fifo" /> 85%
+            起模拟先进先出</label
+          ><br /><button id="warehouseStock">查看货位与流水</button>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="ledger">
+    <button style="float: right" onclick="this.closest('dialog').close()">
+      关闭
+    </button>
+    <h2>货位与流水</h2>
+    <div id="ranges"></div>
+    <p>绿色为在库，橙色为预留，灰色为空位。每排从第五层向下排列。</p>
+    <div id="locations"></div>
+    <p id="inspect">点击货位查看关联托盘</p>
+    <h2>最近 12 条作业记录</h2>
+    <div id="records"></div>
+  </dialog>
+  <!--APP-->
+</html>

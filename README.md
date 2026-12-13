@@ -26,3 +26,11 @@ python -m venv .venv
 ## API 与数据
 
 在 /docs 查看接口。POST /api/projects 保存版本，GET /api/projects 列出版本，GET /api/projects/{id} 读取分镜及嵌入图片。默认数据库在 data/studio.sqlite3，可用 STUDIO_DB 指定位置。本机单用户使用，服务未配置登录权限。私有素材、数据库和 API Key 应保存在本地。
+
+## 仓库运行模拟
+
+从工作室顶部进入「仓库运行」，或打开 http://127.0.0.1:8000/warehouse 。模型包含三门并行收货、18 个码托位、暂存区、G1 隔墙门、RC 转运和三条 VNA 巷道。选择「查看货位与流水」可逐层检查 360 个货位和最近 12 条记录。
+
+模拟在浏览器内运行，刷新会重新开始。初始库存为 216 托，开班前会预跑一段时间补充在途任务。每托 12 箱。默认在有新任务且在库达到 85% 时按入库时间释放一托并记账，出库仅模拟库存变化。关闭该选项可观察满仓后的等待。模拟时长与吞吐量尚未使用现场记录校准。
+
+前端源文件在 frontend/warehouse。FastAPI 在首次访问时将页面、脚本和本地 Three.js 组装为独立 HTML，修改后重启服务。运行 node --test tests/inventory.test.cjs 可验证库存守恒和满仓保护。
