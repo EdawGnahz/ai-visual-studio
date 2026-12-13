@@ -41,9 +41,12 @@ let now = 0,
   prev = performance.now(),
   shiftBase = 0;
 function render() {
-  generate(now);
-  const t = now;
-  stock.settle(jobs, t);
+  const t = story ? sample(story, storyTime).t : now;
+  if (!story) {
+    generate(now);
+    stock.settle(jobs, t);
+  }
+  visibility(t);
   for (const d of Object.values(draws)) d.n = 0;
   let receiving = [0, 0, 0],
     picking = [0, 0, 0],
@@ -56,7 +59,7 @@ function render() {
     jj = [null, null, null],
     stacked = [0, 0, 0],
     storedToday = 0;
-  for (const j of jobs) {
+  for (const j of story ? [story] : jobs) {
     if (j.vs >= shiftBase && j.vs <= t) storedToday++;
     if (j.js <= t && t < j.rp) staged++;
     if (j.full <= t && j.jp > t) formed++;
@@ -65,17 +68,18 @@ function render() {
     if (j.vp <= t) vj = j;
   }
   for (const cell of stock.cells) {
-    if (cell.initial) {
+    if (!story && cell.initial && cell.loc.y < slicePlane.constant) {
       const v = cell.loc;
       skid(v);
       part("carton", v.x, v.y + 0.61, v.z, 1.12, 0.72, 0.99);
     }
   }
-  for (const j of lots) {
-    if (j.born > t) continue;
-    if (j.vs <= t && !stock.has(j)) continue;
+  for (const j of story ? [story] : lots) {
+    if (j.born > t || (!story && j.posted && j.loc.y > slicePlane.constant))
+      continue;
+    if (!story && j.vs <= t && !stock.has(j)) continue;
     let pos = position(j, t);
-    if (j.posted && mode !== 4 && mode !== 5) {
+    if (!story && j.posted && mode !== 4 && mode !== 5) {
       skid(pos);
       part("carton", pos.x, pos.y + 0.675, pos.z, 1.25, 0.85, 0.99);
       continue;
@@ -123,7 +127,12 @@ function render() {
   }
   for (const d of Object.values(draws)) {
     d.m.count = d.n;
-    d.m.instanceMatrix.needsUpdate = true;
+    const matrix = d.m.instanceMatrix;
+    if (matrix.clearUpdateRanges && d.n) {
+      matrix.clearUpdateRanges();
+      matrix.addUpdateRange(0, d.n * 16);
+    }
+    matrix.needsUpdate = true;
   }
   for (let d = 0; d < 3; d++) {
     let team = docks[d];
@@ -138,7 +147,7 @@ function render() {
         sign = side ? 1 : -1,
         age = t - c.pick,
         u = between(age, 0, 2) * (1 - between(age, 2.1, 3.9));
-      let next = cartons.find(
+      let next = (story ? story.items : cartons).find(
         (k) => k.lot.d === d && (k.lot.s < 3 ? 0 : 1) === side && k.pick > t,
       );
       let dest = next ? slotZ(next.lot.s) : z;
@@ -185,7 +194,7 @@ function render() {
     }
   }
   if (rcj) {
-    let next = jobs.find((j) => j.rp > t);
+    let next = story || jobs.find((j) => j.rp > t);
     let q =
       t < rcj.rs
         ? path(rcRoute(rcj), between(t, rcj.rp, rcj.rs))
@@ -222,7 +231,12 @@ function render() {
       1.61 * between(age, 4.6, 5.9) * (1 - between(age, 6.2, 6.8));
   }
 
+  updateTrace();
   paintCamera();
+  if (story) {
+    showStory();
+    return;
+  }
   const time = performance.now();
   if (time < nextUI && !paused) return;
   nextUI = time + 190;
@@ -313,11 +327,29 @@ $("close").onclick = () => {
 };
 
 function frame(ts) {
-  if (touring && ts >= nextCut && !dialog.open) tourStep(ts);
+  if (story) {
+    if (playing && !exporting) {
+      storyTime = Math.min(18, storyTime + Math.max(0, ts - prev) / 1000);
+      if (storyTime >= 18) {
+        playing = false;
+        $("filmPlay").textContent = "重播";
+      }
+      render();
+    } else if (moving && !exporting) {
+      render();
+      if (ts >= moving) moving = 0;
+    }
+    prev = ts;
+    requestAnimationFrame(frame);
+    return;
+  }
+  if (touring && ts >= nextCut && !document.querySelector("dialog[open]"))
+    tourStep(ts);
   if (!paused) {
     advance(Math.max(0, (ts - prev) / 1000));
     render();
   } else if (moving) {
+    updateTrace();
     const finish = performance.now() >= moving;
     paintCamera();
     if (finish && performance.now() >= moving) moving = 0;
@@ -325,5 +357,7 @@ function frame(ts) {
   prev = ts;
   requestAnimationFrame(frame);
 }
+view(0);
 render();
+bootComposition();
 requestAnimationFrame(frame);

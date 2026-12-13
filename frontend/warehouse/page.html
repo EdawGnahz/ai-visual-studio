@@ -564,6 +564,304 @@
         padding: 3px 1px;
       }
     }
+    #journey {
+      background: #fff;
+      color: #0759ca;
+      font-weight: 600;
+    }
+    #picker {
+      width: min(510px, 95vw);
+      max-height: 78dvh;
+    }
+    #picker input {
+      border: 1px solid #d1ddeb;
+      width: 100%;
+      border-radius: 14px;
+      padding: 13px;
+      font: inherit;
+    }
+    #jobList button:not([hidden]) {
+      display: grid;
+      grid-template-columns: 1.15fr 1.3fr 1fr 1fr;
+      width: 100%;
+      padding: 14px 4px;
+      border-bottom: 1px solid #dce7f4;
+      font-size: 13px;
+    }
+    #jobList b,
+    #jobCount {
+      color: #136be8;
+    }
+    #trace,
+    #filmPanel,
+    #caption {
+      position: absolute;
+      background: #ffffffef;
+      border-radius: 22px;
+      box-shadow: 0 12px 35px #22395c1f;
+      backdrop-filter: blur(14px);
+      z-index: 4;
+    }
+    #trace {
+      bottom: 110px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      max-width: 90%;
+      width: max-content;
+    }
+    #traceReplay,
+    #saveFilm {
+      color: var(--blue);
+      font-weight: bold;
+    }
+    #cinema,
+    .replay aside,
+    .replay .tools,
+    .replay nav,
+    .replay footer,
+    .replay .pin,
+    .replay #journey,
+    .replay #tour,
+    .replay #shotLabel {
+      display: none;
+    }
+    .replay #cinema {
+      display: block;
+    }
+    .replay main {
+      display: block;
+    }
+    .replay article {
+      height: 100%;
+    }
+    .replay #mount {
+      pointer-events: none;
+    }
+    #caption {
+      top: 20px;
+      left: 20px;
+      padding: 17px 24px;
+      color: #fff;
+      background: #0d223ee8;
+    }
+    #caption small {
+      color: #c6ddff;
+      letter-spacing: 0.04em;
+    }
+    #filmEvent {
+      margin: 7px 0;
+    }
+    #filmPanel {
+      width: min(730px, 96%);
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 13px 16px;
+    }
+    #chapters {
+      display: flex;
+      justify-content: space-between;
+      overflow: auto;
+      margin: 7px 0;
+    }
+    #chapters button {
+      white-space: nowrap;
+    }
+    #scrub {
+      flex: 1;
+      min-width: 40px;
+    }
+    #filmTime {
+      font-size: 12px;
+    }
+    #filmPanel button,
+    #filmPanel select {
+      padding: 8px 12px;
+    }
+    @media (max-width: 890px) {
+      .replay main {
+        height: calc(100dvh - 60px);
+      }
+      #trace {
+        bottom: 86px;
+        font-size: 12px;
+      }
+      #filmPanel {
+        font-size: 12px;
+        padding: 9px;
+      }
+      #filmPanel button,
+      #filmPanel select {
+        padding: 8px 6px;
+      }
+      #caption {
+        top: 12px;
+        left: 12px;
+        padding: 12px 16px;
+      }
+      #filmStatus {
+        font-size: 11px;
+      }
+      #filmEvent {
+        font-size: 19px;
+      }
+    }
+    @media (max-width: 540px) {
+      header .live {
+        display: none;
+      }
+      #journey {
+        margin-left: auto;
+      }
+      header button {
+        font-size: 12px;
+        padding: 9px;
+      }
+      #jobList button:not([hidden]) {
+        font-size: 11px;
+      }
+    }
+
+    .standalone header,
+    .capture #filmPanel {
+      display: none;
+    }
+    .standalone main {
+      padding: 0;
+      height: 100dvh;
+    }
+    .standalone article {
+      border-radius: 0;
+    }
+    .capture #caption {
+      top: auto;
+      bottom: 32px;
+      left: 32px;
+    }
+
+    #views {
+      position: relative;
+      background: #ffffff97;
+      backdrop-filter: none;
+      isolation: auto;
+      z-index: auto;
+    }
+    #views button {
+      position: relative;
+      z-index: 3;
+    }
+    #views button.active {
+      background: transparent;
+      box-shadow: none;
+    }
+    .selection {
+      pointer-events: none;
+      position: absolute;
+      z-index: 2;
+      box-shadow: 0 5px 14px #1266ef38;
+      background: #1266ef;
+      border-radius: 14px;
+    }
+    .replay .selection {
+      display: none;
+    }
+    #mount {
+      z-index: -1;
+    }
+    #traceInfo {
+      font-variant-numeric: tabular-nums;
+    }
+    #filmPanel input {
+      cursor: ew-resize;
+    }
+    #filmPanel[inert] {
+      opacity: 0.78;
+    }
+    @media (max-width: 380px) {
+      #views button {
+        font-size: 11px;
+        padding: 9px 4px;
+      }
+      header {
+        gap: 4px;
+      }
+    }
+
+    #daily {
+      cursor: pointer;
+      position: relative;
+      border-radius: 15px;
+      transition: background 0.2s;
+    }
+    #daily:hover {
+      background: #eaf3ff;
+    }
+    #daily:after {
+      content: "↗";
+      position: absolute;
+      right: 2px;
+      top: 0;
+      color: #1266ef;
+    }
+    #activity {
+      width: min(590px, 96vw);
+      max-height: 83dvh;
+    }
+    #bars {
+      display: flex;
+      align-items: end;
+      justify-content: space-around;
+      margin: 20px 0 24px;
+      gap: 3px;
+    }
+    #bars button {
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      font-size: 13px;
+      padding: 9px 1px;
+      flex: 1;
+    }
+    #bars button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    #bars i {
+      background: #b1d1ff;
+      width: 69%;
+      border-radius: 6px;
+      transform-origin: bottom;
+    }
+    #bars button[aria-pressed="true"] i {
+      background: #1266ef;
+    }
+    #bars button[aria-pressed="true"] {
+      color: #1266ef;
+      background: #e5efff;
+    }
+    #hourJobs {
+      max-height: 225px;
+      overflow: auto;
+      color: #586b86;
+    }
+    #hourJobs button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      border-bottom: 1px solid #e5ecf6;
+      font-size: 13px;
+    }
+    #hourJobs strong {
+      color: #1266ef;
+    }
+    #rangeSummary {
+      font-size: 14px;
+    }
+    #inspectAction {
+      padding: 5px 10px;
+    }
   </style>
   <header>
     <span class="logo"
@@ -581,6 +879,7 @@
         /></svg></span
     ><b>栈场</b><small>仓库运行看板</small
     ><span class="right live" id="live">模拟运行中</span
+    ><button id="journey">托盘追踪</button
     ><button id="tour">▶ 自动巡览</button>
   </header>
   <main>
@@ -603,6 +902,40 @@
         ><button id="close">快进至收班</button>
         <div id="progress"><i></i></div>
       </footer>
+      <div id="trace" hidden>
+        <span id="traceInfo"></span><button id="traceReplay">回放</button
+        ><button id="exitTrace" aria-label="退出追踪">×</button>
+      </div>
+      <div id="cinema">
+        <div id="caption">
+          <small id="filmId"></small>
+          <h1 id="filmEvent"></h1>
+          <small id="filmClock"></small>
+        </div>
+        <div id="filmPanel">
+          <div class="row">
+            <button id="filmPlay" class="active">播放</button
+            ><input
+              id="scrub"
+              type="range"
+              min="0"
+              max="18"
+              step=".01"
+              value="0"
+              aria-label="回放进度"
+            /><span id="filmTime"></span><button id="exitFilm">返回全仓</button>
+          </div>
+          <div id="chapters"></div>
+          <div class="row">
+            <small id="filmStatus"></small
+            ><select class="right" id="format" aria-label="导出格式">
+              <option>HTML</option>
+              <option>GIF</option>
+              <option>MP4</option></select
+            ><button id="saveFilm">导出分镜</button>
+          </div>
+        </div>
+      </div>
     </article>
     <aside>
       <section>
@@ -630,6 +963,26 @@
       </section>
     </aside>
   </main>
+  <dialog id="picker">
+    <button id="exitPicker" style="float: right">关闭</button>
+    <h2>托盘追踪</h2>
+    <input
+      type="search"
+      id="filterJobs"
+      placeholder="搜索托盘号、收货口或环节"
+      aria-label="搜索托盘"
+    />
+    <p id="jobCount"></p>
+    <div id="jobList"></div>
+  </dialog>
+  <dialog id="activity">
+    <button id="backStats" style="float: right">关闭</button>
+    <h2>本班上架趋势</h2>
+    <small>每小时上架托数 · 选择柱形查看明细</small>
+    <div id="bars"></div>
+    <h3 id="rangeSummary"></h3>
+    <div id="hourJobs"></div>
+  </dialog>
   <dialog id="ledger">
     <button style="float: right" onclick="this.closest('dialog').close()">
       关闭
@@ -638,6 +991,9 @@
     <div id="ranges"></div>
     <p>绿色为在库，橙色为预留，灰色为空位。每排从第五层向下排列。</p>
     <div id="locations"></div>
+    <button id="inspectAction" hidden class="active" style="float: right">
+      查看轨迹
+    </button>
     <p id="inspect">点击货位查看关联托盘</p>
     <h2>最近 12 条作业记录</h2>
     <div id="records"></div>

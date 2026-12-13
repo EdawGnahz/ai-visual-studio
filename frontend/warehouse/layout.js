@@ -1,3 +1,4 @@
+const originalPage = document.documentElement.outerHTML + "\n";
 const $ = (id) => document.getElementById(id);
 const scene = new THREE.Scene();
 scene.background = null;
@@ -151,6 +152,15 @@ function rod(parent, a, b, r, color) {
   parent.add(m);
   return m;
 }
+const ovalGeo = new THREE.SphereGeometry(1, 12, 9);
+function oval(g, x, y, z, w, h, d, c) {
+  const mesh = new THREE.Mesh(ovalGeo, material(c));
+  mesh.position.set(x, y, z);
+  mesh.scale.set(w, h, d);
+  mesh.castShadow = true;
+  g.add(mesh);
+  return mesh;
+}
 function worker() {
   let g = group(),
     arms = [],
@@ -158,19 +168,39 @@ function worker() {
   for (let side of [-1, 1]) {
     const leg = group(g);
     leg.position.set(side * 0.126, 0.86, 0);
-    box(0, -0.35, 0, 0.18, 0.65, 0.21, "#374c5a", leg);
-    box(0, -0.67, 0.055, 0.21, 0.15, 0.31, "#253235", leg);
+    rod(leg, [0, 0, 0], [0, -0.34, 0.025], 0.108, "#334868");
+    rod(leg, [0, -0.34, 0.025], [0, -0.68, 0], 0.091, "#2c405d");
+    oval(leg, 0, -0.66, 0.055, 0.11, 0.095, 0.18, "#202f44");
     legs.push(leg);
   }
-  box(0, 1.1, 0, 0.47, 0.55, 0.3, "#e6a338", g);
-  box(0, 1.07, 0, 0.475, 0.078, 0.31, "#e5efab", g);
-  box(0, 1.55, 0, 0.29, 0.32, 0.26, "#ad7858", g);
-  box(0, 1.75, 0.02, 0.36, 0.13, 0.34, "#fff0a9", g);
+  oval(g, 0, 1.1, 0, 0.27, 0.365, 0.18, "#ff9619");
+  oval(g, 0, 1.55, 0, 0.149, 0.181, 0.146, "#c98d68");
+  oval(g, 0, 1.67, -0.02, 0.165, 0.128, 0.163, "#ffb71c");
+  oval(g, 0, 1.654, 0.027, 0.192, 0.025, 0.211, "#ffda63");
+  oval(g, 0, 1.56, 0.102, 0.145, 0.044, 0.054, "#283a51");
+  oval(g, 0, 1.075, 0, 0.274, 0.047, 0.184, "#feffb9");
+  for (const sign of [-1, 1]) {
+    rod(
+      g,
+      [sign * 0.125, 1.375, 0.12],
+      [sign * 0.125, 1.09, 0.167],
+      0.024,
+      "#ffffb4",
+    );
+    rod(
+      g,
+      [sign * 0.125, 1.375, -0.12],
+      [sign * 0.125, 1.09, -0.167],
+      0.024,
+      "#ffffb4",
+    );
+  }
   for (let a of [-1, 1]) {
     let arm = group(g);
     arm.position.set(a * 0.275, 1.29, 0);
     rod(arm, [0, 0, 0], [a * 0.045, -0.24, 0.14], 0.079, "#475d67");
     rod(arm, [a * 0.045, -0.24, 0.14], [0, -0.28, 0.42], 0.064, "#bc8967");
+    oval(arm, 0, -0.27, 0.42, 0.067, 0.072, 0.082, "#23354c");
     arms.push(arm);
   }
   return { g, arms, legs };
@@ -195,6 +225,48 @@ for (let z of [-0.43, 0.43]) {
 for (let x of [-0.67, 0.4])
   for (let z of [-0.59, 0.59]) wheel(x, 0.32, z, 0.3, rc);
 
+// Cab fittings, turn indicators and high-visibility panels.
+for (const side of [-1, 1]) {
+  box(-0.67, 0.83, 0.6 * side, 0.68, 0.08, 0.03, "#ffcb52", rc);
+  box(0.33, 1.96, side * 0.41, 0.16, 0.11, 0.17, "#fff8ba", rc);
+  box(-1.09, 0.67, side * 0.41, 0.04, 0.13, 0.21, "#e24634", rc);
+  for (let k = 0; k < 4; k++)
+    box(
+      -0.84 + 0.115 * k,
+      0.61,
+      0.602 * side,
+      0.055,
+      0.18,
+      0.018,
+      "#1d4954",
+      rc,
+    );
+  rod(
+    rc,
+    [0.59, 0.5, side * 0.26],
+    [0.59, 2.32, side * 0.26],
+    0.033,
+    "#93acb8",
+  );
+}
+oval(rc, -0.61, 2.25, 0, 0.106, 0.145, 0.106, "#ff9c00");
+box(0.61, 0.46, 0, 0.14, 0.3, 1.12, "#385878", rc);
+function operator(parent, x, y) {
+  const op = group(parent);
+  op.position.set(x, y, 0);
+  oval(op, 0, 0.29, 0, 0.165, 0.29, 0.21, "#ff8e27");
+  oval(op, 0, 0.58, 0, 0.14, 0.16, 0.14, "#ba805b");
+  oval(op, 0.02, 0.69, 0, 0.18, 0.107, 0.17, "#ffce43");
+  for (const side of [-1, 1])
+    rod(
+      op,
+      [0, 0.42, side * 0.19],
+      [0.29, 0.27, side * 0.15],
+      0.067,
+      "#344c65",
+    );
+}
+operator(rc, -0.29, 1.13);
 const lift = new THREE.Group(),
   load = new THREE.Group(),
   cab = new THREE.Group(),
@@ -227,6 +299,11 @@ for (let z of [-0.32, 0.32])
   box(0.49, 0.02, z, 1.0, 0.075, 0.125, "#536571", reach);
 for (let x of [-0.98, 0.94])
   for (let z of [-0.54, 0.54]) wheel(x, 0.28, z, 0.25, lift);
+operator(cab, -0.1, 0.58);
+for (const side of [-1, 1]) {
+  box(-0.62, 1.86, side * 0.43, 0.16, 0.15, 0.12, "#ffc43e", cab);
+  box(-0.57, 0.71, side * 0.584, 1.43, 0.092, 0.032, "#fff19e", lift);
+}
 const pitch = 1.6,
   lineEnd = -3,
   stageFront = lineEnd + 5 * pitch,
@@ -283,6 +360,21 @@ for (let d = 0; d < 3; d++) {
   box(x, 1.5, -12, 3.45, 3, 0.25, "#31444b");
   for (let k = 0; k < 3; k++)
     box(x, 2.95 - k * 0.21, -11.82, 3.4, 0.19, 0.08, "#c1c9ba");
+  for (const side of [-1, 1]) {
+    box(x + side * 1.85, 1.7, -11.86, 0.16, 3.1, 0.2, steel);
+    for (let k = 0; k < 5; k++)
+      box(
+        x + side * 1.85,
+        0.27 + 0.28 * k,
+        -11.74,
+        0.17,
+        0.135,
+        0.06,
+        "#ffba2b",
+      );
+    box(x + side * 2.23, 2.58, -12, 0.18, 0.43, 0.27, "#20374c");
+    box(x + side * 2.23, 2.7, -11.85, 0.13, 0.135, 0.04, "#61edb2");
+  }
   tag("D0" + (d + 1), x, 3.6, -12.02, 1.6, 0.42);
   for (let side of [-1, 1]) {
     box(x + side * 0.53, 0.79, -7.45, 0.09, 0.16, 8.9, steel);
@@ -365,6 +457,27 @@ for (let [aisle, az] of aisleCenters.entries()) {
     "#70827a",
     true,
   );
+  for (let sign of [-1, 1]) {
+    for (let zsign of [-1, 1]) {
+      const x = sign * 10.05,
+        z = az + zsign * 2.1;
+      box(x, 0.39, z, 0.2, 0.55, 1.96, "#f4ac30");
+      for (let l = 0; l < 5; l++) {
+        const beamLength = 2.27;
+        const diagonal = box(
+          x,
+          1.23 + l * 1.7,
+          z,
+          0.09,
+          0.085,
+          beamLength,
+          "#526d94",
+          group(),
+        );
+        diagonal.rotation.x = (l % 2 ? 1 : -1) * 0.78;
+      }
+    }
+  }
   for (let side of [-1, 1])
     for (let b = 0; b < 6; b++) {
       const x = (b - 2.5) * 3.35,
@@ -395,15 +508,66 @@ for (let [aisle, az] of aisleCenters.entries()) {
 rackSlots.sort(
   (a, b) => a.b - b.b || a.l - b.l || a.side - b.side || a.aisle - b.aisle,
 );
-for (const [c, list] of staticBoxes) {
-  const m = new THREE.InstancedMesh(geo, material(c), list.length),
-    o = new THREE.Object3D();
-  list.forEach(([x, y, z, w, h, d], i) => {
-    o.position.set(x, y, z);
-    o.scale.set(w, h, d);
-    o.updateMatrix();
-    m.setMatrixAt(i, o.matrix);
-  });
-  m.castShadow = m.receiveShadow = true;
-  scene.add(m);
+const slicePlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 100);
+renderer.localClippingEnabled = true;
+for (const [c, boxes] of staticBoxes)
+  for (const rack of [true, false]) {
+    const list = boxes.filter((b) => (b[2] > 20 && b[1] > 0.2) === rack);
+    if (!list.length) continue;
+    const finish = rack ? material(c).clone() : material(c);
+    if (rack) {
+      finish.clippingPlanes = [slicePlane];
+      finish.clipShadows = true;
+    }
+    const m = new THREE.InstancedMesh(geo, finish, list.length),
+      o = new THREE.Object3D();
+    list.forEach(([x, y, z, w, h, d], i) => {
+      o.position.set(x, y, z);
+      o.scale.set(w, h, d);
+      o.updateMatrix();
+      m.setMatrixAt(i, o.matrix);
+    });
+    m.castShadow = m.receiveShadow = true;
+    scene.add(m);
+  }
+
+// Bake rigid parts together per joint. Arm and leg pivots stay independent.
+const uniformFinish = new THREE.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.72,
+});
+function bakeParts(node) {
+  for (const g of node.children.filter((c) => c.isGroup)) bakeParts(g);
+  const parts = node.children.filter(
+    (c) => c.isMesh && !c.isInstancedMesh && !docks.some((d) => c === d.laser),
+  );
+  if (parts.length < 2) return;
+  const positions = [],
+    normals = [],
+    colors = [];
+  for (const m of parts) {
+    m.updateMatrix();
+    const geom = m.geometry.index
+      ? m.geometry.toNonIndexed()
+      : m.geometry.clone();
+    geom.applyMatrix4(m.matrix);
+    positions.push(...geom.attributes.position.array);
+    normals.push(...geom.attributes.normal.array);
+    const { r, g, b } = m.material.color;
+    for (let i = 0; i < geom.attributes.position.count; i++)
+      colors.push(r, g, b);
+    node.remove(m);
+    geom.dispose();
+  }
+  const geometry = new THREE.BufferGeometry();
+  for (const [key, a] of Object.entries({
+    position: positions,
+    normal: normals,
+    color: colors,
+  }))
+    geometry.setAttribute(key, new THREE.Float32BufferAttribute(a, 3));
+  const solid = new THREE.Mesh(geometry, uniformFinish);
+  solid.castShadow = solid.receiveShadow = true;
+  node.add(solid);
 }
+scene.children.filter((c) => c.isGroup).forEach(bakeParts);

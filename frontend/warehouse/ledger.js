@@ -26,6 +26,9 @@ function describeCell(c) {
   );
 }
 function showSlots() {
+  selectedCell = null;
+  $("inspectAction").hidden = true;
+  $("inspect").textContent = "点击货位查看关联托盘";
   $("locations").replaceChildren();
   [...$("ranges").children].forEach((b, i) =>
     b.classList.toggle("active", i === aisleIndex),
@@ -44,7 +47,11 @@ function showSlots() {
       button.title = describeCell(c);
       button.setAttribute("aria-label", button.title);
       button.onclick = () => {
-        $("inspect").textContent = describeCell(c);
+        selectedCell = c;
+        $("inspect").textContent =
+          describeCell(c) + (c.initial ? " · 期初库存无轨迹" : "");
+        $("inspectAction").hidden = typeof c.id !== "number";
+        $("inspectAction").textContent = c.stored === null ? "跟踪" : "回放";
       };
       grid.append(button);
     }

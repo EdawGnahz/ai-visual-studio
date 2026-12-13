@@ -39,3 +39,12 @@ python -m venv .venv
 点击地图标记、D01–D03 或物流行可切换镜头。点击 RC-02 跟拍转运，拖动可旋转，滚轮和加减按钮可缩放，↺ 恢复当前视角。自动巡览循环播放七段镜头，手动选择镜头可退出。模拟暂停时仍可检查视角。系统开启减少动态效果时缩短过渡。
 
 Three.js 负责场景，镜头插值使用 [Ola 1.2.2](https://github.com/EdawGnahz/ola)，脚本与 MIT 许可保存在 frontend/vendor/ola。巡览使用本地脚本，不依赖 HyperFrames 运行时。
+
+### 托盘追踪和分镜导出
+
+1. 在全仓或收货近景点击托盘，或从顶部「托盘追踪」搜索 PLT 编号、D01–D03 和当前环节。未上架的托盘会随镜头移动，已上架的托盘打开单托回放。双指可缩放，拖动可以旋转。
+2. 点击本班扫码或上架数字，选择小时柱形可查看这一小时的托盘。也可在「查看货位与流水」中选择有业务记录的货位，点击跟踪或回放。期初库存没有伪造的收货记录。全仓列表保留在途与在库任务，小时明细覆盖本班，包括本班已模拟出库的托盘。
+3. 回放期间暂停调度。选择七个章节或拖动时间轴，按该托盘的事件时间重建 18 秒单托分镜。镜头会剖开遮挡货架，其他任务暂时隐藏。章节压缩比例不同，时长不能用来估算作业效率。返回全仓后恢复之前的运行状态。
+4. 回放底部可导出离线 HTML、480×270 GIF 或 1280×720 无声 MP4。视频使用 24 fps 共 432 帧，需要本机文件、localhost 或 HTTPS 环境中支持 WebCodecs H.264 的浏览器。导出时请保持标签页在前台，软件渲染可能耗时数分钟。
+
+交互动效来自 [Anime.js 4.5.0](https://github.com/EdawGnahz/anime)。导出时使用 [HyperFrames](https://github.com/EdawGnahz/hyperframes) 的帧适配器，按秒定位同一条时间轴。导出的 HTML 暴露 window.__timelines.inbound 和 window.inboundFrames，可在本机调用 window.inboundFrames.seekFrame(336) 定位第 14 秒并隐藏控件，刷新后恢复正常播放。GIF 使用 gifenc。无需安装 HyperFrames CLI。第三方许可随 frontend/vendor 分发。完整回归测试命令为 node --test tests/inventory.test.cjs tests/story.test.cjs。

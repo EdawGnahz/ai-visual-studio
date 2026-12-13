@@ -51,6 +51,7 @@ function tourState(value) {
   $("tour").textContent = value ? "■ 结束巡览" : "▶ 自动巡览";
 }
 function view(i, d = null, auto = false) {
+  clearTrace();
   if (!auto) tourState(false);
   mode = i;
   focusDock = d;
@@ -75,6 +76,7 @@ function view(i, d = null, auto = false) {
         behavior: "instant",
       });
   });
+  slideSelection();
   $("title").textContent =
     d != null
       ? "D0" + (d + 1) + " 收货口"
@@ -132,6 +134,33 @@ function btn(parent, name, fn) {
   return b;
 }
 poses.forEach((p, i) => btn("views", p, () => view(i)));
+const indicator = document.createElement("i");
+indicator.className = "selection";
+$("views").after(indicator);
+let segmentTween;
+function slideSelection() {
+  const el = $("views").children[mode],
+    nav = $("views");
+  if (!el || !nav.clientWidth) return;
+  const x = el.offsetLeft - nav.scrollLeft;
+  const target = {
+    left: nav.offsetLeft + x,
+    top: nav.offsetTop + el.offsetTop,
+    width: el.offsetWidth,
+    height: el.offsetHeight,
+  };
+  segmentTween?.pause();
+  if (reduced.matches || !indicator.style.width) {
+    for (const k in target) indicator.style[k] = target[k] + "px";
+  } else
+    segmentTween = anime.animate(indicator, {
+      ...target,
+      duration: 410,
+      ease: "out(4)",
+    });
+}
+new ResizeObserver(slideSelection).observe($("views"));
+$("views").onscroll = slideSelection;
 const pins = [
   [1, 0, 3, -9],
   [2, 0, 1, 6],
@@ -154,14 +183,35 @@ surface.onwheel = (e) => {
   e.preventDefault();
   zoom(Math.exp(Math.sign(e.deltaY) * 0.09));
 };
-let drag = null;
+let drag = null,
+  pinch = null;
+const pointers = new Map();
+function distance() {
+  const [a, b] = [...pointers.values()];
+  return Math.hypot(a[0] - b[0], a[1] - b[1]);
+}
 surface.onpointerdown = (e) => {
+  if (tracked) view(mode);
   tourState(false);
   surface.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pointers.size >= 2) {
+    drag = null;
+    pinch = Math.max(1, distance());
+    return;
+  }
   drag = [e.clientX, e.clientY, lens.angle, lens.tilt];
   moveTo({ angle: lens.angle, tilt: lens.tilt }, 90);
 };
 surface.onpointermove = (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch && pointers.size === 2) {
+    const next = Math.max(1, distance());
+    zoom(pinch / next);
+    pinch = next;
+    return;
+  }
   if (drag)
     moveTo(
       {
@@ -174,13 +224,18 @@ surface.onpointermove = (e) => {
       100,
     );
 };
-surface.onlostpointercapture = () => (drag = null);
+surface.onlostpointercapture = (e) => {
+  pointers.delete(e.pointerId);
+  drag = null;
+  pinch = null;
+};
 new ResizeObserver(
   () => (moving = Math.max(moving, performance.now() + 150)),
 ).observe(mount);
+let lastShadow = -Infinity;
 function paintCamera() {
-  const w = mount.clientWidth,
-    h = mount.clientHeight;
+  const w = exporting ? 1280 : mount.clientWidth,
+    h = exporting ? 720 : mount.clientHeight;
   if (!w || !h) return;
   if (
     surface.width !== Math.floor(w * renderer.getPixelRatio()) ||
@@ -195,7 +250,9 @@ function paintCamera() {
     )
       moveTo({ x: rc.position.x, z: rc.position.z }, 360);
   }
-  const { x, y, z, size, angle, tilt, width } = lens,
+  const { x, y, z, size, angle, tilt, width } = story
+      ? storyFrame().focus
+      : lens,
     span = Math.max(size, (width * h) / w),
     a = (angle * Math.PI) / 180,
     b = (tilt * Math.PI) / 180;
@@ -210,10 +267,17 @@ function paintCamera() {
     z + 72 * Math.cos(a) * Math.cos(b),
   );
   cam.lookAt(x, y, z);
+  const stampMs = performance.now();
+  renderer.shadowMap.autoUpdate = false;
+  if (story || stampMs - lastShadow >= 55 || paused) {
+    renderer.shadowMap.needsUpdate = true;
+    lastShadow = stampMs;
+  }
   renderer.render(scene, cam);
   for (const { b, v } of pins) {
     const p = v.clone().project(cam);
     b.hidden =
+      !!tracked ||
       !!drag ||
       performance.now() < moving - 60 ||
       (mode !== 0 && mode !== 5) ||
@@ -228,7 +292,13 @@ function paintCamera() {
 function write(el, value) {
   if (el.textContent !== String(value)) {
     el.textContent = value;
-    animateIn(el);
+    if (!reduced.matches)
+      anime.animate(el, {
+        translateY: [4, 0],
+        opacity: [0.7, 1],
+        duration: 280,
+        ease: "out(3)",
+      });
   }
 }
 function metric(id, key, i) {
@@ -274,4 +344,3 @@ function updateLedger() {
     free ? Math.floor(percent) + "%" : used === 360 ? "满仓" : "已分配",
   );
 }
-view(0);

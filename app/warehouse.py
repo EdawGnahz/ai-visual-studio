@@ -13,7 +13,18 @@ def warehouse_html() -> str:
     engine = (vendor / "three.min.js").read_text(encoding="utf8")
     ola = FRONTEND / "vendor/ola"
     engine += "\n;/*" + (ola / "LICENSE").read_text("utf8") + "*/\n" + (ola / "ola.min.js").read_text("utf8")
-    scripts = ["layout", "inventory", "dispatch", "routes", "ledger", "dashboard", "viewer"]
+    gif = FRONTEND / "vendor/gifenc"
+    library = (gif / "gifenc.esm.js").read_text("utf8")
+    engine += "\n;/*" + (gif / "LICENSE").read_text("utf8") + "*/\n"
+    engine += "(function(){" + library[:library.rindex("export{")] + "window.GIF={GIFEncoder:ct,applyPalette:nt,quantize:H};})();"
+    for name, script, license_name in [
+        ("hyperframes", "frame.js", "LICENSE"),
+        ("anime", "anime.umd.min.js", "LICENSE.md"),
+    ]:
+        source = FRONTEND / "vendor" / name
+        notice = (source / license_name).read_text("utf8").replace("*/", "* /")
+        engine += "\n;/*" + notice + "*/\n" + (source / script).read_text("utf8")
+    scripts = ["layout", "inventory", "dispatch", "routes", "ledger", "dashboard", "story", "activity", "video", "film", "viewer"]
     code = "\n".join((folder / f"{name}.js").read_text(encoding="utf8") for name in scripts)
     body = f"<script>/*{license_text}*/\n{engine}\n</script><script>\n{code}\n</script>"
     return (folder / "page.html").read_text(encoding="utf8").replace("<!--APP-->", body)
