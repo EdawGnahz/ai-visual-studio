@@ -21,7 +21,9 @@ const verse = (() => {
     yaw = 0,
     pitch = 0,
     scale = 1;
-  const custom = () => station < 0 || house === 3;
+  const inOmni = () => house === 0 && floor === 0;
+  const omni = createOmniView();
+  const custom = () => station < 0 || house === 3 || inOmni();
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const current = () => verseSite[house],
     level = () => current()?.levels[floor];
@@ -89,6 +91,7 @@ const verse = (() => {
     });
   }
   function reset() {
+    if (inOmni()) omni.clear();
     yaw = pitch = 0;
     scale = 1;
     if (!custom()) enter();
@@ -101,7 +104,7 @@ const verse = (() => {
     surface.style.cursor = "";
     renderer.shadowMap.needsUpdate = true;
   }
-  function open() {
+  function open(entry) {
     if (story) return;
     if (!model) model = createVerseModel();
     active = true;
@@ -109,7 +112,9 @@ const verse = (() => {
     document.body.classList.add("verseMode");
     $("roomReturn").onclick = () => view(0);
     tourState(false);
-    go(-1);
+    if (entry === "omni" || entry === "omni-floor")
+      go(0, 0, entry === "omni" ? 0 : -1);
+    else go(-1);
     pose = null;
     split = 0;
     lastFrame = 0;
@@ -190,6 +195,9 @@ const verse = (() => {
     cls.toggle("verseCut", cut);
     cls.toggle("verseLive", !custom());
     ui.classList.toggle("vShoes", id === 3 && s >= 0);
+    ui.classList.toggle("vOmni", inOmni());
+    ui.classList.toggle("vInside", inOmni() && s >= 0);
+    omni.setStation(s, inOmni() ? model.interior(0, 0) : null);
     surface.style.cursor = "";
     if (!custom()) enter();
     else if (mode !== 0) withView(() => view(0));
@@ -204,7 +212,7 @@ const verse = (() => {
     tabs.forEach((b, k) => b.setAttribute("aria-pressed", id === k - 1));
     makeSpots();
     $("vLabels").hidden = !outside;
-    $("vData").hidden = s < 0;
+    $("vData").hidden = s < 0 || inOmni();
     $("vBack").hidden = outside;
     $("vBack").textContent =
       s >= 0 ? "‹　楼层平面" : f >= 0 ? "‹　展开楼层" : "‹　园区总览";
@@ -232,10 +240,30 @@ const verse = (() => {
     $("vHint").textContent = outside
       ? "拖动旋转　滚轮缩放　选择楼栋进入"
       : "拖动旋转　滚轮缩放　Esc 返回";
+    if (inOmni()) {
+      $("vSubtitle").textContent =
+        s < 0
+          ? "选择作业区，或点击移动中的纸箱"
+          : [
+              "四门卸货 · 双线合流",
+              "读码 · 目的地分流",
+              "三线下滑 · 质检交接",
+              "六路供箱 · 在线贴标",
+              "环线分拨 · 十路下滑",
+              "伸缩输送 · 靠台装车",
+              "备货 · 理货与装箱",
+            ][s];
+      $("vHint").textContent = "点选纸箱跟随　·　Esc 返回";
+    }
     const panel = $("vStages");
     panel.replaceChildren();
     if (f >= 0) {
-      btnAt("vStages", f + 1 + "F　楼层", () => go(id), false);
+      btnAt(
+        "vStages",
+        inOmni() ? "全层" : f + 1 + "F　楼层",
+        () => (inOmni() ? go(0, 0) : go(id)),
+        inOmni() && s < 0,
+      );
       level()
         .slice(1)
         .forEach(([name], k) =>
@@ -257,6 +285,10 @@ const verse = (() => {
     if (s >= 0) animateIn($("vData"));
   }
   function back() {
+    if (inOmni() && omni.selected) {
+      reset();
+      return;
+    }
     if (station >= 0) go(house, floor);
     else if (floor >= 0) go(house);
     else if (house >= 0) go(-1);
@@ -324,7 +356,7 @@ const verse = (() => {
         (paused ? "M3 1L15 8L3 15Z" : "M3 2H7V14H3ZM9 2H13V14H9Z") +
         '"/></svg>';
     }
-    if (station < 0) return;
+    if (station < 0 || inOmni()) return;
     const card = (id, title, hero, ratio, rows) => {
       const el = $("vCard" + id);
       const html =
@@ -497,7 +529,15 @@ const verse = (() => {
             (a.w * 1.38 + a.d * 0.5) / (0.64 * aspect) + a.d / 2,
           )
         : Math.max(a.d / 0.39, (a.w * 1.48) / (0.64 * aspect) + a.d * 0.22);
-    if (station >= 0) {
+    if (inOmni()) {
+      const p = omni.pose(now, aspect);
+      tx = a.x + p.x;
+      ty = p.y;
+      tz = a.z + p.z;
+      angle = p.angle;
+      tilt = p.tilt;
+      dist = p.dist;
+    } else if (station >= 0) {
       const right = action()[2];
       tx += floor === 2 ? (right ? 10 : 7) : right ? 32 : 4;
       tz +=
@@ -521,7 +561,9 @@ const verse = (() => {
     tilt = clamp(tilt + pitch, 0.09, 1.48);
     dist *= scale;
     const target = { tx, ty, tz, angle, tilt, dist };
-    const k = reduced.matches ? 1 : 1 - Math.exp(-dt * 6.5);
+    const k = reduced.matches
+      ? 1
+      : 1 - Math.exp(-dt * (inOmni() && omni.selected ? 10 : 6.5));
     if (!pose) pose = { ...target };
     for (let key in target) pose[key] += (target[key] - pose[key]) * k;
     split += ((outside || floor >= 0 ? 0 : 1) - split) * k;
@@ -534,7 +576,16 @@ const verse = (() => {
       h,
       0,
       Math.round(
-        h * (outside ? -0.028 : station >= 0 && w < 920 ? 0.09 : 0.035),
+        h *
+          (inOmni()
+            ? station < 0
+              ? 0.02
+              : 0.016
+            : outside
+              ? -0.028
+              : station >= 0 && w < 920
+                ? 0.09
+                : 0.035),
       ),
       w,
       h,
@@ -547,12 +598,29 @@ const verse = (() => {
     camera.lookAt(pose.tx, pose.ty, pose.tz);
     camera.updateMatrixWorld();
     site.visible = outside;
-    grid.visible = !outside;
+    grid.visible = !outside && (!inOmni() || (station < 0 && !omni.selected));
     world.fog = outside ? haze : null;
     haze.near = pose.dist + 49;
     haze.far = pose.dist + 316;
     sun.castShadow = outside || floor >= 0;
     renderer.shadowMap.autoUpdate = false;
+    if (shadowDirty) {
+      const span = inOmni() ? 56 : 228;
+      sun.target.position.set(inOmni() ? a.x : 0, 0, inOmni() ? a.z : 0);
+      if (!sun.target.parent) world.add(sun.target);
+      sun.position.set(
+        inOmni() ? a.x - 26 : -138,
+        inOmni() ? 81 : 198,
+        inOmni() ? a.z + 36 : 101,
+      );
+      Object.assign(sun.shadow.camera, {
+        left: -span,
+        right: span,
+        top: span,
+        bottom: -span,
+      });
+      sun.shadow.camera.updateProjectionMatrix();
+    }
     if (shadowDirty && sun.castShadow) {
       renderer.shadowMap.needsUpdate = true;
       shadowDirty = false;
@@ -575,7 +643,15 @@ const verse = (() => {
         if (!outside && layer.deck.visible) {
           const inside = interior(id, i);
           inside.plan.visible = layer.deck.visible;
-          if (inside.plan.visible) inside.update(now);
+          if (id === 0 && i === 0) {
+            inside.update(
+              now,
+              selected,
+              camera,
+              selected ? omni.following : null,
+            );
+            if (selected) omni.draw(now, shiftBase);
+          } else if (inside.plan.visible) inside.update(now);
         } else if (layer.inside) layer.inside.plan.visible = false;
       });
       if (outside) {
@@ -611,12 +687,13 @@ const verse = (() => {
         ),
       );
     }
+    $("vSpots").hidden = inOmni() && !!omni.selected;
     if (!outside) placeSpots(camera, w, h);
     renderer.render(world, camera);
     return true;
   }
   function hit(e) {
-    if (floor >= 0) return -1;
+    if (floor >= 0 && !inOmni()) return -1;
     const rect = surface.getBoundingClientRect();
     ray.setFromCamera(
       {
@@ -625,6 +702,7 @@ const verse = (() => {
       },
       model.camera,
     );
+    if (inOmni()) return model.interior(0, 0).pick(ray) ?? -1;
     let found = -1,
       dist = Infinity;
     function test(x, y, z, w, h, d, i) {
@@ -697,7 +775,13 @@ const verse = (() => {
       fingers.delete(id);
       if (e.type === "pointerup" && tap && prev) {
         const i = hit(e);
-        if (i !== -1) house < 0 ? go(i) : go(house, i);
+        if (i !== -1) {
+          if (inOmni()) {
+            scale = 1;
+            yaw = pitch = 0;
+            omni.track(i);
+          } else house < 0 ? go(i) : go(house, i);
+        }
       }
       tap = null;
     }

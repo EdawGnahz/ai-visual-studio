@@ -383,7 +383,11 @@ function enterWarehouseRoute() {
     dialog.close();
   view(Object.hasOwn(entryViews, startView) ? entryViews[startView] : 0);
   if (startView === "fleet") $("fleetView").click();
-  if ((!startView || startView === "verse") && !$("jobSeed")) verse.open();
+  if (
+    (!startView || ["verse", "omni", "omni-floor"].includes(startView)) &&
+    !$("jobSeed")
+  )
+    verse.open(startView);
   render();
   if (startView === "sku") openSku();
   if (startView === "supply") openSupply();

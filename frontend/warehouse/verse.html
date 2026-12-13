@@ -36,6 +36,47 @@
     <div class="vCard vGlass" id="vCardA"></div>
     <div class="vCard vGlass" id="vCardB"></div>
   </div>
+  <div id="omniPanel" hidden>
+    <div id="omniSide">
+      <div class="oGlass oLeft">
+        <div class="oEyebrow"><i></i> OMNI　/　1F　·　模拟</div>
+        <div class="oLine"><span id="omniMetric"></span><b>箱</b></div>
+        <strong id="omniStart"></strong>
+        <div id="omniBanks"></div>
+        <div class="oLine"><span>班初在途</span><b id="omniCarry"></b></div>
+        <div class="oLine"><span>当前在线</span><b id="omniWip"></b></div>
+        <div class="oLine">
+          <span id="omniStore"></span><b id="omniStoreTotal"></b>
+        </div>
+        <div class="oLine">
+          <span id="omniChute"></span><b id="omniChuteTotal"></b>
+        </div>
+      </div>
+      <div class="oGlass oRight">
+        <div class="oEyebrow" id="omniTitle"></div>
+        <div class="oLine"><span id="omniEndLabel"></span><b>箱</b></div>
+        <div class="oValue">
+          <strong id="omniEnd"></strong><b id="omniRatio"></b>
+        </div>
+        <div id="omniBars"></div>
+        <div class="oLine oAxis">
+          <span>08:00</span><span>逐时完成</span><span>17:00</span>
+        </div>
+      </div>
+    </div>
+    <div class="oTrace">
+      <div class="oDetails">
+        <span id="omniJourney"></span>
+        <div><b id="omniBox"></b><span id="omniRoute"></span></div>
+        <div class="oJourney">
+          <span id="omniStep"></span><span id="omniPercent"></span>
+        </div>
+        <div class="oTrack"><i id="omniProgress"></i></div>
+      </div>
+      <button id="omniNext" hidden>换一箱</button
+      ><button id="omniFollow">跟随纸箱　↗</button>
+    </div>
+  </div>
   <div id="vBase">
     <div id="vStages"></div>
     <div class="vNav vGlass" id="vNav" role="group" aria-label="园区楼栋"></div>

@@ -32,7 +32,7 @@ def warehouse_html() -> str:
         source = FRONTEND / "vendor" / name
         notice = (source / license_name).read_text("utf8").replace("*/", "* /")
         engine += "\n;/*" + notice + "*/\n" + (source / script).read_text("utf8")
-    scripts = ["layout", "fulfillment", "sorter", "yard", "fleet-art", "shipping", "outbound", "inventory", "dispatch", "routes", "ledger", "dashboard", "story", "activity", "shipping-panel", "mezzanine", "outbound-panel", "east", "tower", "sku", "sources", "automation", "network", "asrs", "fashion", "campus", "sku-panel", "robot-floor", "source-panel", "network-panel", "control", "dispatch-board", "video", "film", "room", "verse-layout", "verse-plans", "verse-model", "verse", "viewer"]
+    scripts = ["layout", "fulfillment", "sorter", "yard", "fleet-art", "shipping", "outbound", "inventory", "dispatch", "routes", "ledger", "dashboard", "story", "activity", "shipping-panel", "mezzanine", "outbound-panel", "east", "tower", "sku", "sources", "automation", "network", "asrs", "fashion", "campus", "sku-panel", "robot-floor", "source-panel", "network-panel", "control", "dispatch-board", "video", "film", "room", "verse-layout", "omni-flow", "omni-scene", "omni-view", "verse-plans", "verse-model", "verse", "viewer"]
     code = _scripts("warehouse", scripts)
     # The lab runs in its own scope. Its detailed equipment is built on first entry.
     code = code.replace("/*LAB_TOOLS*/", _scripts("lab", LAB_TOOLS))
@@ -43,7 +43,7 @@ def warehouse_html() -> str:
     page = page.replace("<!--SKU_PANEL-->", (folder / "sku-panel.html").read_text("utf8"))
     page = page.replace("/*SOURCE_CSS*/", (folder / "source-panel.css").read_text("utf8"))
     page = page.replace("<!--SOURCE_PANEL-->", (folder / "source-panel.html").read_text("utf8"))
-    page = page.replace("/*VERSE_CSS*/", (folder / "verse.css").read_text("utf8"))
+    page = page.replace("/*VERSE_CSS*/", (folder / "verse.css").read_text("utf8") + "\n" + (folder / "omni.css").read_text("utf8"))
     page = page.replace("<!--VERSE_UI-->", (folder / "verse.html").read_text("utf8"))
     return page.replace("<!--APP-->", body)
 

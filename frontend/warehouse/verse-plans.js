@@ -1,5 +1,6 @@
 // Build cutaways lazily. Locations are local to each floor, including the belts.
 function buildVerseFloor({ group, batch, cube, owner, id, i }) {
+  if (id === 0 && i === 0) return buildOmniFloor({ group, batch, cube, owner });
   const { w, d, h } = verseSite[id],
     l = w / 2,
     f = d / 2,
@@ -317,21 +318,6 @@ function buildVerseFloor({ group, batch, cube, owner, id, i }) {
       function clamp01(x) {
         return Math.max(0, Math.min(1, x));
       }
-      return;
-    }
-    if (omni && !i) {
-      for (let j = -2; j <= 2; j++) {
-        const x = j * 9;
-        belt(b, x, 4, x, 35, 2.1);
-        belt(b, x, -32, x, -8, 2.1);
-        for (let s of [-1, 1])
-          for (let z = 8; z < 34; z += 5) {
-            b(x + 2.71 * s, 0.68, z, 2.38, 0.45, 3.2, steel);
-            b(x + 2.71 * s, 1.36, z, 2.11, 0.98, 2.94, 0xc98652);
-          }
-        bench(b, x, -6, j);
-      }
-      belt(b, -22, 1, 22, 1);
       return;
     }
     if (omni && i === 1) {

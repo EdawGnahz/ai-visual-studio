@@ -34,9 +34,11 @@ test("Every floor action has a clickable on-deck position and a valid equipment 
         const [x, z] = spots[j];
         assert.ok(Math.abs(x) <= b.w / 2 && Math.abs(z) <= b.d / 2, name);
         assert.ok(
-          i === 3
-            ? mode === "shoes"
-            : [1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 14, 15].includes(mode),
+          i === 0 && level === 0
+            ? mode === "omni"
+            : i === 3
+              ? mode === "shoes"
+              : [1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 14, 15].includes(mode),
           name,
         );
       }
