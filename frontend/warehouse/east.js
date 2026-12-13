@@ -412,7 +412,7 @@ function renderManifest() {
       ),
     ].join(" · ");
     if (
-      ![boxes, pallets, r.bill, r.door, ...r.tags]
+      ![boxes, pallets, r.bill, r.truck, r.door, ...r.tags]
         .join(" ")
         .toUpperCase()
         .includes(q)
@@ -434,6 +434,7 @@ function renderManifest() {
       "</span><span>" +
       r.door +
       " ›</span><small>" +
+      (r.truck ? r.truck + "　/　" : "") +
       boxes +
       "　/　" +
       pallets +

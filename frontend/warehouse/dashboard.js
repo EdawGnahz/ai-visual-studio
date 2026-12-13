@@ -10,18 +10,20 @@ const poses = [
   "2F 平台",
   "RFID",
   "东区发运",
+  "控制塔",
 ];
 const shots = [
-  [18, 2, 15, 43, 10, 50, 62],
+  [18, 2, 3, 49, 10, 50, 65],
   [0, 1, -7, 10, 12, 49, 16],
   [0, 1, 6, 9, 17, 42, 17],
   [0, 2, 15, 7, 15, 38, 9],
   [-10, 4, 32, 19, 18, 41, 26],
-  [18, 0, 15, 42, 0, 89.99, 60],
+  [18, 0, 1, 54, 0, 89.99, 62],
   [31, 1, 1.5, 23, 0, 59, 17],
   [25, 4, 31, 19, 11, 54, 18],
   [17.5, 1.8, 2, 5.2, -28, 39, 6],
   [57, 2, 14, 35, 10, 59, 24],
+  [38, 1, -23, 26, -6, 54, 30],
 ];
 function shot(i, d) {
   if (i === 0 && $("mount").clientWidth < $("mount").clientHeight * 0.8)
@@ -75,6 +77,7 @@ function view(i, d = null, auto = false) {
   shippingPanel();
   outboundPanel();
   eastPanel();
+  towerPanel();
   if (i === 9)
     [...$("eastViews").children].forEach((b, k) =>
       b.classList.toggle("active", k === 0),
@@ -120,6 +123,7 @@ function view(i, d = null, auto = false) {
           "二楼钢平台",
           "RFID 通道机",
           "东区发运",
+          "运营控制塔",
         ][i];
   $("legend").textContent =
     d != null
@@ -135,6 +139,7 @@ function view(i, d = null, auto = false) {
           "流利架拣箱 → 自动贴标 / 零件分拆",
           "1F · 整箱读码后进入分拣环线",
           "整托集货 · 小件复核与包装",
+          "直装堆场 · 预约与设备调度",
         ][i];
   if (follow) {
     $("title").textContent = "RC-02 跟拍";
@@ -166,6 +171,7 @@ const tourShots = [
   [8],
   [6],
   [9],
+  [10],
   [5],
   [0],
 ];
@@ -223,6 +229,7 @@ const pins = [
   [6, 31, 2, 2],
   [7, 27, 6, 31],
   [9, 56, 2, 8],
+  [10, 34, 2, -24],
 ].map(([i, x, y, z]) => {
   const b = btn("mount", poses[i] + "  ›", () => view(i));
   b.className = "pin";

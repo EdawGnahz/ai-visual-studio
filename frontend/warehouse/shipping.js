@@ -96,6 +96,7 @@ for (const side of [-1, 1]) {
 fixture(17.35, 2.53, 2, 0.32, 0.16, 1.75, cyan);
 fixture(17.35, 2.42, 2, 0.15, 0.06, 1.32, "#42f7c6");
 signboard("RFID", 17.2, 0.16, 3.5, 2.4, 0.65, frameSteel);
+const yardRoad = { free: -Infinity };
 const laneModels = shipping.lanes.map((lane, index) => {
   const { x, z } = loopAt(lane.exit),
     dir = lane.live ? -1 : 1,
@@ -157,6 +158,8 @@ const laneModels = shipping.lanes.map((lane, index) => {
   hand.g.position.set(x + 1.05, 0.13, z + dir * 5.74);
   hand.g.rotation.y = -Math.PI / 2;
   if (lane.live) {
+    lane.dock = new YardDock(index, yardRoad);
+    const firstPart = shipStatic.children.length;
     // Open-top cutaway of a backed-in trailer, with dock plate and tail lights.
     fixture(x, 0.53, -11, 3.64, 0.65, 7.72, "#455b74");
     fixture(x, 0.88, -11, 3.46, 0.08, 7.61, "#889cae");
@@ -168,7 +171,14 @@ const laneModels = shipping.lanes.map((lane, index) => {
         wheel(x + side * 1.73, 0.46, az, 0.37, shipStatic);
     }
     fixture(x, 2.05, -14.83, 3.6, 2.5, 0.15, frameSteel);
-    signboard(lane.id + "  /  LIVE", x, 2.95, -14.73, 2.52, 0.57, cyan, false);
+    const trailer = group(annex);
+    trailer.add(...shipStatic.children.slice(firstPart));
+    addTractor(trailer, x, index);
+    bakeParts(trailer);
+    const standby = group(annex);
+    const emptyTruck = trailer.clone();
+    emptyTruck.position.set(-x, 0, 12.5);
+    standby.add(emptyTruck);
     hand.g.position.y = 0.93;
     const extension = group(annex);
     extension.position.set(x, 0, -7.7);
@@ -176,7 +186,7 @@ const laneModels = shipping.lanes.map((lane, index) => {
     for (let r = 0; r < 16; r++)
       box(0, 1.08, -(r + 0.5) / 16, 1.09, 0.055, 0.039, "#a1b4c6", extension);
     bakeParts(extension);
-    return { x, z, dir, color, lamp, hand, extension };
+    return { x, z, dir, color, lamp, hand, extension, trailer, standby };
   } else {
     for (let side of [-1, 1]) {
       const px = x + side * 0.93;
@@ -224,11 +234,17 @@ function renderShipping(t) {
   for (const [i, lane] of shipping.lanes.entries()) {
     const m = laneModels[i],
       { x, z, color, dir, hand } = m;
-    m.lamp.material = material(lane.open ? "#1ad9ac" : "#fd4539");
-    const n = lane.live ? lane.count % 60 : lane.count % 12;
+    m.lamp.material = material(canDivert(lane) ? "#1ad9ac" : "#fd4539");
+    const offset = lane.live ? moveTrailer(m, lane.dock, clock) : 0;
+    const n =
+      lane.dock?.exit != null
+        ? m.trailer.visible
+          ? 60
+          : 0
+        : lane.count % (lane.live ? 60 : 12);
     for (let k = 0; k < n; k++) {
       const p = destination(lane, m, lane.live ? k : lane.count - n + k);
-      cargo(p.x, p.y, p.z, 0, color);
+      cargo(p.x, p.y, p.z + offset, 0, color);
     }
     const point = destination(lane, m, lane.count);
     const pickup = lane.live ? point.z + 1.46 : z + 5.8;

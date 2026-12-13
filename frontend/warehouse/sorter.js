@@ -58,10 +58,16 @@ class ShippingSorter {
       const tick = ++this.tick;
       const slot = (offset) => (((tick - offset) % 48) + 48) % 48;
       for (const lane of this.lanes) {
+        lane.dock?.step(tick);
         const k = slot(lane.exit),
           item = this.carriers[k];
         if (item?.lane === lane) {
-          if (lane.open && tick - lane.last >= 2) {
+          if (
+            lane.open &&
+            !lane.fault &&
+            (!lane.dock || lane.dock.available(lane)) &&
+            tick - lane.last >= 2
+          ) {
             if (item.scan) item.scan.status = "滑道分流";
             this.carriers[k] = null;
             lane.last = tick;
@@ -79,9 +85,11 @@ class ShippingSorter {
               [item.id],
               item.pallet,
               [item.epc],
+              lane.dock?.truck(),
             );
           item.seq = lane.count;
           lane.count++;
+          lane.dock?.loaded(tick, lane.count);
           if (!lane.live)
             this.fulfillment?.collect(this.lanes.indexOf(lane) - 3, item, tick);
           if (tick * pitchTime >= base) lane.today++;

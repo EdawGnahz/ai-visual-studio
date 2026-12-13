@@ -73,7 +73,13 @@ function shippingPanel() {
       " / " +
       cap +
       " · " +
-      (l.open ? "运行" : "回流中");
+      (l.fault
+        ? "故障回流"
+        : !l.open
+          ? "已暂停"
+          : l.dock?.exit != null
+            ? l.dock.state(shipping.tick)
+            : "运行");
     toggle.textContent = l.open ? "暂停" : "恢复";
     toggle.classList.toggle("stopped", !l.open);
     toggle.setAttribute("aria-label", l.id + toggle.textContent);

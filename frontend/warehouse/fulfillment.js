@@ -17,8 +17,8 @@ class Fulfillment {
     this.latest = [];
     this.log = [];
   }
-  record(tick, door, bill, boxes, pallet, tags = []) {
-    const data = { tick, door, bill, boxes, pallet, tags };
+  record(tick, door, bill, boxes, pallet, tags = [], truck = "") {
+    const data = { tick, door, bill, boxes, pallet, tags, truck };
     this.log.unshift(data);
     if (this.log.length > 300) this.log.pop();
   }

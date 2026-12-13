@@ -1306,6 +1306,109 @@
         padding: 10px 4px;
       }
     }
+    .tower #eastEnter,
+    .tower #outLinks,
+    .tower #daily,
+    .tower aside section + section,
+    .tower #towerEnter {
+      display: none;
+    }
+    #towerEnter {
+      width: 100%;
+      margin-bottom: 7px;
+      background: #183452;
+      color: white;
+    }
+    #towerUI {
+      font-variant-numeric: tabular-nums;
+      color: #233954;
+      font-size: 12px;
+    }
+    #towerUI h3 {
+      font-size: 14px;
+      margin: 17px 0 8px;
+    }
+    #towerUI small {
+      color: #536b86;
+      font-size: 11px;
+    }
+    #yardStats {
+      background: linear-gradient(126deg, #112940, #20599a);
+      border-radius: 16px;
+      display: flex;
+      justify-content: space-around;
+      color: white;
+      padding: 13px 0;
+      margin: 12px 0;
+      text-align: center;
+    }
+    #yardStats b {
+      display: block;
+      font-size: 22px;
+    }
+    #towerUI button {
+      font-size: 12px;
+      min-height: 0;
+      padding: 6px;
+      color: #165fae;
+      background: #e6f0fe;
+      border-radius: 8px;
+    }
+    .booking {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 5px;
+      align-items: center;
+      border-bottom: 1px solid #dce4ed;
+      padding: 8px 0;
+    }
+    .booking strong {
+      grid-column: 1/-1;
+    }
+    #towerUI button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    #yardFaults {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin: 8px 0;
+    }
+    #towerUI button.down {
+      background: #ffe1d9;
+      color: #aa3213;
+    }
+    #heatCells {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      gap: 3px;
+      margin: 8px 0;
+    }
+    #towerUI #heatCells button {
+      min-width: 0;
+      padding: 0;
+      height: 16px;
+      border-radius: 3px;
+    }
+    #heatCells button:nth-child(48n + 1) {
+      margin-top: 4px;
+    }
+    #heatCells button:nth-child(48n + 1) ~ button {
+      align-self: end;
+    }
+    #yardLog {
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+    @media (max-width: 670px) {
+      #views {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      #views button {
+        font-size: 10px;
+      }
+    }
   </style>
   <header>
     <span class="logo"
@@ -1394,7 +1497,8 @@
       </div>
     </article>
     <aside>
-      <button id="eastEnter">东区发运　›</button>
+      <button id="towerEnter">运营控制塔　›</button
+      ><button id="eastEnter">东区发运　›</button>
       <div id="outLinks">
         <button id="deckEnter">2F 钢平台</button
         ><button id="rfEnter">RFID</button
@@ -1405,6 +1509,20 @@
         <h1 id="title"></h1>
         <div id="legend"></div>
         <div id="daily"></div>
+        <div id="towerUI" hidden>
+          <div id="yardStats"></div>
+          <h3>直装预约　<small>每车 60 箱</small></h3>
+          <div id="bookings"></div>
+          <h3>滑道设备　<small id="faultCount"></small></h3>
+          <small>点击模拟故障，再次点击修复</small>
+          <div id="yardFaults"></div>
+          <h3 id="heatLabel"></h3>
+          <div id="heatCells"></div>
+          <small>由浅到深 0–5 层在库 · 每两排一条巷道</small>
+          <h3>调度日志</h3>
+          <div id="yardLog"></div>
+          <button id="yardSearch">按车号查装车记录　›</button>
+        </div>
         <div id="eastUI" hidden>
           <div id="eastViews"></div>
           <button id="manifestOpen">查询发运记录　›</button>
@@ -1512,7 +1630,7 @@
       id="manifestFilter"
       type="search"
       aria-label="按箱号、托盘、EPC 或月台查询"
-      placeholder="输入 CTN 箱号、托盘、EPC 或月台"
+      placeholder="输入车号、箱号、托盘、EPC 或月台"
     />
     <div id="manifestRows"></div>
   </dialog>
