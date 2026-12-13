@@ -1,5 +1,84 @@
-// Site coordinates are visual estimates from the campus fly-through, in metres.
-// Actions take the existing simulator to the matching equipment without resetting it.
+// Metres, in deck coordinates. Each stop is both a map anchor and a camera pose.
+function deckStop(name, kind, sub, x, y, z, dist, angle = 0.47, tilt = 0.48) {
+  return [name, kind, { x, y, z, dist, angle, tilt, sub }];
+}
+function shuttleFloor(name, kind, detail) {
+  return [
+    name,
+    deckStop(name, kind, detail, 0, 2, 12, 24, 0.15, 0.39),
+    deckStop(
+      "存取巷道",
+      kind,
+      "六组作业单元 · 两侧箱位",
+      0,
+      1.8,
+      14,
+      11,
+      0.024,
+      0.19,
+    ),
+    deckStop(
+      "读码交接",
+      kind,
+      "出库复核 · 转至分拣",
+      0,
+      1.2,
+      27,
+      13,
+      -0.6,
+      0.46,
+    ),
+  ];
+}
+function craneFloor(name) {
+  return [
+    name,
+    deckStop(
+      "堆垛机",
+      "cranes",
+      "18 条巷道 · 16 层箱位",
+      1.41,
+      7,
+      4,
+      32,
+      0.38,
+      0.41,
+    ),
+    deckStop(
+      "巷道取箱",
+      "aisle",
+      "双侧伸叉 · 原箱存储",
+      1.41,
+      5,
+      -4,
+      12,
+      0.008,
+      0.045,
+    ),
+    deckStop(
+      "双层输送",
+      "transfer",
+      "上层供箱 · 下层回传",
+      -21,
+      2,
+      17,
+      24,
+      -0.62,
+      0.52,
+    ),
+    deckStop(
+      "双向连廊",
+      "bridge",
+      "跨楼输送 · OMNI 交接",
+      0,
+      1.8,
+      24,
+      20,
+      0.56,
+      0.59,
+    ),
+  ];
+}
 const verseSite = [
   {
     code: "OMNI",
@@ -12,18 +91,55 @@ const verseSite = [
     levels: [
       [
         "收货与发运",
-        ["收货区", "omni"],
-        ["收货分拣", "omni"],
-        ["QA 质检", "omni"],
-        ["自动贴标", "omni"],
-        ["出货分拣", "omni"],
-        ["装车月台", "omni"],
-        ["集货作业", "omni"],
+        ...[
+          "收货区",
+          "收货分拣",
+          "QA 质检",
+          "自动贴标",
+          "出货分拣",
+          "装车月台",
+          "集货作业",
+        ].map((name) => [name, "omni"]),
       ],
-      ["机器人分拣", ["移动机器人", 15, 4]],
-      ["穿梭库", ["四向车", 15, 3]],
-      ["多层穿梭", ["多穿系统", 15, 2]],
-      ["攀爬机器人", ["闪攀系统", 15, 1]],
+      [
+        "机器人分拣",
+        deckStop(
+          "小黄人",
+          "bot",
+          "扫码供箱 · 翻盘分拣",
+          -4,
+          1,
+          1,
+          16,
+          0.64,
+          0.56,
+        ),
+        deckStop(
+          "目的格口",
+          "bin",
+          "三格分流 · 满箱等待",
+          4,
+          0.8,
+          6,
+          10,
+          -0.45,
+          0.54,
+        ),
+        deckStop(
+          "AMR 集货",
+          "amr",
+          "接箱转运 · 回程充电",
+          0,
+          1,
+          31,
+          24,
+          -0.43,
+          0.35,
+        ),
+      ],
+      shuttleFloor("四向车", "four", "纵横轨道 · 库内换向"),
+      shuttleFloor("多穿系统", "multi", "分层穿梭 · 提升机换层"),
+      shuttleFloor("闪攀系统", "climb", "沿轨行驶 · 立面攀爬"),
     ],
   },
   {
@@ -34,10 +150,7 @@ const verseSite = [
     w: 55,
     d: 62,
     h: 20,
-    levels: [
-      ["一层箱库", ["堆垛机", 12, 1], ["双向连廊", 14]],
-      ["二层箱库", ["堆垛机", 12, 2], ["双向连廊", 14]],
-    ],
+    levels: [craneFloor("一层箱库"), craneFloor("二层箱库")],
   },
   {
     code: "APPAREL",
@@ -50,23 +163,178 @@ const verseSite = [
     levels: [
       [
         "收货与出库",
-        ["三门收货", 1],
-        ["暂存区", 2],
-        ["RC 穿门", 3, -1],
-        ["VNA 高位", 4],
-        ["RFID 通道", 8],
-        ["出货分拣", 6],
+        deckStop(
+          "三门收货",
+          "receive",
+          "门口扫码 · 随机分托",
+          -22,
+          1,
+          53,
+          30,
+          2.65,
+          0.43,
+        ),
+        deckStop(
+          "暂存区",
+          "stage",
+          "液压车转运 · 等待交接",
+          -22,
+          1,
+          26,
+          26,
+          0.42,
+          0.56,
+        ),
+        deckStop(
+          "RC 穿门",
+          "rc",
+          "G1 隔断 · 库前交接",
+          -5,
+          1.5,
+          13,
+          25,
+          -0.62,
+          0.38,
+        ),
+        deckStop(
+          "VNA 高位",
+          "vna",
+          "三条窄巷道 · 双侧存储",
+          -20,
+          3,
+          -28,
+          26,
+          1.56,
+          0.18,
+        ),
+        deckStop(
+          "RFID 通道",
+          "rfid",
+          "通道读码 · 入环分拨",
+          28,
+          2,
+          -38,
+          16,
+          -0.82,
+          0.41,
+        ),
+        deckStop(
+          "出货分拣",
+          "sort",
+          "环形载盘 · 直装与码托",
+          28,
+          1,
+          8,
+          81,
+          0.39,
+          0.77,
+        ),
       ],
       [
         "钢平台与分拣",
-        ["流利架", 7, 1],
-        ["自动贴标", 7, 2],
-        ["零件分拆", 7, 3],
-        ["下行线", 7, 4],
-        ["二楼拣货", 11, 1],
-        ["衣物分拣", 11, 3],
+        deckStop(
+          "流利架",
+          "out",
+          "整托入位 · 人工供箱",
+          -34,
+          1,
+          38,
+          24,
+          0.6,
+          0.46,
+        ),
+        deckStop(
+          "自动贴标",
+          "out",
+          "整箱打标 · 在线复核",
+          -10,
+          1,
+          45,
+          13,
+          -0.6,
+          0.4,
+        ),
+        deckStop(
+          "零件分拆",
+          "out",
+          "拆箱 · 分件复核",
+          17,
+          1,
+          55,
+          16,
+          0.61,
+          0.41,
+        ),
+        deckStop(
+          "下行线",
+          "out",
+          "输送至 1F RFID 通道",
+          39,
+          0.9,
+          27,
+          32,
+          0.52,
+          0.48,
+        ),
+        deckStop(
+          "二楼拣货",
+          "pick",
+          "库存货位 · 按单拣选",
+          -19,
+          1.4,
+          7,
+          17,
+          0.41,
+          0.49,
+        ),
+        deckStop(
+          "衣物分拣",
+          "fashion",
+          "双层供件 · 环线落格",
+          36,
+          1,
+          -11,
+          47,
+          0.63,
+          0.54,
+        ),
       ],
-      ["服装拣选", ["三楼拣货", 11, 2], ["拣货工位", 11, 5]],
+      [
+        "服装拣选",
+        deckStop(
+          "三楼拣货",
+          "pick",
+          "按款色尺码定位",
+          -19,
+          1.6,
+          7,
+          13,
+          0.37,
+          0.45,
+        ),
+        deckStop(
+          "拣货工位",
+          "bench",
+          "扫码复核 · 单件上带",
+          -8,
+          1,
+          16,
+          15,
+          -0.57,
+          0.45,
+        ),
+        deckStop(
+          "跨层合流",
+          "fashion",
+          "汇入二楼衣物分拣",
+          23,
+          1,
+          14,
+          29,
+          0.53,
+          0.51,
+        ),
+      ],
     ],
   },
   {
@@ -78,9 +346,114 @@ const verseSite = [
     d: 132,
     h: 7,
     levels: [
-      ["集货出库", ["集货滑道", "shoes"], ["装车口", "shoes", 1]],
-      ["分流与合流", ["鞋盒合流", "shoes"], ["转运线", "shoes", 1]],
-      ["鞋盒拣选", ["货架拣选", "shoes"], ["亮灯工作台", "shoes", 1]],
+      [
+        "集货出库",
+        deckStop(
+          "出货分拣",
+          "shoe",
+          "高架环线 · 分拨装车",
+          0,
+          3,
+          12,
+          76,
+          0.45,
+          0.65,
+        ),
+        deckStop(
+          "集货滑道",
+          "shoe",
+          "斜坡下滑 · 目的道口",
+          4,
+          1.6,
+          32,
+          31,
+          -0.6,
+          0.54,
+        ),
+        deckStop(
+          "装车口",
+          "shoe",
+          "伸缩输送 · 按线装车",
+          4,
+          1,
+          55,
+          28,
+          2.72,
+          0.41,
+        ),
+      ],
+      [
+        "拣选与合流",
+        deckStop(
+          "货位特写",
+          "shoe",
+          "33 区 · 巷道 11 · 货位 006",
+          -14,
+          1.62,
+          -6,
+          4.8,
+          0.12,
+          0.28,
+        ),
+        deckStop(
+          "鞋盒合流",
+          "shoe",
+          "六路供箱 · 并线复核",
+          0,
+          1,
+          30,
+          40,
+          0.52,
+          0.52,
+        ),
+        deckStop(
+          "转运线",
+          "shoe",
+          "合流读码 · 跨层移交",
+          0,
+          1,
+          51,
+          17,
+          -0.53,
+          0.34,
+        ),
+      ],
+      [
+        "鞋盒拣选",
+        deckStop(
+          "货架拣选",
+          "shoe",
+          "四区货架 · 按位拣取",
+          -16,
+          2,
+          -7,
+          29,
+          0.46,
+          0.51,
+        ),
+        deckStop(
+          "亮灯工作台",
+          "shoe",
+          "工位提示 · 扫码上带",
+          -6,
+          1,
+          36,
+          13,
+          -0.5,
+          0.43,
+        ),
+        deckStop(
+          "集中供箱",
+          "shoe",
+          "多路供箱 · 下行交接",
+          0,
+          1,
+          53,
+          27,
+          0.41,
+          0.51,
+        ),
+      ],
     ],
   },
   {
@@ -94,72 +467,34 @@ const verseSite = [
     levels: [["独立实验室", ["进入实验室", 16]]],
   },
 ];
-// X and Z positions of the clickable work areas on each deck.
-const verseAreas = [
-  [
-    [
-      [-18, -28],
-      [13, -15],
-      [8, -31],
-      [-2, 19],
-      [-11, 8],
-      [-22, 18],
-      [19, 7],
-    ],
-    [[0, 3]],
-    [[0, 3]],
-    [[0, 3]],
-    [[0, 3]],
-  ],
-  [
-    [
-      [0, -8],
-      [8, 22],
-    ],
-    [
-      [0, -8],
-      [8, 22],
-    ],
-  ],
-  [
-    [
-      [-23, 53],
-      [-38, 26],
-      [-6, 13],
-      [-23, -29],
-      [28, -35],
-      [34, 14],
-    ],
-    [
-      [-34, 39],
-      [-12, 47],
-      [20, 45],
-      [42, 36],
-      [-29, -28],
-      [23, -20],
-    ],
-    [
-      [-16, -17],
-      [15, 54],
-    ],
-  ],
-  [
-    [
-      [23, -19],
-      [22, 53],
-    ],
-    [
-      [0, -21],
-      [34, 13],
-    ],
-    [
-      [8, -21],
-      [12, 34],
-    ],
-  ],
-];
-// Each demonstration box advances in working minutes, so shift changes and
-// pauses keep the belt positions and the three floor counters in sync.
+const verseAreas = verseSite.slice(0, 4).map((a, id) =>
+  a.levels.map((l, f) =>
+    !id && !f
+      ? [
+          [-18, -28],
+          [13, -15],
+          [8, -31],
+          [-2, 19],
+          [-11, 8],
+          [-22, 18],
+          [19, 7],
+        ]
+      : l.slice(1).map(([, , p]) => [p.x, p.z]),
+  ),
+);
+// Index zero of a level is its title. It cannot supply a camera pose.
+function deckAction(level, station) {
+  return station >= 0 ? level?.[station + 1] : null;
+}
+function deckRoute(key) {
+  const m = /^(omni|asrs|apparel|footwear)-(\d+)(?:-(\d+))?$/.exec(key);
+  if (!m) return null;
+  const id = ["omni", "asrs", "apparel", "footwear"].indexOf(m[1]),
+    f = Number(m[2]) - 1,
+    s = Number(m[3] || 0) - 1;
+  const l = verseSite[id].levels[f];
+  return l && s < l.length - 1 ? [id, f, s] : null;
+}
 function verseFootwear(time) {
   const released = Math.floor(time / 1.5) + 1;
   return {
@@ -168,5 +503,28 @@ function verseFootwear(time) {
     shipped: Math.max(0, released - 24),
   };
 }
+function shoeWave(time) {
+  const { released, shipped } = verseFootwear(time),
+    boxes = [];
+  for (let n = shipped; n < released; n++) {
+    const age = time - 1.5 * n,
+      f = 2 - Math.floor(age / 12);
+    boxes.push({
+      id: "FW-" + String(n + 1).padStart(5, "0"),
+      f,
+      progress: (age % 12) / 12,
+      lane: n % 6,
+      exit: n % 10,
+    });
+  }
+  return boxes;
+}
 if (typeof module !== "undefined" && module.exports)
-  module.exports = { verseSite, verseFootwear, verseAreas };
+  module.exports = {
+    verseSite,
+    verseFootwear,
+    verseAreas,
+    deckAction,
+    deckRoute,
+    shoeWave,
+  };

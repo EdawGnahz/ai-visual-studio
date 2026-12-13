@@ -35,9 +35,6 @@ body.verseMode.verseCut article {
     #0c1e36
   );
 }
-body.verseMode.verseLive article {
-  background: radial-gradient(ellipse, #fbfdff, #cfdeec);
-}
 body.verseMode article #mount {
   inset: 0;
   width: 100%;
@@ -402,14 +399,6 @@ body.verseMode article #mount {
   transition: background-size 0.5s;
   margin-top: 12px;
 }
-.verseLive #vTitle,
-.verseLive #vSubtitle,
-.verseLive #vKicker {
-  background: #f6fbffcc;
-  display: table;
-  border-radius: 9px;
-  padding: 3px 9px;
-}
 #verseUI.compact :is(#vLabels, #vData, #vHint, #vSubtitle, #vTitle, #vKicker) {
   display: none;
 }
@@ -651,23 +640,6 @@ body.verseMode article #mount {
 #verseUI.compact #vSpots {
   display: none;
 }
-.verseMode #verseUI.vShoes {
-  background: linear-gradient(
-    #092441eb,
-    transparent 23%,
-    transparent 78%,
-    #061933b0
-  );
-}
-.vShoes #vInfo {
-  background: #0c253cc4;
-  border-radius: 22px;
-  backdrop-filter: blur(18px);
-  padding: 12px 16px;
-}
-.vShoes #vTitle {
-  font-size: 24px;
-}
 @media (max-width: 670px) {
   #verseUI #vSpots button {
     font-size: 10px;
@@ -683,10 +655,87 @@ body.verseMode article #mount {
   #verseUI #vStages button {
     flex-shrink: 0;
   }
-  .vShoes #vInfo {
-    padding: 7px 10px;
+}
+#verseUI.vInside .vCard {
+  background: #f9fcfff0;
+  border-color: #fff8;
+  color: #203452;
+  box-shadow: 0 18px 48px #06153422;
+}
+#verseUI.vInside .vCard strong {
+  color: #0e345e;
+  letter-spacing: -0.035em;
+}
+#verseUI.vInside .vCard b {
+  color: #527087;
+}
+#verseUI.vInside .vCard em {
+  max-width: 77%;
+}
+#verseUI.vInside .vCard i {
+  background: linear-gradient(
+    90deg,
+    #ff783b var(--amount),
+    #d1dde9 var(--amount)
+  );
+}
+#verseUI #deckTrack {
+  display: flex;
+  position: absolute;
+  bottom: 99px;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+  gap: 4px;
+  max-width: 96vw;
+  padding: 5px;
+  background: #102844e8;
+}
+#verseUI #deckFollow {
+  background: #e5f7ff;
+  color: #113d61;
+}
+#verseUI #deckToggle {
+  color: #feb686;
+}
+#verseUI #deckToggle:hover {
+  color: #b14014;
+}
+#deckStatus {
+  padding: 0 12px;
+  display: grid;
+  gap: 3px;
+  white-space: nowrap;
+}
+#deckStatus span {
+  color: #abdcf4;
+  font-size: 12px;
+}
+#verseUI.compact #deckTrack:has(#deckStatus[hidden]) {
+  display: none;
+}
+@media (max-width: 740px) {
+  #verseUI #deckTrack {
+    font-size: 11px;
+    bottom: calc(77px + env(safe-area-inset-bottom));
+    width: max-content;
   }
-  .vShoes #vTitle {
-    font-size: 17px;
+  #verseUI #deckTrack button {
+    padding: 8px;
+  }
+  #verseUI #deckStatus {
+    padding: 0 4px;
+    min-width: 0;
+  }
+  #deckStatus span {
+    font-size: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-height: 530px) {
+  #verseUI #deckTrack {
+    bottom: 77px;
+    font-size: 11px;
   }
 }

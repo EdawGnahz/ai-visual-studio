@@ -384,7 +384,9 @@ function enterWarehouseRoute() {
   view(Object.hasOwn(entryViews, startView) ? entryViews[startView] : 0);
   if (startView === "fleet") $("fleetView").click();
   if (
-    (!startView || ["verse", "omni", "omni-floor"].includes(startView)) &&
+    (!startView ||
+      ["verse", "omni", "omni-floor"].includes(startView) ||
+      deckRoute(startView)) &&
     !$("jobSeed")
   )
     verse.open(startView);

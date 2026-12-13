@@ -1,465 +1,385 @@
-// Build cutaways lazily. Locations are local to each floor, including the belts.
+// A single model for each deck: cameras and data overlays never change the
+// underlying simulation. Only moving parts are rewritten on animation frames.
 function buildVerseFloor({ group, batch, cube, owner, id, i }) {
-  if (id === 0 && i === 0) return buildOmniFloor({ group, batch, cube, owner });
-  const { w, d, h } = verseSite[id],
-    l = w / 2,
-    f = d / 2,
-    asrs = id === 1,
-    shoes = id === 3,
-    omni = id === 0;
-  const plan = group(owner),
-    steel = 0x516981,
-    navy = 0x283c53,
-    silver = 0xb2c3cc,
-    paper = 0xf3f8fa,
-    amber = 0xffac38,
-    orange = 0xef5419,
-    blue = 0x2181aa;
-  const moving = [];
-  function belt(b, x, z, u, v, width = 2.5) {
-    const dx = Math.abs(u - x),
-      dz = Math.abs(v - z),
-      mx = (x + u) / 2,
-      mz = (z + v) / 2;
-    b(mx, 1.48, mz, dx || width, 0.42, dz || width, navy);
-    for (let j of [-1, 1])
-      b(
-        mx + (dx ? 0 : (j * width) / 2),
-        1.73,
-        mz + (dx ? (j * width) / 2 : 0),
-        dx || 0.14,
-        0.25,
-        dz || 0.14,
-        amber,
+  if (!id && !i) return buildOmniFloor({ group, batch, cube, owner });
+  const T = THREE,
+    plan = group(owner),
+    details = group(plan),
+    { w, d, h } = verseSite[id],
+    sides = [-1, 1];
+  plan.position.y = 0.41;
+  const white = 0xe8eefc,
+    steel = 0x8296b6,
+    blue = 0x2650bb,
+    navy = 0x27395f,
+    ink = 0x16233b,
+    cyan = 0x36e9ff,
+    orange = 0xf96b21,
+    gold = 0xffb12c,
+    green = 0x1cfa9e,
+    paper = 0xd6af77;
+  const matrix = new T.Object3D(),
+    color = new T.Color(),
+    motions = [],
+    walls = [],
+    objects = new Map(),
+    local = new T.Vector3();
+  const pool = new T.InstancedMesh(
+    cube,
+    new T.MeshStandardMaterial({ roughness: 0.61 }),
+    4096,
+  );
+  pool.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  pool.frustumCulled = false;
+  plan.add(pool);
+  let keys = [],
+    focus = null,
+    selected = false;
+  function tag(
+    key,
+    p,
+    state,
+    dist = 10,
+    control = null,
+    angle = 0.55,
+    tilt = 0.5,
+  ) {
+    focus = key;
+    if (key) objects.set(key, { key, p, state, dist, control, angle, tilt });
+  }
+  function part(x, y, z, a, b, c, tone, rot = 0, tilt = 0) {
+    const n = pool.count++;
+    matrix.position.set(x, y, z);
+    matrix.scale.set(a, b, c);
+    matrix.rotation.set(0, rot, tilt);
+    matrix.updateMatrix();
+    pool.setMatrixAt(n, matrix.matrix);
+    pool.setColorAt(n, color.set(tone));
+    keys[n] = focus;
+  }
+  function carton(key, p, state, size = 1, tone = paper, shoe = false) {
+    const [x, y, z] = p,
+      k = size,
+      a = shoe ? 0.86 : 1;
+    tag(key, [x, y + 0.33 * k, z], state, shoe ? 7 : 10);
+    part(x, y + 0.32 * k * a, z, 0.85 * k, 0.64 * k * a, 0.76 * k, tone);
+    part(
+      x,
+      y + 0.65 * k * a,
+      z,
+      shoe ? 0.9 * k : 0.115 * k,
+      0.032 * k,
+      0.79 * k,
+      shoe ? 0xff6727 : 0xf8dbac,
+    );
+    if (selected) {
+      part(
+        x - 0.15 * k,
+        y + 0.32 * k * a,
+        z + 0.383 * k,
+        0.39 * k,
+        0.27 * k,
+        0.018 * k,
+        white,
       );
-    const span = dx + dz;
-    for (let j = 1; j < span; j += 1.22) {
-      const px = x + ((u - x) * j) / span,
-        pz = z + ((v - z) * j) / span;
-      b(
-        px,
-        1.703,
-        pz,
-        dx ? 0.12 : width - 0.2,
-        0.026,
-        dz ? 0.13 : width - 0.2,
-        steel,
+      part(
+        x - 0.17 * k,
+        y + 0.32 * k * a,
+        z + 0.396 * k,
+        0.22 * k,
+        0.067 * k,
+        0.013 * k,
+        ink,
       );
-      if (Math.floor(j) % 6 === 1)
-        b(
-          px,
-          0.91,
-          pz,
-          dx ? 0.34 : width - 0.26,
-          1.2,
-          dz ? 0.34 : width - 0.26,
-          silver,
-        );
+      part(
+        x + 0.15 * k,
+        y + 0.68 * k * a,
+        z - 0.11 * k,
+        0.32 * k,
+        0.02 * k,
+        0.24 * k,
+        white,
+      );
     }
   }
-  function rack(b, x, z, len, height, span, detail) {
-    const n = asrs ? 8 : 4,
-      step = height / n;
-    for (let j = 0; j < n; j++) {
-      const y = 0.48 + j * step;
-      b(x, y, z, span, 0.15, len, shoes ? paper : steel);
-      if (detail) {
-        for (let k = -len / 2 + 1.06; k < len / 2; k += 2.04) {
-          b(x, y + step * 0.41, z + k, span - 0.19, step * 0.66, 1.84, orange);
-          b(x, y + step * 0.76, z + k, span - 0.08, 0.12, 1.92, 0xff823c);
-          b(
-            x + span * 0.5 - 0.058,
-            y + step * 0.41,
-            z + k + 0.38,
-            0.13,
-            0.39,
-            0.72,
-            paper,
-          );
+  function sign(title, x, y, z, w = 3, h = 0.62, angle = 0, bg = "#1c3558") {
+    const canvas = document.createElement("canvas");
+    canvas.width = 384;
+    canvas.height = 80;
+    const c = canvas.getContext("2d");
+    c.fillStyle = bg;
+    c.fillRect(0, 0, 384, 80);
+    c.fillStyle = "#f7fbff";
+    c.font = "bold 49px Arial";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(title, 192, 43, 355);
+    const map = new T.CanvasTexture(canvas);
+    map.colorSpace = T.SRGBColorSpace;
+    map.anisotropy = 4;
+    const mesh = new T.Mesh(
+      new T.PlaneGeometry(w, h),
+      new T.MeshBasicMaterial({ map }),
+    );
+    mesh.position.set(x, y, z);
+    mesh.rotation.y = angle;
+    details.add(mesh);
+  }
+  function person(x, z, angle = Math.PI) {
+    const p = worker();
+    bakeParts(p.g);
+    details.add(p.g);
+    p.g.position.set(x, 0, z);
+    p.g.rotation.y = angle;
+    motions.push((t) => {
+      if (!selected) return;
+      const u = 0.5 + 0.5 * Math.sin(2 * t + x + z);
+      p.g.rotation.y = angle + 0.22 * (u - 0.5);
+      p.arms.forEach(
+        (arm, k) => (arm.rotation.x = -0.44 - u * (k ? 0.85 : 0.54)),
+      );
+    });
+    return p;
+  }
+  for (const sign of sides)
+    for (const horizontal of [true, false]) {
+      const facade = group(plan),
+        len = horizontal ? w : d,
+        edge = (horizontal ? d : w) / 2;
+      facade.rotation.y = horizontal ? 0 : Math.PI / 2;
+      facade.position[horizontal ? "z" : "x"] = edge * sign;
+      walls.push({ facade, horizontal, sign });
+      batch(facade, (b) => {
+        b(0, h / 2 - 0.18, 0, len, h - 0.38, 0.23, 0xd2ddf3);
+        b(0, 0.34, -sign * 0.13, len, 0.68, 0.12, steel);
+        for (let x = -len / 2 + 2; x < len / 2; x += 6) {
+          b(x, h * 0.49, -sign * 0.21, 0.27, h - 0.41, 0.27, white);
+          for (let j = 0; j < 3; j++)
+            b(x + 2.9, h - 1 - j * 0.17, -sign * 0.14, 5.47, 0.097, 0.09, navy);
+          b(x + 2.9, h - 1.55, -sign * 0.19, 4.6, 0.06, 0.12, white);
+          b(x, 0.58, -sign * 0.31, 0.39, 1.16, 0.28, gold);
         }
-      } else
-        b(
-          x,
-          y + step * 0.46,
-          z,
-          span - 0.2,
-          step * 0.75,
-          len - 0.14,
-          shoes ? orange : asrs ? 0x8eb7cc : 0xd9a264,
-        );
-    }
-    for (let s of [-1, 1]) {
-      for (
-        let k = -len / 2;
-        k < len / 2 + 0.01;
-        k += len / Math.ceil(len / 5.4)
-      )
-        b(
-          x + (s * span) / 2,
-          height * 0.5 + 0.4,
-          z + k,
-          0.14,
-          height,
-          0.14,
-          shoes ? paper : blue,
-        );
-      b(
-        x + (s * span) / 2,
-        height + 0.32,
-        z,
-        0.12,
-        0.23,
-        len,
-        shoes ? paper : amber,
-      );
-    }
-    b(x, height + 0.32, z, span, 0.15, len, shoes ? paper : steel);
-  }
-  function bench(b, x, z, index) {
-    b(x, 0.99, z, 3.35, 1.32, 1.66, silver);
-    b(x, 1.72, z, 3.7, 0.18, 1.88, paper);
-    b(x - 1, 2.06, z, 1.11, 0.54, 1.51, orange);
-    b(x - 1, 2.37, z, 1.15, 0.11, 1.57, 0xff985b);
-    b(x + 1.1, 2.42, z - 0.45, 0.18, 1.4, 0.18, navy);
-    b(x + 1.1, 2.69, z - 0.37, 1.37, 0.97, 0.15, navy);
-    b(x + 1.1, 2.69, z - 0.26, 1.18, 0.76, 0.1, blue);
-    b(x + 1.1, 2.78, z - 0.19, 0.84, 0.07, 0.05, paper);
-    b(x + 1.1, 2.57, z - 0.19, 0.6, 0.07, 0.05, paper);
-    if (shoes && i === 2) {
-      const person = worker();
-      bakeParts(person.g);
-      plan.add(person.g);
-      person.g.scale.setScalar(1.41);
-      person.g.position.set(x, 0.39, z + 1.52);
-      person.g.rotation.y = Math.PI;
-      moving.push((t) => {
-        const stretch = 0.5 + 0.5 * Math.sin(t * 3 + index);
-        person.g.rotation.y = Math.PI + 0.35 * stretch;
-        for (const [j, arm] of person.arms.entries())
-          arm.rotation.x = -0.08 - stretch * (j ? 0.43 : 0.27);
       });
     }
-  }
   batch(plan, (b) => {
-    for (let side of [-1, 1]) {
-      for (let e of [l - 3, 4.3])
-        b(side * e, 0.395, 0, 0.24, 0.031, d - 5, amber);
-      b(0, 0.395, side * (f - 3), w - 5, 0.03, 0.21, amber);
+    b(0, -0.014, 0, w - 0.45, 0.032, d - 0.45, 0x566782);
+    for (let s of sides) {
+      b(s * (w / 2 - 1.6), 0.015, 0, 0.085, 0.023, d - 3, gold);
+      b(0, 0.015, s * (d / 2 - 1.6), w - 3, 0.023, 0.085, gold);
     }
-    if (asrs) {
-      for (let j = 0; j < 18; j++) {
-        const x = ((j - 8.5) * (w - 4)) / 18;
-        rack(b, x - 0.98, -5, d - 16, 17.7, 1.09, false);
-        b(x + 0.34, 0.58, -5, 0.4, 0.3, d - 16, steel);
-        const g = group(plan);
-        batch(g, (p) => {
-          p(0, 9, 0, 0.55, 17.55, 1, amber);
-          p(0, 0.98, 0, 1.25, 0.77, 3.39, orange);
-        });
-        const lift = group(g);
-        batch(lift, (p) => {
-          p(0, 0, 0.9, 1.4, 0.37, 1.4, blue);
-          p(0, 0.67, 0.9, 1.2, 0.95, 1.3, 0xda9a65);
-        });
-        moving.push(() => {
-          const c = cranes[i * 18 + j],
-            pos = c.pose();
-          g.position.set(
-            x + 0.34,
-            0,
-            Math.min(f - 12, Math.max(-f + 4, (pos.z - 16) * 0.77 - 4)),
-          );
-          lift.position.y = Math.max(1.6, Math.min(17, pos.y - c.base));
-        });
-      }
-      for (let k = 0; k < 2; k++)
-        belt(b, -l + 2, f - 8 + k * 4, l - 2, f - 8 + k * 4);
-      return;
-    }
-    if (id === 2 && !i) {
-      // Each of the 720 physical slots has a matching position in this plan.
-      const rowZ = (aisle, side) => -50 + aisle * 22 + side * 5;
-      const columnX = (loc) =>
-        -48 + (loc.b * 2 + (loc.code.includes("-R-") ? 1 : 0)) * 1.87;
-      for (let aisle = 0; aisle < 3; aisle++) {
-        for (let side of [-1, 1]) {
-          const z = rowZ(aisle, side);
-          for (let level = 0; level < 5; level++) {
-            b(-26.5, 0.59 + level * 1.18, z, 45.4, 0.14, 3.67, steel);
-            for (let k of [-1, 1])
-              b(
-                -26.5,
-                0.61 + level * 1.18,
-                z + k * 1.82,
-                45.51,
-                0.19,
-                0.19,
-                amber,
-              );
-          }
-          for (let k = 0; k <= 12; k++)
-            for (let sign of [-1, 1])
-              b(
-                -48.95 + 3.74 * k,
-                3.42,
-                z + sign * 1.79,
-                0.17,
-                6.1,
-                0.17,
-                blue,
-              );
-        }
-      }
-      for (let j = -1; j <= 1; j++) {
-        const x = j * 16 - 22;
-        belt(b, x, 35, x, 61, 2.2);
-        for (let side of [-1, 1])
-          for (let k = 0; k < 3; k++)
-            b(x + side * 4.13, 0.62, 41 + k * 6.6, 3.8, 0.32, 3.8, steel);
-        for (let m = -1; m <= 1; m++)
-          b(x + m * 4.1, 0.54, 25, 3.7, 0.2, 3.6, steel);
-      }
-      // Wall, G1 crossing and amber aisle markings.
-      b(-31, 2.93, 13, 40, 5.18, 0.49, paper);
-      b(2, 2.93, 13, 7, 5.18, 0.49, paper);
-      for (let x of [-11, -1.5]) b(x, 2.93, 13, 0.4, 5.3, 0.64, amber);
-      b(-6.25, 5.61, 13, 10, 0.56, 0.7, blue);
-      for (let z of [-50, -28, -6]) b(-26.7, 0.42, z, 46, 0.035, 0.21, amber);
-      for (let x of [1, 6]) b(x, 0.42, -27, 0.21, 0.036, 63, amber);
-      // Map the same closed loop and the six real exits onto the east side of this floor.
-      function track(slot) {
-        const pos = loopAt(slot);
-        return [28 + (pos.z - 2) * 2.75, (pos.x - 31) * 3.06];
-      }
-      for (let j = 0; j < 192; j++) {
-        const [x, z] = track(j / 4),
-          [u, v] = track((j + 1) / 4);
-        b(
-          (x + u) / 2,
-          1.42,
-          (z + v) / 2,
-          3.2,
-          0.48,
-          1.12,
-          navy,
-          cube,
-          Math.atan2(u - x, v - z),
-        );
-      }
-      for (const lane of shipping.lanes) {
-        const [x, z] = track(lane.exit);
-        belt(b, x, z, x < 28 ? 8 : 50, z);
-      }
-      for (let side of [-1, 1])
-        b(28 + side * 2.02, 2.21, -36.67, 0.43, 3.62, 0.64, blue);
-      b(28, 4.16, -36.67, 4.4, 0.5, 0.65, paper);
-      const boxes = new THREE.InstancedMesh(cube, material("#c9955f"), 1100);
-      const boxPose = new THREE.Object3D();
-      boxes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      boxes.frustumCulled = false;
-      boxes.castShadow = boxes.receiveShadow = true;
-      plan.add(boxes);
-      function show(x, y, z, w, h, d) {
-        boxPose.position.set(x, y, z);
-        boxPose.scale.set(w, h, d);
-        boxPose.updateMatrix();
-        boxes.setMatrixAt(boxes.count++, boxPose.matrix);
-      }
-      moving.push((t) => {
-        boxes.count = 0;
-        for (const cell of stock.cells) {
-          if (cell.stored == null) continue;
-          const loc = cell.loc;
-          show(
-            columnX(loc),
-            1.15 + loc.l * 1.18,
-            rowZ(loc.aisle, loc.side),
-            1.64,
-            0.97,
-            3.2,
-          );
-        }
-        for (const c of cartons) {
-          if (c.a > t || c.lot.jp <= t) continue;
-          const j = c.lot,
-            x = (j.d - 1) * 16 - 22,
-            side = j.s < 3 ? -1 : 1;
-          const v = 41 + (j.s % 3) * 6.6;
-          const travel = clamp01((t - c.a) / 2.6),
-            put = clamp01((t - c.pick) / 2);
-          show(
-            x + put * (side * 4.13 + ((c.n % 3) - 1) * 1.1),
-            2.17 + put * (Math.floor(c.n / 6) * 1.04 - 0.87),
-            61 +
-              (v - 61) * travel +
-              put * ((Math.floor(c.n / 3) % 2) - 0.5) * 1.55,
-            1,
-            1,
-            1.4,
-          );
-        }
-        for (const j of jobs)
-          if (j.js <= t && j.rp > t)
-            show(
-              (j.d - 1) * 16 - 22 + (j.st.x - dockX(j.d)) * 1.93,
-              1.57,
-              25,
-              3.2,
-              2,
-              3.2,
-            );
-        shipping.carriers.forEach((box, k) => {
-          if (!box) return;
-          const [x, z] = track(t / pitchTime - k);
-          show(x, 2.38, z, 1.87, 1.36, 1.96);
-        });
-        boxes.instanceMatrix.needsUpdate = true;
-      });
-      function clamp01(x) {
-        return Math.max(0, Math.min(1, x));
-      }
-      return;
-    }
-    if (omni && i === 1) {
-      for (let x = -20; x <= 20; x += 5)
-        for (let z = -30; z <= 30; z += 6) {
-          b(x, 0.58, z, 2.83, 0.43, 3.6, steel);
-          b(x, 0.82, z, 2.36, 0.08, 3.12, 0x344452);
-        }
-      for (let k = -2; k <= 2; k++) {
-        const unit = group(plan);
-        batch(unit, (p) => {
-          p(0, 0.83, 0, 2.31, 0.94, 2.61, amber);
-          p(0, 1.5, 0, 1.79, 0.56, 2.3, 0xcf9767);
-        });
-        moving.push((t) =>
-          unit.position.set(k * 10 + 2.5, 0, 31 * Math.sin(t * 0.15 + k * 3.5)),
-        );
-      }
-      return;
-    }
-    if (shoes) {
-      if (!i) {
-        for (let j = -3; j <= 3; j++) {
-          const x = j * 11;
-          belt(b, x, 52, x, 64);
-          b(x, 3, 65, 8, 5.55, 0.7, navy);
-          b(x, 3.15, 64.53, 6.6, 4.46, 0.45, silver);
-          for (let k = 0; k < 6; k++)
-            b(x, 1.4 + k * 0.65, 64.24, 6.61, 0.06, 0.09, steel);
-          for (let side of [-1, 1])
-            b(x + side * 3.6, 1.24, 63.8, 0.28, 1.8, 0.3, amber);
-          b(x, 5.12, 64, 1.4, 0.32, 0.4, 0x00db95);
-        }
-      }
-      const line = [
-        [0, -57],
-        [0, 39],
-        [35, 39],
-        [35, 52],
-        [-35, 52],
-      ];
-      for (let j = 1; j < line.length; j++) belt(b, ...line[j - 1], ...line[j]);
-      if (i === 2) {
-        for (let side of [-1, 1])
-          for (let k = 0; k < 7; k++)
-            for (let z of [-36, 10])
-              rack(b, side * (8 + k * 5.64), z, 38, 5.04, 2.62, k < 4 && z > 0);
-        for (let side of [-1, 1])
-          for (let k = 0; k < 5; k++) bench(b, side * (6 + 7 * k), 34, k);
-      } else {
-        for (let s of [-1, 1])
-          for (let j = 0; j < 8; j++) {
-            const z = -51 + 11 * j;
-            belt(b, 0, z, s * 39, z);
-            if (i) bench(b, s * 34, z + 3.25, j);
-            else
-              for (let n = 0; n < 4; n++) {
-                b(s * 42, 0.63, z - 3 + n * 2.19, 3.2, 0.33, 2.11, navy);
-                b(s * 42, 1.8, z - 3 + n * 2.19, 2.86, 2, 1.9, orange);
-              }
-          }
-      }
-      // One case enters every 90 simulated seconds, 18 minutes on each floor.
-      const path = new THREE.CurvePath();
-      const vec = ([x, z]) => new THREE.Vector3(x, 2.16, z);
-      for (let j = 1; j < line.length; j++)
-        path.add(new THREE.LineCurve3(vec(line[j - 1]), vec(line[j])));
-      const lamps = [];
-      if (i === 2)
-        for (let j = 0; j < 10; j++) {
-          const on = group(plan);
-          on.position.set((j < 5 ? -1 : 1) * (6 + 7 * (j % 5)), 3.41, 33.77);
-          batch(on, (p) => p(1.1, 0, 0, 1.34, 0.32, 0.22, 0x05ff83));
-          lamps.push(on);
-        }
-      for (let k = 0; k < 12; k++) {
-        const item = group(plan);
-        batch(item, (p) => {
-          p(0, 0, 0, 1.23, 0.8, 1.73, orange);
-          p(0, 0.43, 0, 1.33, 0.13, 1.84, 0xff8640);
-          p(0.21, 0.52, 0.39, 0.67, 0.05, 0.53, paper);
-        });
-        moving.push((t) => {
-          const age = t - ((2 - i) * 12 + k) * 1.5;
-          item.visible = age >= 0;
-          if (item.visible) {
-            const progress = (age % 18) / 18;
-            item.position.copy(path.getPoint(progress));
-            const tangent = path.getTangent(progress);
-            item.rotation.y = Math.atan2(tangent.x, tangent.z);
-          }
-        });
-      }
-      moving.push((t) =>
-        lamps.forEach(
-          (lamp, k) => (lamp.visible = Math.floor(t / 1.5) % 10 === k),
-        ),
+    for (let k = -Math.floor(w / 12); k <= w / 12; k++)
+      b(k * 6, 0.005, 0, 0.022, 0.008, d - 0.5, 0x424f65);
+    for (let k = -Math.floor(d / 12); k <= d / 12; k++)
+      b(0, 0.005, k * 6, w - 0.5, 0.008, 0.022, 0x424f65);
+    function beam([x, y, z], [u, v, r], a, c, tone, overlap = 0) {
+      const dx = u - x,
+        dy = v - y,
+        dz = r - z,
+        len = Math.hypot(dx, dz);
+      b(
+        (x + u) / 2,
+        (y + v) / 2,
+        (z + r) / 2,
+        Math.hypot(len, dy) + 0.015 + overlap,
+        a,
+        c,
+        tone,
+        cube,
+        Math.atan2(-dz, dx),
+        Math.atan2(dy, len),
       );
-      return;
     }
-    if (id === 2 && i === 1) {
-      for (let j = 0; j < 3; j++) {
-        const x = -43 + j * 9;
-        for (let k = 0; k < 3; k++)
-          rack(b, x + k * 2.4, 34, 17, 3.5, 1.91, false);
+    function belt(nodes, tone = navy, width = 1.35, radius = 2, rails = white) {
+      const path = omniPath(nodes, radius),
+        n = Math.ceil(path.length / 0.52);
+      // Use shared joins for adjacent ribs on curves so the outside rail
+      // stays closed, even when viewed from a low angle along the belt.
+      const ribs = Array.from({ length: n + 1 }, (_, j) => {
+        const t = (path.length * j) / n,
+          p = path.at(t),
+          a = path.at(t - 0.22),
+          q = path.at(t + 0.22);
+        const rot = Math.atan2(a[0] - q[0], a[2] - q[2]),
+          cx = Math.cos(rot),
+          sz = -Math.sin(rot);
+        return {
+          p,
+          rot,
+          cx,
+          sz,
+          edge: (e, l) => [p[0] + cx * e, p[1] + l, p[2] + sz * e],
+        };
+      });
+      for (let j = 0; j < n; j++) {
+        const { p, rot, cx, sz, edge } = ribs[j],
+          next = ribs[j + 1];
+        const [x, y, z] = p,
+          extra = 0.5 * width * Math.abs(Math.sin(next.rot - rot));
+        beam(edge(0, -0.13), next.edge(0, -0.13), 0.24, width, tone, extra);
+        for (const s of sides) {
+          const off = s * (width - 0.055) * 0.5;
+          beam(edge(off, 0.013), next.edge(off, 0.013), 0.19, 0.064, rails);
+          if (!(j % 6) && y > 0.27)
+            b(
+              x + cx * off,
+              y * 0.5 - 0.1,
+              z + sz * off,
+              0.089,
+              y - 0.18,
+              0.1,
+              steel,
+              cube,
+              rot,
+            );
+        }
+        if (tone === steel)
+          for (let m = 0; m < 3; m++) {
+            const [u, v, r] = path.at(((j + m / 3) * path.length) / n);
+            b(u, v, r, width - 0.1, 0.047, 0.116, white, cube, rot);
+          }
+        else if (j % 14 === 3) {
+          for (let s of sides)
+            for (let l of [0, 0.29])
+              b(
+                x + s * cx * 0.16 - sz * l,
+                y + 0.021,
+                z + s * sz * 0.16 + cx * l,
+                0.405,
+                0.026,
+                0.082,
+                tone === orange ? gold : cyan,
+                cube,
+                rot + s * 0.57,
+              );
+        } else if (j % 3 === 0)
+          b(x, y + 0.004, z, width - 0.11, 0.012, 0.027, steel, cube, rot);
       }
-      belt(b, -46, 45, 39, 45);
-      belt(b, 39, 45, 39, 58);
-      for (let x of [-12, 20]) {
-        for (let side of [-1, 1])
-          b(x, 2.06, 45 + side * 1.68, 0.64, 3.45, 0.47, blue);
-        b(x, 3.89, 45, 2.26, 0.59, 3.84, paper);
-      }
-      for (let j = -6; j <= -1; j++) rack(b, j * 7, -21, 66, 4.22, 4.16, false);
-      for (let x of [9, 41]) belt(b, x, -51, x, 13);
-      for (let z of [-51, 13]) belt(b, 8, z, 42, z);
-      for (let j = -2; j <= 3; j++) belt(b, 9, -22 + j * 8, 22, -22 + j * 8);
-      for (let j = -3; j <= 3; j++) bench(b, j * 12, 55, j);
-      return;
+      return path;
     }
-    const columns = omni ? 3 : 7;
-    for (let side of [-1, 1])
-      for (let k = 0; k < columns; k++)
-        for (let z of [-d * 0.26, d * 0.08])
-          rack(
-            b,
-            side * (6.3 + (k * (l - 9)) / columns),
-            z,
-            d * 0.29,
-            h - 0.94,
-            omni ? 2.5 : 3.12,
-            false,
-          );
-    for (let side of [-1, 1]) belt(b, side * 2, -f + 6, side * 2, f - 8);
-    for (let j = 0; j < 3; j++)
-      belt(b, -l + 4, f * 0.57 + j * 5, l - 4, f * 0.57 + j * 5);
-    for (let j = -3; j <= 3; j++) if (j) bench(b, j * w * 0.13, f - 9, j);
+    function gate(x, y, z, title, across = false) {
+      const a = across ? Math.PI / 2 : 0;
+      for (const s of sides) {
+        const u = x + (across ? 0 : s * 1.04),
+          v = z + (across ? s * 1.04 : 0);
+        b(u, y + 0.77, v, 0.18, 1.78, 0.54, white, cube, a);
+        b(u, y + 0.73, v, 0.2, 1.14, 0.18, blue, cube, a);
+        b(u, y + 1.72, v, 0.23, 0.21, 0.23, green);
+      }
+      b(x, y + 1.54, z, 2.3, 0.37, 0.67, white, cube, a);
+      b(x, y + 1.31, z, 1.8, 0.08, 0.26, cyan, cube, a);
+      sign(
+        title,
+        x + (across ? 0.345 : 0),
+        y + 1.54,
+        z + (across ? 0 : 0.345),
+        1.74,
+        0.31,
+        a,
+      );
+    }
+    function bench(x, z, n, light = false) {
+      for (const s of sides) {
+        b(x + 1.4 * s, 0.5, z, 0.12, 1, 0.99, steel);
+        b(x + 1.4 * s, 1.49, z - 0.49, 0.08, 1.45, 0.09, white);
+      }
+      b(x, 1, z, 3.2, 0.11, 1.22, white);
+      b(x, 2.21, z - 0.49, 2.94, 0.12, 0.17, white);
+      b(x + 0.87, 1.62, z - 0.27, 0.76, 0.59, 0.11, ink);
+      b(x + 0.87, 1.62, z - 0.2, 0.69, 0.49, 0.03, 0x2887a9);
+      for (let k = 0; k < 3; k++)
+        b(
+          x + 0.86,
+          1.74 - 0.1 * k,
+          z - 0.18,
+          0.49 - 0.06 * k,
+          0.041,
+          0.018,
+          white,
+        );
+      for (let k = 0; k < 4; k++) {
+        const u = x - 1.07 + k * 0.44;
+        b(u, 1.21, z - 0.18, 0.41, 0.31, 0.49, light ? blue : orange);
+        b(u, 1.22, z + 0.07, 0.19, 0.13, 0.03, white);
+      }
+      sign(n, x, 2.43, z - 0.47, 1.86, 0.36);
+      person(x, z + 1.1);
+    }
+    function dock(x, z, n) {
+      const side = Math.sign(z);
+      b(x, 2.12, z, 4.68, 4.24, 0.21, navy);
+      b(x, 1.68, z - side * 0.14, 4.2, 3.36, 0.12, ink);
+      for (let k = 0; k < 6; k++)
+        b(x, 3.28 + k * 0.15, z - side * 0.19, 4.16, 0.13, 0.2, white);
+      for (const s of sides)
+        b(x + s * 2.45, 0.61, z - side * 0.38, 0.21, 1.2, 0.24, gold);
+      sign(n, x, 4.63, z - side * 0.2, 3, 0.65, side > 0 ? Math.PI : 0);
+    }
+    const draw = [verseRobots, verseCranes, verseApparel, verseShoes][id];
+    draw({
+      b,
+      batch,
+      group,
+      plan,
+      details,
+      i,
+      cube,
+      beam,
+      belt,
+      gate,
+      bench,
+      dock,
+      sign,
+      person,
+      part,
+      tag,
+      carton,
+      motions,
+      white,
+      steel,
+      blue,
+      navy,
+      ink,
+      cyan,
+      orange,
+      gold,
+      green,
+      paper,
+      sides,
+    });
   });
-  return {
-    plan,
-    update(t) {
-      for (const step of moving) step(t);
-    },
-  };
+  function update(t, on) {
+    selected = on;
+    details.visible = on;
+    if (!on) for (const { facade } of walls) facade.visible = false;
+    pool.count = 0;
+    objects.clear();
+    for (const fn of motions) {
+      focus = null;
+      fn(t, on);
+    }
+    if (pool.count > pool.instanceMatrix.count)
+      throw Error("Interior instance capacity exceeded");
+    pool.instanceMatrix.needsUpdate = true;
+    for (const buffer of [pool.instanceMatrix, pool.instanceColor]) {
+      if (!buffer || !pool.count) continue;
+      if (buffer.clearUpdateRanges) {
+        buffer.clearUpdateRanges();
+        buffer.addUpdateRange(0, pool.count * buffer.itemSize);
+      }
+      buffer.needsUpdate = true;
+    }
+  }
+  function pick(ray) {
+    pool.boundingSphere ??= new T.Sphere(new T.Vector3(), 105);
+    const hit = ray.intersectObject(pool, false)[0];
+    return hit ? keys[hit.instanceId] : null;
+  }
+  function updateWalls(camera) {
+    plan.updateWorldMatrix(true, false);
+    plan.worldToLocal(local.copy(camera.position));
+    for (const { facade, horizontal, sign } of walls)
+      facade.visible =
+        sign * local[horizontal ? "z" : "x"] < (horizontal ? d : w) * 0.5 - 0.8;
+  }
+  return { plan, update, updateWalls, objects, pick };
 }
