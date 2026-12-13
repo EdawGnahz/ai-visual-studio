@@ -31,6 +31,13 @@ function pack(x, y, z) {
 function skid(p) {
   part("wood", p.x, p.y + 0.14, p.z, 1.37, 0.2, 1.05);
 }
+function stride(w, phase, amount) {
+  w.legs.forEach((leg, k) => {
+    const f = phase + k * Math.PI;
+    leg.rotation.x = amount * 0.41 * Math.sin(f);
+    w.knees[k].rotation.x = amount * 0.57 * Math.max(0, Math.cos(f));
+  });
+}
 let nextUI = 0;
 let now = 0,
   shiftDay = 1,
@@ -112,7 +119,7 @@ function render() {
         pack(
           lane,
           0.92,
-          lerp(-11.6, -10.85, between(age, 0, 0.4)) +
+          lerp(-12.9, -10.85, between(age, 0, 0.4)) +
             (z + 10.85) * between(age, 0.65, 2.6),
         );
       } else {
@@ -121,7 +128,7 @@ function render() {
         pack(
           lerp(lane, pos.x + dx, u),
           lerp(0.92, pos.y + dy, u) + 0.37 * Math.sin(Math.PI * u),
-          lerp(z, pos.z + dz, u),
+          lerp(z, pos.z + dz, u) - 0.21 * Math.sin(Math.PI * u),
         );
       }
     }
@@ -137,62 +144,51 @@ function render() {
   }
   for (let d = 0; d < 3; d++) {
     let team = docks[d];
-    team.sc.arms[1].rotation.x = -0.25 + 0.24 * Math.sin(t * 2.5 - d);
+    team.sc.arms[1].rotation.x = scan[d] ? -0.24 : 0.18;
     team.laser.visible = !!scan[d];
     for (let side = 0; side < 2; side++) {
       const w = team.pack[side],
         c = latest[d][side];
-      if (!c) continue;
-      let x = dockX(d),
-        z = slotZ(c.lot.s),
-        sign = side ? 1 : -1,
-        age = t - c.pick,
-        u = between(age, 0, 2) * (1 - between(age, 2.1, 3.9));
-      let next = (story ? story.items : cartons).find(
-        (k) => k.lot.d === d && (k.lot.s < 3 ? 0 : 1) === side && k.pick > t,
+      const next = (story ? story.items : cartons).find(
+        (k) => k.lot.d === d && Number(k.lot.s >= 3) === side && k.pick > t,
       );
-      let dest = next ? slotZ(next.lot.s) : z;
-      w.g.position.set(
-        x + sign * (0.84 + 0.76 * u),
-        0.12,
-        lerp(z, dest, between(age, 2.1, 4.8)) + 0.35,
-      );
-      w.g.rotation.y = sign * (u - 0.5) * Math.PI;
-      w.arms.forEach((a) => (a.rotation.x = -0.2 - 0.45 * u));
-      w.legs.forEach(
-        (l, k) => (l.rotation.x = 0.3 * Math.sin(5 * t + k * Math.PI)),
-      );
-    }
-    let j = jj[d];
-    if (j) {
-      let upcoming = jobs.find((k) => k.d === d && k.jp > t);
-      let q =
-        t < j.js
-          ? path(jackRoute(j), between(t, j.jp, j.js))
-          : path(
-              [
-                j.st,
-                point(dockX(d) + (upcoming?.s < 3 ? -3 : 3), j.st.z),
-                point(
-                  dockX(d) + (upcoming?.s < 3 ? -3 : 3),
-                  upcoming ? slotZ(upcoming.s) : -5.6,
-                ),
-                upcoming ? dockPos(upcoming) : point(dockX(d) + 1.65, -5.6),
-              ],
-              between(t, j.js, j.js + 3.3),
-            );
-      team.hand.position.set(q.x, 0.12, q.z);
-      team.hand.rotation.y = q.rot;
-      team.puller.g.position.set(
-        q.x + 1.77 * Math.cos(q.rot),
-        0.12,
-        q.z - 1.77 * Math.sin(q.rot),
-      );
-      team.puller.g.rotation.y = q.rot + Math.PI / 2;
-      team.puller.legs.forEach(
-        (l, k) => (l.rotation.x = 0.34 * Math.sin(6 * t + k * Math.PI)),
+      const p = packerPose(d, side, c, next, t);
+      w.g.position.set(p.x, 0.12, p.z);
+      w.g.rotation.y = p.yaw;
+      const bend = c
+        ? between(t, c.put - 0.61, c.put) *
+          (1 - between(t, c.put, c.put + 0.43)) *
+          (c.n < 6 ? 0.29 : 0.09)
+        : 0;
+      w.g.rotation.order = "YXZ";
+      w.g.rotation.x = bend;
+      w.arms.forEach((a) => (a.rotation.x = -0.22 + 0.36 * p.reach));
+      stride(
+        w,
+        p.dist * smooth(p.travel) * 5.7,
+        p.dist ? Math.sin(Math.PI * p.travel) : 0,
       );
     }
+    const j = jj[d],
+      upcoming = jobs.find((k) => k.d === d && k.jp > t);
+    const pose = (at) =>
+      j && at < j.js
+        ? jackPose(j, between(at, j.jp, j.js))
+        : idleJack(d, j, upcoming, at);
+    const q = pose(t),
+      prevQ = pose(t - 0.015);
+    team.hand.position.set(q.x, 0.12, q.z);
+    team.hand.rotation.y = q.rot;
+    const feet = (r) => [
+      r.x + 1.84 * Math.cos(r.rot),
+      r.z - 1.84 * Math.sin(r.rot),
+    ];
+    const [x, z] = feet(q),
+      [px, pz] = feet(prevQ);
+    team.puller.g.position.set(x, 0.12, z);
+    team.puller.g.rotation.y = q.rot - Math.PI / 2;
+    team.puller.arms.forEach((a) => (a.rotation.x = -0.41));
+    stride(team.puller, t * 7.4, clamp(Math.hypot(x - px, z - pz) / 0.02));
   }
   if (rcj) {
     let next = story || jobs.find((j) => j.rp > t);
@@ -381,6 +377,11 @@ view(
             ? 6
             : 0,
 );
+if (
+  location.hash === "#fleet" ||
+  document.documentElement.dataset.start === "fleet"
+)
+  $("fleetView").click();
 render();
 bootComposition();
 requestAnimationFrame(frame);

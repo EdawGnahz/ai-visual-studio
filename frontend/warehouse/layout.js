@@ -30,11 +30,11 @@ scene.add(sun.target);
 Object.assign(sun.shadow.camera, {
   left: -72,
   right: 72,
-  top: 46,
-  bottom: -46,
+  top: 62,
+  bottom: -62,
   far: 150,
 });
-sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.normalBias = 0.027;
 scene.add(sun);
 const nearLabels = [];
@@ -120,12 +120,13 @@ function pallet(x, y, z, g) {
   for (let a of [-0.4, -0.13, 0.13, 0.4])
     box(x, y + 0.2, z + a, 1.36, 0.09, 0.21, "#be966c", g);
 }
-function wheel(x, y, z, r, group) {
+function wheel(x, y, z, r, group, lateral = false) {
   const m = new THREE.Mesh(
     new THREE.CylinderGeometry(r, r, 0.19, 16),
     material("#273438"),
   );
-  m.rotation.x = Math.PI / 2;
+  if (lateral) m.rotation.z = Math.PI / 2;
+  else m.rotation.x = Math.PI / 2;
   m.position.set(x, y, z);
   group.add(m);
   let hub = m.clone();
@@ -165,14 +166,19 @@ function oval(g, x, y, z, w, h, d, c) {
 function worker() {
   let g = group(),
     arms = [],
-    legs = [];
+    legs = [],
+    knees = [];
   for (let side of [-1, 1]) {
     const leg = group(g);
-    leg.position.set(side * 0.126, 0.86, 0);
+    leg.position.set(side * 0.126, 0.775, 0);
     rod(leg, [0, 0, 0], [0, -0.34, 0.025], 0.108, "#334868");
-    rod(leg, [0, -0.34, 0.025], [0, -0.68, 0], 0.091, "#2c405d");
-    oval(leg, 0, -0.66, 0.055, 0.11, 0.095, 0.18, "#202f44");
+    const knee = group(leg);
+    knee.position.set(0, -0.34, 0.025);
+    rod(knee, [0, 0, 0], [0, -0.34, -0.025], 0.091, "#2c405d");
+    oval(knee, 0, -0.32, 0.03, 0.11, 0.095, 0.18, "#202f44");
+    box(0, -0.16, -0.015, 0.168, 0.04, 0.174, "#bbc9c9", knee);
     legs.push(leg);
+    knees.push(knee);
   }
   oval(g, 0, 1.1, 0, 0.27, 0.365, 0.18, "#ff9619");
   oval(g, 0, 1.55, 0, 0.149, 0.181, 0.146, "#c98d68");
@@ -204,7 +210,7 @@ function worker() {
     oval(arm, 0, -0.27, 0.42, 0.067, 0.072, 0.082, "#23354c");
     arms.push(arm);
   }
-  return { g, arms, legs };
+  return { g, arms, legs, knees };
 }
 const jack = group();
 for (let z of [-0.31, 0.31]) box(0, 0.2, z, 1.32, 0.08, 0.15, "#c99839", jack);
@@ -314,7 +320,7 @@ const pitch = 1.6,
   handoff = wallZ + 3.0;
 const dockX = (d) => (d - 1) * 8.6,
   rows = [-8.9, -7.25, -5.6],
-  slotX = (d, s) => dockX(d) + (s < 3 ? -1 : 1) * 1.67,
+  slotX = (d, s) => dockX(d) + (s < 3 ? -1 : 1) * 2.17,
   slotZ = (s) => rows[s % 3];
 const point = (x, z, y = 0.13) => ({ x, z, y }),
   lerp = (a, b, u) => a + (b - a) * u,
@@ -357,8 +363,36 @@ const docks = [],
   rackSlots = [];
 for (let d = 0; d < 3; d++) {
   let x = dockX(d);
-  box(x, 2, -12.2, 8.52, 4, 0.2, "#7996ba");
-  box(x, 1.5, -12, 3.45, 3, 0.25, "#31444b");
+  for (const side of [-1, 1]) {
+    box(x + side * 2.99, 2, -12.2, 2.54, 4, 0.22, "#7996ba");
+    for (let n = 0; n < 7; n++)
+      box(x + side * (1.95 + n * 0.35), 2, -12.07, 0.04, 3.9, 0.05, "#8cabc9");
+    box(x + side * 1.73, 1.53, -12.23, 0.15, 3.06, 0.4, "#273949");
+    box(x + side * 2.02, 1.96, -11.96, 0.05, 3.84, 0.04, "#dbe4ef");
+    for (let n = 0; n < 13; n++)
+      box(
+        x + side * 3.46,
+        0.14,
+        -9.45 + n * 0.78,
+        0.055,
+        0.012,
+        0.46,
+        "#fdf1bd",
+      );
+    for (let n = 0; n < 3; n++)
+      box(
+        x + side * 1.32,
+        0.14,
+        -9.65 + n * 1.65,
+        0.12,
+        0.015,
+        0.77,
+        "#fff4be",
+      );
+  }
+  box(x, 3.56, -12.2, 3.44, 0.88, 0.21, "#45617e");
+  box(x, 3.11, -11.99, 3.42, 0.072, 0.08, "#ffdf8e");
+  box(x, 0.84, -12.37, 1.08, 0.13, 1.08, steel);
   for (let k = 0; k < 3; k++)
     box(x, 2.95 - k * 0.21, -11.82, 3.4, 0.19, 0.08, "#c1c9ba");
   for (const side of [-1, 1]) {

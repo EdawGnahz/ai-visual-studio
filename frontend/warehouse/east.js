@@ -155,23 +155,15 @@ for (let k = 1; k < parcelPath.length; k++)
   );
 for (const [i, x] of [...doors, 65].entries()) {
   const col = i === 3 ? indigo : mint;
-  addEast(x, 0.49, -10.5, 3.95, 0.7, 7.9, steel);
-  addEast(x, 0.86, -10.5, 3.82, 0.07, 7.9, blueGrey);
-  addEast(x, 2, -14.4, 3.94, 2.36, 0.18, frameSteel);
-  for (let s of [-1, 1]) {
-    addEast(x + 1.95 * s, 1.68, -10.53, 0.12, 1.65, 7.85, "#edf4fc");
-    addEast(x + 1.95 * s, 2.52, -10.53, 0.14, 0.08, 7.85, col);
-    for (let z of [-13, -12.2]) wheel(x + 1.92 * s, 0.49, z, 0.37, east);
-  }
+  parkedTruck(x, -10.59, 3.84, 7.8, i === 3 ? 0 : 1);
   signboard(
     i === 3 ? "PARCEL" : "T0" + (i + 1),
     x,
-    2.84,
-    -14.27,
-    2.5,
-    0.61,
+    0.147,
+    -20,
+    3.55,
+    0.91,
     col,
-    false,
   );
   if (i === 3) continue;
   for (let s of [-1, 1]) {

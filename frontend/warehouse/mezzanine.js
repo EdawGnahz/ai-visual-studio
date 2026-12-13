@@ -284,7 +284,10 @@ function drawOutbound(t) {
           0.38 * Math.sin(u * Math.PI);
         bz = lerp(pz + ((Math.floor(k / 3) % 2) - 0.5) * 0.57, z, u);
         if (u > 0) {
-          w.g.rotation.y = (u - 0.5) * Math.PI;
+          w.g.rotation.y =
+            -Math.PI *
+            (0.5 +
+              smooth(between(u, 0, 0.7)) * (1 - smooth(between(u, 0.7, 1))));
           w.arms.forEach(
             (arm) => (arm.rotation.x = -0.34 - 0.48 * Math.sin(u * Math.PI)),
           );

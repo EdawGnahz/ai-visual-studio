@@ -160,23 +160,14 @@ const laneModels = shipping.lanes.map((lane, index) => {
   if (lane.live) {
     lane.dock = new YardDock(index, yardRoad);
     const firstPart = shipStatic.children.length;
-    // Open-top cutaway of a backed-in trailer, with dock plate and tail lights.
-    fixture(x, 0.53, -11, 3.64, 0.65, 7.72, "#455b74");
-    fixture(x, 0.88, -11, 3.46, 0.08, 7.61, "#889cae");
-    for (let side of [-1, 1]) {
-      fixture(x + side * 1.77, 1.72, -11, 0.12, 1.75, 7.78, "#ecf6ff");
-      fixture(x + side * 1.77, 2.61, -11, 0.15, 0.09, 7.85, cyan);
-      fixture(x + side * 1.77, 1.32, -7.04, 0.14, 0.37, 0.08, "#f74631");
-      for (const az of [-13.3, -12.4])
-        wheel(x + side * 1.73, 0.46, az, 0.37, shipStatic);
-    }
-    fixture(x, 2.05, -14.83, 3.6, 2.5, 0.15, frameSteel);
+    fixture(x, 0.54, -11, 3.62, 0.7, 7.72, "#455b74");
     const trailer = group(annex);
     trailer.add(...shipStatic.children.slice(firstPart));
     addTractor(trailer, x, index);
-    bakeParts(trailer);
+    const shutter = boxBody(trailer, x, -11, 3.62, 7.74);
     const standby = group(annex);
     const emptyTruck = trailer.clone();
+    const waitDoor = emptyTruck.children[trailer.children.indexOf(shutter)];
     emptyTruck.position.set(-x, 0, 12.5);
     standby.add(emptyTruck);
     hand.g.position.y = 0.93;
@@ -186,7 +177,19 @@ const laneModels = shipping.lanes.map((lane, index) => {
     for (let r = 0; r < 16; r++)
       box(0, 1.08, -(r + 0.5) / 16, 1.09, 0.055, 0.039, "#a1b4c6", extension);
     bakeParts(extension);
-    return { x, z, dir, color, lamp, hand, extension, trailer, standby };
+    return {
+      x,
+      z,
+      dir,
+      color,
+      lamp,
+      hand,
+      extension,
+      trailer,
+      standby,
+      shutter,
+      waitDoor,
+    };
   } else {
     for (let side of [-1, 1]) {
       const px = x + side * 0.93;
@@ -249,10 +252,11 @@ function renderShipping(t) {
     const point = destination(lane, m, lane.count);
     const pickup = lane.live ? point.z + 1.46 : z + 5.8;
     if (lane.live) m.extension.scale.z = -7.7 - pickup;
-    const startX = x + (lane.live ? 1 : 0.9);
+    const startX = x + (lane.live ? 1 : 0.51);
     let movement = 0;
     hand.g.position.x = startX;
-    hand.g.position.z = pickup;
+    hand.g.position.z = lane.live ? pickup : 12.22;
+    stride(hand, 0, 0);
     for (const [k, entry] of lane.flow.entries()) {
       const age = clock - entry.start,
         u = between(age, 0, 6),
@@ -262,23 +266,22 @@ function renderShipping(t) {
       const along = between(age, 4.2, 6);
       const belt = lane.live ? lerp(-7.8, pickup, along) : pickup;
       const h = lane.live ? 1.11 : 0.91;
-      const pick = between(v, 0, 0.76);
+      const carry = smooth(between(v, 0, 0.58));
+      const pick = carry * (1 - smooth(between(v, 0.58, 1)));
       if (v > 0) {
         hand.g.position.x = lerp(startX, end.x, pick);
-        hand.g.position.z = lerp(
-          pickup,
-          end.z + (lane.live ? 0.7 : -0.68),
-          pick,
-        );
+        if (lane.live) hand.g.position.z = lerp(pickup, end.z + 0.7, pick);
+        stride(hand, v * 4 * Math.PI, Math.sin(v * Math.PI));
       }
       cargo(
-        lerp(x, end.x, v),
-        lerp(lerp(1.76, h, out), end.y, v) + Math.sin(v * Math.PI) * 0.63,
-        lerp(lerp(z, belt, out), end.z, v),
+        lerp(x, end.x, carry),
+        lerp(lerp(1.76, h, out), end.y, carry) +
+          Math.sin(carry * Math.PI) * 0.63,
+        lerp(lerp(z, belt, out), end.z, carry),
         0,
         color,
       );
-      movement = Math.max(movement, Math.sin(Math.PI * v));
+      movement = Math.max(movement, pick);
     }
     hand.g.rotation.y = -Math.PI / 2 + dir * movement * 1.4;
     hand.arms.forEach((a) => (a.rotation.x = -0.22 - 0.56 * movement));

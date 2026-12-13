@@ -19,12 +19,12 @@ const assignments = [[], [], []],
 function dispatch(lot, base) {
   const d = lot.d,
     s = lot.s;
-  lot.jp = Math.max(base, lot.full, jackFree[d]);
+  lot.jp = Math.max(base + 4.8, lot.full, jackFree[d] + 4.8);
   let st = stageFree[d].indexOf(Math.min(...stageFree[d]));
   lot.jp = Math.max(lot.jp, stageFree[d][st] - 5);
   lot.st = point(dockX(d) + (st - 1) * 2.12, stageFront + 1);
   lot.js = lot.jp + 5.0;
-  jackFree[d] = lot.js + 3.3;
+  jackFree[d] = lot.js + 2.5;
   block[d][s] = lot.jp + 1;
   lot.rp = Math.max(lot.js + 0.3, rcFree, gateFree - 4.7);
   lot.rs = lot.rp + 5.3;

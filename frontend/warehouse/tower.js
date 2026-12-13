@@ -1,11 +1,24 @@
 function addTractor(g, x, i) {
-  const paint = ["#147de3", "#00a593", "#f88539"][i];
+  const paint = ["#17519c", "#183457", "#fc651f"][i];
+  box(x, 0.56, -17.99, 3.46, 0.29, 0.22, "#92a4b4", g);
+  for (let n = 0; n < 4; n++)
+    box(x, 0.74 + n * 0.16, -17.98, 1.94, 0.038, 0.07, "#adb8cb", g);
+  box(x, 3.32, -15.97, 3.12, 0.31, 1.64, paint, g);
+  for (const s of [-1, 1]) {
+    box(x + s * 1.54, 2.39, -17.63, 0.14, 1.19, 0.18, paint, g);
+    box(x + s * 1.7, 1.63, -16.27, 0.04, 0.08, 0.42, "#182938", g);
+    box(x + s * 1.7, 0.73, -15.63, 0.11, 0.09, 0.92, "#dae1ec", g);
+    box(x + s * 1.66, 2.46, -15.52, 0.13, 1.09, 0.44, paint, g);
+  }
   box(x, 1.27, -16.45, 3.38, 2.1, 2.78, paint, g);
   box(x, 2.41, -16.4, 3.24, 1.15, 2.51, "#233953", g);
   box(x, 3.06, -16.4, 3.42, 0.23, 2.69, paint, g);
   box(x, 1, -17.9, 2, 0.66, 0.08, "#283b4d", g);
   for (const side of [-1, 1]) {
-    wheel(x + side * 1.63, 0.55, -16.8, 0.5, g);
+    box(x + side * 1.71, 1.32, -15.28, 0.04, 1.47, 0.035, "#33485a", g);
+    box(x + side * 1.71, 1.86, -16.53, 0.04, 0.06, 2.49, "#dae9f7", g);
+    box(x + side * 1.7, 2.2, -17.23, 0.39, 0.085, 0.08, "#343d47", g);
+    wheel(x + side * 1.72, 0.6, -16.8, 0.5, g, true);
     box(x + side * 1.39, 1, -17.9, 0.44, 0.26, 0.1, "#fff5ca", g);
     box(x + side * 1.74, 2.2, -17.15, 0.24, 0.47, 0.34, "#1b3149", g);
   }
@@ -14,7 +27,15 @@ const lot = group(annex);
 function paving(...args) {
   box(...args, lot);
 }
-paving(39, -0.2, -29, 54, 0.55, 28, "#506881");
+paving(42, -0.2, -29, 60, 0.55, 28, "#506881");
+paving(-2, -0.2, -21, 28, 0.55, 12, "#586e86");
+for (let i = 0; i < 3; i++) {
+  const x = dockX(i);
+  parkedTruck(x, -16.27, 3.59, 7.75, i);
+  for (const sign of [-1, 1])
+    paving(x + sign * 2.34, 0.1, -20, 0.09, 0.03, 9.8, "#cfdae1");
+  signboard("D0" + (i + 1), x, 0.14, -24, 3.25, 1.1, frameSteel);
+}
 for (const z of [-42.7, -26, -25.7])
   paving(39, 0.09, z, 53.8, 0.025, 0.1, "#ffc85f");
 for (let x = 13; x < 66; x += 2)
@@ -48,12 +69,15 @@ function moveTrailer(m, d, t) {
     u = Math.max(0, Math.min(1, u));
     return u * u * (3 - 2 * u);
   };
-  const dz = d.exit === null ? 0 : -24 * ease((t - d.exit) / 14);
+  const dz = d.exit === null ? 0 : -24 * ease((t - d.exit - 1.5) / 12.5);
+  m.shutter.scale.y =
+    d.exit === null ? 0.055 : 0.055 + 0.945 * ease((t - d.exit) / 1.5);
   m.trailer.position.z = dz;
   m.trailer.visible = dz > -24;
   m.hand.g.visible = m.extension.visible = d.exit === null;
   const u = d.back === null ? 0 : (t - d.back) / 16;
   m.standby.visible = t >= d.arrival;
+  m.waitDoor.scale.y = 1 - 0.945 * ease((u - 0.91) / 0.09);
   // Reverse out of the marked bay, cross the apron, then back to the dock.
   const across = ease((u - 0.26) / 0.44);
   m.standby.position.set(
@@ -66,6 +90,19 @@ function moveTrailer(m, d, t) {
   return dz;
 }
 
+$("fleetView").onclick = () => {
+  view(10);
+  moveTo({
+    x: laneModels[0].x,
+    y: 1.85,
+    z: -12.8,
+    size: 7.9,
+    width: 9,
+    angle: -54,
+    tilt: 23,
+  });
+};
+$("yardView").onclick = () => view(10);
 $("towerEnter").onclick = () => view(10);
 $("yardSearch").onclick = () => $("manifestOpen").click();
 const yardDocks = shipping.lanes.slice(0, 3).map((l) => l.dock);
