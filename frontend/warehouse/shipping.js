@@ -226,6 +226,13 @@ function renderShipping(t) {
 
   packageIndex = 0;
   const clock = t / pitchTime;
+  if (mode === 12) {
+    drawHall(t);
+    packages.count = packageIndex;
+    packages.instanceMatrix.needsUpdate = true;
+    packages.instanceColor.needsUpdate = true;
+    return;
+  }
   for (let k = 0; k < 48; k++) {
     const p = loopAt(clock - k);
     shipPart(carriers, k, p.x, 1.68, p.z, 1.01, 0.14, 1.32, p.yaw);
@@ -234,6 +241,8 @@ function renderShipping(t) {
   }
   drawOutbound(t);
   drawEast(clock);
+  drawHall(t);
+  drawFashion(clock);
   for (const [i, lane] of shipping.lanes.entries()) {
     const m = laneModels[i],
       { x, z, color, dir, hand } = m;

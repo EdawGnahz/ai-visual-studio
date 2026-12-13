@@ -258,6 +258,7 @@ function render() {
   outboundPanel();
   eastPanel();
   towerPanel();
+  campusPanel();
   let m = night
     ? (1020 + Math.floor((night / 6) * 900)) % 1440
     : 480 + Math.floor(minutes);
@@ -361,21 +362,27 @@ function frame(ts) {
   requestAnimationFrame(frame);
 }
 view(
-  location.hash === "#yard" || document.documentElement.dataset.start === "yard"
-    ? 10
-    : location.hash === "#east" ||
-        document.documentElement.dataset.start === "east"
-      ? 9
-      : location.hash === "#rfid" ||
-          document.documentElement.dataset.start === "rfid"
-        ? 8
-        : location.hash === "#outbound" ||
-            document.documentElement.dataset.start === "outbound"
-          ? 7
-          : location.hash === "#shipping" ||
-              document.documentElement.dataset.start === "shipping"
-            ? 6
-            : 0,
+  location.hash === "#asrs" || document.documentElement.dataset.start === "asrs"
+    ? 12
+    : location.hash === "#fashion" ||
+        document.documentElement.dataset.start === "fashion"
+      ? 11
+      : location.hash === "#yard" ||
+          document.documentElement.dataset.start === "yard"
+        ? 10
+        : location.hash === "#east" ||
+            document.documentElement.dataset.start === "east"
+          ? 9
+          : location.hash === "#rfid" ||
+              document.documentElement.dataset.start === "rfid"
+            ? 8
+            : location.hash === "#outbound" ||
+                document.documentElement.dataset.start === "outbound"
+              ? 7
+              : location.hash === "#shipping" ||
+                  document.documentElement.dataset.start === "shipping"
+                ? 6
+                : 0,
 );
 if (
   location.hash === "#fleet" ||

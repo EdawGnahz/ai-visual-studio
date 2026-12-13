@@ -10,7 +10,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $("mount").append(renderer.domElement);
-const cam = new THREE.OrthographicCamera(-18, 18, 10, -10, 0.1, 170);
+const cam = new THREE.OrthographicCamera(-18, 18, 10, -10, 0.1, 390);
 scene.add(new THREE.HemisphereLight(0xf8fbff, 0xc1d1d8, 2.0));
 const sun = new THREE.DirectionalLight(0xfff7ee, 2.4);
 sun.position.set(-18, 30, 10);

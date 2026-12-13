@@ -267,7 +267,8 @@ function drawEast(t) {
       y = lerp(y, pos[1], u) + Math.sin(u * Math.PI) * 0.4;
       z = lerp(z, pos[2], u);
     }
-    parcelBox(x, y, z, a >= 24);
+    if (p.garment && a < 24) shirt(x, y, z, p.lane);
+    else parcelBox(x, y, z, a >= 24);
   }
   for (let k = 0; k < fleet.loaded % 56; k++) parcelBox(...vanPos(k), true);
   for (const [i, n] of fleet.docks.entries())
@@ -404,7 +405,7 @@ function renderManifest() {
       ),
     ].join(" · ");
     if (
-      ![boxes, pallets, r.bill, r.truck, r.door, ...r.tags]
+      ![boxes, pallets, r.bill, r.chute, r.truck, r.door, ...r.tags]
         .join(" ")
         .toUpperCase()
         .includes(q)
@@ -427,7 +428,7 @@ function renderManifest() {
       r.door +
       " ›</span><small>" +
       (r.truck ? r.truck + "　/　" : "") +
-      boxes +
+      (r.chute ? "服装滑道 " + r.chute : boxes) +
       "　/　" +
       pallets +
       "</small>";

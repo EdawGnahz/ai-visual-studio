@@ -11,22 +11,28 @@ const poses = [
   "RFID",
   "东区发运",
   "控制塔",
+  "服装拣选",
+  "AS/RS",
+  "主楼",
 ];
 const shots = [
-  [18, 2, 3, 49, 10, 50, 65],
+  [61, 7, 15, 84, 8, 51, 118],
   [0, 1, -7, 10, 12, 49, 16],
   [0, 1, 6, 9, 17, 42, 17],
   [0, 2, 15, 7, 15, 38, 9],
   [-10, 4, 32, 19, 18, 41, 26],
-  [18, 0, 1, 54, 0, 89.99, 62],
+  [61, 0, 15, 78, 0, 89.99, 113],
   [31, 1, 1.5, 23, 0, 59, 17],
   [25, 4, 31, 19, 11, 54, 18],
   [17.5, 1.8, 2, 5.2, -28, 39, 6],
   [57, 2, 14, 35, 10, 59, 24],
   [38, 1, -23, 26, -6, 54, 30],
+  [48, 6, 57, 24, 9, 51, 29],
+  [123, 19, 16, 46, 12, 33, 51],
+  [18, 2, 3, 49, 10, 50, 65],
 ];
 function shot(i, d) {
-  if (i === 0 && $("mount").clientWidth < $("mount").clientHeight * 0.8)
+  if (i === 13 && $("mount").clientWidth < $("mount").clientHeight * 0.8)
     return { x: 18, y: 2, z: 15, size: 42, angle: 0, tilt: 60, width: 60 };
   if (i === 7 && $("mount").clientWidth < $("mount").clientHeight * 0.8)
     return { x: 25, y: 4, z: 31, size: 21, angle: 6, tilt: 55, width: 19 };
@@ -78,6 +84,7 @@ function view(i, d = null, auto = false) {
   outboundPanel();
   eastPanel();
   towerPanel();
+  setupCampus();
   if (i === 9)
     [...$("eastViews").children].forEach((b, k) =>
       b.classList.toggle("active", k === 0),
@@ -113,7 +120,7 @@ function view(i, d = null, auto = false) {
     d != null
       ? "D0" + (d + 1) + " 收货口"
       : [
-          "仓库总览",
+          "物流园区",
           "三门收货",
           "暂存区",
           "G1 通道",
@@ -124,6 +131,9 @@ function view(i, d = null, auto = false) {
           "RFID 通道机",
           "东区发运",
           "运营控制塔",
+          "服装拣选中心",
+          "箱式 AS/RS",
+          "主楼总览",
         ][i];
   $("legend").textContent =
     d != null
@@ -140,6 +150,9 @@ function view(i, d = null, auto = false) {
           "1F · 整箱读码后进入分拣环线",
           "整托集货 · 小件复核与包装",
           "直装堆场 · 预约与设备调度",
+          "2F / 3F · 拣货、分拣与合流",
+          "B 栋 · 2 层 × 20 米 · 每层 18 台",
+          "收货、上架与发运",
         ][i];
   if (follow) {
     $("title").textContent = "RC-02 跟拍";
@@ -172,6 +185,8 @@ const tourShots = [
   [6],
   [9],
   [10],
+  [11],
+  [12],
   [5],
   [0],
 ];
@@ -230,6 +245,8 @@ const pins = [
   [7, 27, 6, 31],
   [9, 56, 2, 8],
   [10, 34, 2, -24],
+  [11, 49, 10, 57],
+  [12, 123, 40, 18],
 ].map(([i, x, y, z]) => {
   const b = btn("mount", poses[i] + "  ›", () => view(i));
   b.className = "pin";
@@ -237,7 +254,7 @@ const pins = [
 });
 function zoom(f) {
   tourState(false);
-  const k = Math.max(3, Math.min(78, lens.$size * f)) / lens.$size;
+  const k = Math.max(3, Math.min(150, lens.$size * f)) / lens.$size;
   moveTo({ size: lens.$size * k, width: lens.$width * k }, 260);
 }
 $("plus").onclick = () => zoom(0.78);
@@ -327,9 +344,9 @@ function paintCamera() {
   cam.bottom = -span - 0.025 * span;
   cam.updateProjectionMatrix();
   cam.position.set(
-    x + 72 * Math.sin(a) * Math.cos(b),
-    y + 72 * Math.sin(b),
-    z + 72 * Math.cos(a) * Math.cos(b),
+    x + 175 * Math.sin(a) * Math.cos(b),
+    y + 175 * Math.sin(b),
+    z + 175 * Math.cos(a) * Math.cos(b),
   );
   cam.lookAt(x, y, z);
   const stampMs = performance.now();
@@ -338,14 +355,17 @@ function paintCamera() {
     renderer.shadowMap.needsUpdate = true;
     lastShadow = stampMs;
   }
-  renderer.render(scene, cam);
+  if (mode === 12 && !story) paintSection();
+  else renderer.render(scene, cam);
   for (const { b, v } of pins) {
     const p = v.clone().project(cam);
     b.hidden =
       !!tracked ||
       !!drag ||
       performance.now() < moving - 60 ||
-      (mode !== 0 && mode !== 5) ||
+      (mode !== 0 && mode !== 5 && mode !== 13) ||
+      (mode === 13 && v.z > 45) ||
+      (mode !== 13 && v.x < 80 && ![2, 6, 32, 57].includes(v.z)) ||
       Math.abs(p.x) > 0.82 ||
       Math.abs(p.y) > 0.83;
     if (!b.hidden) {

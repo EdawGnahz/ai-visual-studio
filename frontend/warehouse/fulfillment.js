@@ -17,8 +17,8 @@ class Fulfillment {
     this.latest = [];
     this.log = [];
   }
-  record(tick, door, bill, boxes, pallet, tags = [], truck = "") {
-    const data = { tick, door, bill, boxes, pallet, tags, truck };
+  record(tick, door, bill, boxes, pallet, tags = [], truck = "", chute = "") {
+    const data = { tick, door, bill, boxes, pallet, tags, truck, chute };
     this.log.unshift(data);
     if (this.log.length > 300) this.log.pop();
   }
@@ -53,6 +53,11 @@ class Fulfillment {
     });
   }
   advance(tick) {
+    if (this.apparel) {
+      const before = this.apparel.released;
+      this.apparel.step(tick, this.parcels);
+      this.picked += this.apparel.released - before;
+    }
     for (const parcel of this.parcels) {
       const a = tick - parcel.start;
       if (a === 0) this.picked++;
@@ -60,7 +65,16 @@ class Fulfillment {
       if (a === 24) this.sealed++;
       if (a === 50) {
         this.loaded++;
-        this.record(tick, "PARCEL", parcel.id, [parcel.source], parcel.pallet);
+        this.record(
+          tick,
+          "PARCEL",
+          parcel.id,
+          [parcel.source],
+          parcel.pallet,
+          [],
+          "",
+          parcel.garment ? "F0" + (parcel.lane + 1) : "",
+        );
         this.latest.unshift(parcel);
         this.latest.length = Math.min(this.latest.length, 6);
       }

@@ -1409,6 +1409,137 @@
         font-size: 10px;
       }
     }
+    .campus #eastEnter,
+    .campus #outLinks,
+    .campus #daily,
+    .campus aside section + section,
+    .campus #towerEnter,
+    .campus #campusLinks,
+    .east #campusLinks,
+    .tower #campusLinks,
+    .shipping #campusLinks,
+    .outbound #campusLinks {
+      display: none;
+    }
+    #campusLinks,
+    #floorTabs,
+    #pickTabs,
+    .unitOps {
+      display: flex;
+      gap: 4px;
+      margin: 8px 0;
+      flex-wrap: wrap;
+    }
+    #campusLinks button,
+    #floorTabs button,
+    #pickTabs button,
+    .unitOps button,
+    #fashionLog {
+      flex: 1;
+      font-size: 12px;
+      white-space: nowrap;
+      padding: 8px 6px;
+      color: #13549b;
+      background: #e3edfc;
+    }
+    #campusLinks button {
+      background: #d9f5f1;
+      color: #006a68;
+      font-weight: 600;
+    }
+    #floorTabs button.active,
+    #pickTabs button.active,
+    .bank button.active {
+      background: #156ade;
+      color: white;
+    }
+    .campusCard {
+      background: linear-gradient(115deg, #143355, #096b80);
+      color: white;
+      border-radius: 16px;
+      padding: 15px;
+      line-height: 1.8;
+      font-size: 13px;
+      margin: 12px 0;
+    }
+    .campusCard b {
+      display: block;
+      font-size: 18px;
+    }
+    .bank {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+    .bank button {
+      background: #e8eff8;
+      color: #12406e;
+      position: relative;
+      font-size: 12px;
+      padding: 10px 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .bank button:after {
+      content: "";
+      position: absolute;
+      background: #13c6a1;
+      width: var(--travel);
+      height: 3px;
+      bottom: 0;
+      left: 0;
+    }
+    .bank button.halt {
+      background: #ffdecc;
+      color: #bf4624;
+    }
+    #pickOrders,
+    #craneInfo {
+      white-space: pre-line;
+      line-height: 1.9;
+      font-size: 13px;
+    }
+    #destinations div {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    #destinations i {
+      flex: 1;
+      border-radius: 8px;
+      background: #dfe9f6;
+      overflow: hidden;
+    }
+    #destinations em {
+      display: block;
+      height: 7px;
+    }
+    .campus h3 {
+      margin: 14px 0 8px;
+      font-size: 14px;
+    }
+    @media (min-width: 671px) {
+      #views {
+        max-width: 98%;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      #views button {
+        font-size: 12px;
+        padding: 9px 8px;
+      }
+    }
+    @media (max-width: 670px) {
+      #views {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      #views button {
+        font-size: 10px;
+        letter-spacing: -0.4px;
+      }
+    }
   </style>
   <header>
     <span class="logo"
@@ -1497,6 +1628,10 @@
       </div>
     </article>
     <aside>
+      <div id="campusLinks">
+        <button id="goFashion">服装拣选 ›</button
+        ><button id="goHall">箱式 AS/RS ›</button>
+      </div>
       <button id="towerEnter">运营控制塔　›</button
       ><button id="eastEnter">东区发运　›</button>
       <div id="outLinks">
@@ -1509,6 +1644,41 @@
         <h1 id="title"></h1>
         <div id="legend"></div>
         <div id="daily"></div>
+        <div id="fashionUI" hidden>
+          <div id="pickTabs"></div>
+          <div
+            class="campusCard"
+            style="background: linear-gradient(120deg, #283765, #6657bc)"
+          >
+            <small>累计拣货 · 含预跑</small><b id="pickedFloors"></b>
+            <div id="apparelStats"></div>
+          </div>
+          <h3>服装分拣机 · 6 条滑道</h3>
+          <div id="destinations"></div>
+          <h3>在环订单</h3>
+          <div id="pickOrders"></div>
+          <button id="fashionLog">查询服装装车单 ›</button>
+        </div>
+        <div id="asrsUI" hidden>
+          <div id="floorTabs"></div>
+          <div class="campusCard">
+            <b id="hallStats"></b>
+            <div id="hallStock"></div>
+            <div id="hallFlow"></div>
+          </div>
+          <small>点击编号剖视巷道 · 绿线为行走位置</small>
+          <h3>2F　20 – 40 m</h3>
+          <div class="bank" id="machines1"></div>
+          <h3>1F　0 – 20 m</h3>
+          <div class="bank" id="machines0"></div>
+          <div id="unit" hidden>
+            <h3 id="craneTask"></h3>
+            <div id="craneInfo"></div>
+            <div class="unitOps">
+              <button id="craneFocus"></button><button id="cranePause"></button>
+            </div>
+          </div>
+        </div>
         <div id="towerUI" hidden>
           <button id="fleetView">厢车近景</button>
           <button id="yardView">堆场全景</button>
