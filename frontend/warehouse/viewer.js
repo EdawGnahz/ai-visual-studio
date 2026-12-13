@@ -362,27 +362,34 @@ function frame(ts) {
   requestAnimationFrame(frame);
 }
 view(
-  location.hash === "#asrs" || document.documentElement.dataset.start === "asrs"
-    ? 12
-    : location.hash === "#fashion" ||
-        document.documentElement.dataset.start === "fashion"
-      ? 11
-      : location.hash === "#yard" ||
-          document.documentElement.dataset.start === "yard"
-        ? 10
-        : location.hash === "#east" ||
-            document.documentElement.dataset.start === "east"
-          ? 9
-          : location.hash === "#rfid" ||
-              document.documentElement.dataset.start === "rfid"
-            ? 8
-            : location.hash === "#outbound" ||
-                document.documentElement.dataset.start === "outbound"
-              ? 7
-              : location.hash === "#shipping" ||
-                  document.documentElement.dataset.start === "shipping"
-                ? 6
-                : 0,
+  location.hash === "#bridge" ||
+    document.documentElement.dataset.start === "bridge"
+    ? 14
+    : location.hash === "#robots" ||
+        document.documentElement.dataset.start === "robots"
+      ? 15
+      : location.hash === "#asrs" ||
+          document.documentElement.dataset.start === "asrs"
+        ? 12
+        : location.hash === "#fashion" ||
+            document.documentElement.dataset.start === "fashion"
+          ? 11
+          : location.hash === "#yard" ||
+              document.documentElement.dataset.start === "yard"
+            ? 10
+            : location.hash === "#east" ||
+                document.documentElement.dataset.start === "east"
+              ? 9
+              : location.hash === "#rfid" ||
+                  document.documentElement.dataset.start === "rfid"
+                ? 8
+                : location.hash === "#outbound" ||
+                    document.documentElement.dataset.start === "outbound"
+                  ? 7
+                  : location.hash === "#shipping" ||
+                      document.documentElement.dataset.start === "shipping"
+                    ? 6
+                    : 0,
 );
 if (
   location.hash === "#fleet" ||

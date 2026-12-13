@@ -1533,12 +1533,186 @@
     }
     @media (max-width: 670px) {
       #views {
-        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-template-columns: repeat(8, minmax(0, 1fr));
       }
       #views button {
         font-size: 10px;
         letter-spacing: -0.4px;
       }
+    }
+    #robotViews,
+    .networkOps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0;
+    }
+    #networkUI button:not(.bank button) {
+      padding: 8px 9px;
+      font-size: 12px;
+      color: #1259ac;
+      background: #e1efff;
+      border-radius: 10px;
+    }
+    #networkUI button:disabled {
+      opacity: 0.5;
+    }
+    #networkUI .networkOps button {
+      flex: 1;
+    }
+    #networkUI #linkJobs button {
+      width: 100%;
+      text-align: left;
+      margin: 2px 0;
+      background: #edf5f8;
+    }
+    #podInfo,
+    #botHistory,
+    #trackBox {
+      white-space: pre-line;
+      font-size: 13px;
+      line-height: 1.9;
+    }
+    #trackBox {
+      padding: 8px 10px;
+      background: #e1f9f1;
+      color: #006859;
+      border-radius: 10px;
+    }
+    #campusLinks button {
+      flex: 1 1 42%;
+    }
+    @media (min-width: 671px) {
+      #views button {
+        padding: 9px 6px;
+      }
+    }
+    #flowBook {
+      width: min(680px, 95vw);
+      max-height: 90dvh;
+    }
+    #flowList {
+      overflow: auto;
+      max-height: 52dvh;
+      margin-top: 9px;
+    }
+    #flowList button {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 1fr auto;
+      text-align: left;
+      border-radius: 10px;
+      background: #edf3fa;
+      margin-bottom: 6px;
+      white-space: normal;
+      font-size: 14px;
+      gap: 6px;
+      padding: 13px;
+    }
+    #flowList strong {
+      color: #007965;
+    }
+    #flowList small {
+      grid-column: 1/-1;
+      line-height: 1.4;
+    }
+    #flowSearch {
+      min-width: 0;
+      flex: 1;
+      border: 1px solid #cad9e5;
+      padding: 9px;
+      border-radius: 10px;
+    }
+    #flowAlerts,
+    #amrStatus {
+      color: #086b65;
+      font-size: 12px;
+      margin: 7px 0;
+    }
+    #flowAlerts.warning {
+      color: #bd440e;
+      font-weight: bold;
+    }
+    #dispatchBoard {
+      max-height: 89dvh;
+      overflow: auto;
+      font-size: 14px;
+    }
+    #dispatchShow {
+      width: 100%;
+    }
+    #pulseChart {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 3px;
+      height: 142px;
+      margin-top: 13px;
+    }
+    #pulseChart button {
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      gap: 3px;
+      position: relative;
+      padding: 0 3px 26px;
+      background: #eff4fb;
+      min-width: 0;
+      border-radius: 9px;
+    }
+    #pulseChart em {
+      width: 20%;
+      border-radius: 5px 5px 1px 1px;
+      background: #2173e0;
+      transition: height 0.3s;
+    }
+    #pulseChart em:nth-child(2) {
+      background: #e98b21;
+    }
+    #pulseChart em:nth-child(3) {
+      background: #009889;
+    }
+    #pulseChart small {
+      position: absolute;
+      bottom: 6px;
+    }
+    .pulseLegend {
+      display: flex;
+      gap: 14px;
+      color: #2173e0;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .pulseLegend b:nth-child(2) {
+      color: #bd6213;
+    }
+    .pulseLegend b:nth-child(3) {
+      color: #007567;
+    }
+    #amrKeys {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(144px, 1fr));
+      gap: 9px;
+    }
+    #amrKeys button {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #ecf2fa;
+      color: #17334e;
+      display: grid;
+      text-align: left;
+      gap: 6px;
+      font-size: 13px;
+    }
+    #amrKeys i {
+      background: #10ad96;
+      height: 4px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+    }
+    #dispatchBoard button.selected {
+      box-shadow: inset 0 0 0 2px #1672eb;
     }
   </style>
   <header>
@@ -1629,6 +1803,8 @@
     </article>
     <aside>
       <div id="campusLinks">
+        <button id="linkOpen">双向连廊 ›</button
+        ><button id="robotOpen">机器人中心 ›</button>
         <button id="goFashion">服装拣选 ›</button
         ><button id="goHall">箱式 AS/RS ›</button>
       </div>
@@ -1658,6 +1834,44 @@
           <h3>在环订单</h3>
           <div id="pickOrders"></div>
           <button id="fashionLog">查询服装装车单 ›</button>
+        </div>
+        <div id="networkUI" hidden>
+          <div class="networkOps">
+            <button id="plantReset">重置视角</button
+            ><button id="plantGo"></button>
+          </div>
+          <div class="campusCard">
+            <small>累计 · 含预跑</small><b id="plantTotal"></b
+            ><span id="plantDetail"></span>
+          </div>
+          <div class="networkOps">
+            <button id="dispatchShow">实时调度 ›</button
+            ><button id="openFlow">纸箱履历 / CSV</button
+            ><button id="toggleAMR"></button>
+          </div>
+          <div id="amrStatus"></div>
+          <div id="flowAlerts"></div>
+          <div id="trackBox" hidden></div>
+          <div id="linkOps">
+            <button id="plantFeed"></button>
+            <h3>在途箱号 · 点击跟拍</h3>
+            <div id="linkJobs"></div>
+          </div>
+          <div id="robotOps">
+            <div id="robotViews"></div>
+            <h3>工位调度</h3>
+            <div class="bank" id="pods"></div>
+            <h3 id="podName"></h3>
+            <div id="podInfo"></div>
+            <div class="networkOps">
+              <button id="pausePod"></button
+              ><button id="podTrack">跟拍箱子</button
+              ><button id="podBot">小黄人</button>
+            </div>
+            <button id="amrView">AMR 收箱与集货 ›</button>
+            <h3>最近投递</h3>
+            <div id="botHistory"></div>
+          </div>
         </div>
         <div id="asrsUI" hidden>
           <div id="floorTabs"></div>
@@ -1793,6 +2007,38 @@
     <div id="bars"></div>
     <h3 id="rangeSummary"></h3>
     <div id="hourJobs"></div>
+  </dialog>
+  <dialog id="dispatchBoard">
+    <button id="dispatchHide" style="float: right">关闭</button>
+    <h2 id="dispatchTitle"></h2>
+    <div class="pulseLegend">
+      <b>● AS/RS 出库</b><b>● 小黄人投递</b><b>● AMR 集货</b>
+    </div>
+    <div id="pulseChart"></div>
+    <p id="pulseInfo"></p>
+    <small>异常时长按任一工位暂停或满格等待计算，不重复累计。</small>
+    <h3>收箱车队 · 累计含预跑</h3>
+    <div id="amrKeys"></div>
+    <p id="serviceInfo"></p>
+    <div class="networkOps">
+      <button id="amrLocate">定位集货区</button
+      ><button id="amrService"></button>
+    </div>
+    <small>暂停接单后先完成在途任务。低于或等于 22% 时回站自动充电。</small>
+  </dialog>
+  <dialog id="flowBook">
+    <button id="closeFlow" style="float: right">关闭</button>
+    <h2>跨楼纸箱履历</h2>
+    <small>主楼供箱、在库、在途及最近 120 条投递 · 点击跟拍</small>
+    <div class="networkOps">
+      <input
+        type="search"
+        id="flowSearch"
+        placeholder="箱号、工位、堆垛机或状态"
+      /><button id="flowExport">导出筛选结果</button>
+    </div>
+    <small id="flowCount"></small>
+    <div id="flowList"></div>
   </dialog>
   <dialog id="manifest">
     <button id="manifestClose" style="float: right">关闭</button>

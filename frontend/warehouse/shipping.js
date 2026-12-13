@@ -52,7 +52,7 @@ annex.add(carriers);
 const packages = new THREE.InstancedMesh(
   geo,
   new THREE.MeshStandardMaterial({ roughness: 0.72 }),
-  3000,
+  7500,
 );
 packages.castShadow = packages.receiveShadow = true;
 packages.frustumCulled = carriers.frustumCulled = false;
@@ -228,6 +228,7 @@ function renderShipping(t) {
   const clock = t / pitchTime;
   if (mode === 12) {
     drawHall(t);
+    drawNetwork();
     packages.count = packageIndex;
     packages.instanceMatrix.needsUpdate = true;
     packages.instanceColor.needsUpdate = true;
@@ -243,6 +244,7 @@ function renderShipping(t) {
   drawEast(clock);
   drawHall(t);
   drawFashion(clock);
+  drawNetwork();
   for (const [i, lane] of shipping.lanes.entries()) {
     const m = laneModels[i],
       { x, z, color, dir, hand } = m;

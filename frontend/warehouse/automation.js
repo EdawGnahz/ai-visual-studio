@@ -4,7 +4,7 @@ const aislesPerFloor = 18,
   storeLevels = 16,
   faceSize = storeBays * storeLevels;
 class BoxCrane {
-  constructor(index) {
+  constructor(index, stagger = true) {
     this.index = index;
     this.floor = Math.floor(index / aislesPerFloor);
     this.column = index % aislesPerFloor;
@@ -24,11 +24,13 @@ class BoxCrane {
     this.frozen = false;
     this.start = 0;
     this.begin();
-    this.step((index * 17.63) % 40);
+    if (stagger) this.step((index * 17.63) % 40);
   }
   begin() {
     this.put = this.seq % 2 === 1;
     let slot = (this.index * 103 + this.seq * 317 + 51) % this.slots.length;
+    if (!this.put && this.recentSlot != null && this.seq % 4 === 2)
+      slot = this.recentSlot;
     while (!!this.slots[slot] === this.put)
       slot = (slot + 1) % this.slots.length;
     const local = slot % faceSize;
@@ -56,8 +58,10 @@ class BoxCrane {
         this.changed = true;
       }
       if (age < this.duration) break;
-      if (this.put) this.inbound++;
-      else this.sent++;
+      if (this.put) {
+        this.recentSlot = this.slot;
+        this.inbound++;
+      } else this.sent++;
       this.start += this.duration;
       this.seq++;
       this.begin();
@@ -89,9 +93,15 @@ class BoxCrane {
       y: this.base + 1 + (this.y - 1) * dist,
       z: 36 + (this.z - 36) * dist,
       fork: this.side * 1.46 * extend,
-      port: port * 5.2,
-      loaded: this.put !== this.changed,
-      state: this.frozen ? "暂停" : state,
+      port: port * (this.put ? 5.6 : 3),
+      loaded: !this.waiting && this.put !== this.changed,
+      state: this.frozen
+        ? "暂停"
+        : this.blocked
+          ? "工位拥堵"
+          : this.waiting
+            ? "等待来箱"
+            : state,
     };
   }
 }

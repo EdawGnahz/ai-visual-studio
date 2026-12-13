@@ -14,14 +14,16 @@ const poses = [
   "服装拣选",
   "AS/RS",
   "主楼",
+  "连廊",
+  "机器人",
 ];
 const shots = [
-  [61, 7, 15, 84, 8, 51, 118],
+  [63, 7, 45, 102, 6, 51, 119],
   [0, 1, -7, 10, 12, 49, 16],
   [0, 1, 6, 9, 17, 42, 17],
   [0, 2, 15, 7, 15, 38, 9],
   [-10, 4, 32, 19, 18, 41, 26],
-  [61, 0, 15, 78, 0, 89.99, 113],
+  [63, 0, 41, 103, 0, 89.99, 113],
   [31, 1, 1.5, 23, 0, 59, 17],
   [25, 4, 31, 19, 11, 54, 18],
   [17.5, 1.8, 2, 5.2, -28, 39, 6],
@@ -30,6 +32,8 @@ const shots = [
   [48, 6, 57, 24, 9, 51, 29],
   [123, 19, 16, 46, 12, 33, 51],
   [18, 2, 3, 49, 10, 50, 65],
+  [76, 7, 40, 16, -21, 34, 20],
+  [117, 2, 104, 41, 5, 54, 54],
 ];
 function shot(i, d) {
   if (i === 13 && $("mount").clientWidth < $("mount").clientHeight * 0.8)
@@ -78,6 +82,7 @@ function tourState(value) {
 function view(i, d = null, auto = false) {
   clearTrace();
   if (!auto) tourState(false);
+  watchedBox = null;
   mode = i;
   selectedLane = -1;
   shippingPanel();
@@ -134,6 +139,8 @@ function view(i, d = null, auto = false) {
           "服装拣选中心",
           "箱式 AS/RS",
           "主楼总览",
+          "双向连廊",
+          "C 栋机器人中心",
         ][i];
   $("legend").textContent =
     d != null
@@ -153,6 +160,8 @@ function view(i, d = null, auto = false) {
           "2F / 3F · 拣货、分拣与合流",
           "B 栋 · 2 层 × 20 米 · 每层 18 台",
           "收货、上架与发运",
+          "A 栋 ⇄ B 栋 · 纸箱直存",
+          "攀爬、穿梭、扫码与翻盘投递",
         ][i];
   if (follow) {
     $("title").textContent = "RC-02 跟拍";
@@ -187,6 +196,8 @@ const tourShots = [
   [10],
   [11],
   [12],
+  [14],
+  [15],
   [5],
   [0],
 ];
@@ -247,6 +258,8 @@ const pins = [
   [10, 34, 2, -24],
   [11, 49, 10, 57],
   [12, 123, 40, 18],
+  [14, 77, 7, 41],
+  [15, 117, 8, 102],
 ].map(([i, x, y, z]) => {
   const b = btn("mount", poses[i] + "  ›", () => view(i));
   b.className = "pin";
@@ -364,8 +377,8 @@ function paintCamera() {
       !!drag ||
       performance.now() < moving - 60 ||
       (mode !== 0 && mode !== 5 && mode !== 13) ||
-      (mode === 13 && v.z > 45) ||
-      (mode !== 13 && v.x < 80 && ![2, 6, 32, 57].includes(v.z)) ||
+      (mode === 13 && (v.z > 45 || v.x > 74)) ||
+      (mode !== 13 && v.x < 80 && ![2, 6, 32, 57, 41].includes(v.z)) ||
       Math.abs(p.x) > 0.82 ||
       Math.abs(p.y) > 0.83;
     if (!b.hidden) {

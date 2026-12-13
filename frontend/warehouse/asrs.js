@@ -1,10 +1,9 @@
-const cranes = Array.from({ length: 36 }, (_, i) => new BoxCrane(i));
+const cranes = Array.from({ length: 36 }, (_, i) => new BoxCrane(i, false));
 const autoHall = group(annex),
   hallShell = group(autoHall);
 let selectedCrane = null,
   hallFloor = -1,
-  followCrane = false,
-  lastHallTime = 0;
+  followCrane = false;
 function floorTag(parent, text, x, y, z, w, h, bg, flat = true) {
   const label = signboard(text, x, y, z, w, h, bg, flat);
   parent.add(label);
@@ -59,21 +58,20 @@ for (let z of [-10, 42])
 slab(hallShell, 122.85, 40, -10, 78.9, 0.32, 0.62, frameSteel);
 slab(hallShell, 122.85, -0.45, 46, 79, 0.72, 5.3, "#788fa8");
 bakeParts(hallShell);
-floorTag(hallShell, "B   /   TOTE ASRS", 122.85, 0.02, 46, 26, 3.4, frameSteel);
+floorTag(hallShell, "B   /   CASE ASRS", 122.85, 0.02, 46, 26, 3.4, frameSteel);
 const crateSkin = (() => {
   const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 160;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#e6edf1";
+  ctx.fillStyle = "#f9e5ca";
   ctx.fillRect(0, 0, 256, 160);
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, 256, 16);
-  ctx.fillStyle = "#778698";
-  ctx.fillRect(0, 17, 256, 7);
-  for (const x of [9, 30, 220, 241]) ctx.fillRect(x, 26, 5, 132);
-  ctx.fillStyle = "#344353";
-  ctx.fillRect(94, 31, 68, 15);
+  ctx.fillStyle = "#e0ad79";
+  ctx.fillRect(0, 0, 256, 8);
+  ctx.fillStyle = "#fff9de";
+  ctx.fillRect(109, 0, 38, 160);
+  ctx.fillStyle = "#bf9866";
+  ctx.fillRect(127, 0, 2, 160);
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(99, 67, 112, 59);
   ctx.fillStyle = "#152736";
@@ -103,7 +101,7 @@ function toteMesh(parent, c, side) {
     m.setColorAt(
       k,
       tone.set(
-        ["#5396b9", "#5f8cae", "#9db9ce", "#4bb1b2", "#f6ad55", "#4b7294"][
+        ["#d69e69", "#c59061", "#dcbc90", "#e5b680", "#dea671", "#c99568"][
           id % 6
         ],
       ),
@@ -172,15 +170,13 @@ const machines = cranes.map((c) => {
   return { root, sides, label, cutBase };
 });
 function drawHall(t) {
-  const dt = Math.max(0, t - lastHallTime);
-  lastHallTime = t;
-  const visible = [0, 5, 12].includes(mode);
+  plant.advance(t);
+  const visible = [0, 5, 12, 14].includes(mode) || !!watchedBox;
   autoHall.visible = visible;
   hallShell.visible = hallFloor === -1;
   hallWalls.forEach((g) => (g.visible = !selectedCrane));
   floorParts.forEach((g, i) => (g.visible = hallFloor < 0 || hallFloor === i));
   for (const [index, c] of cranes.entries()) {
-    c.step(dt);
     const { root, sides } = machines[index];
     root.visible = !selectedCrane || selectedCrane === c;
     if (!visible || !root.visible || !root.parent.visible) {
@@ -258,19 +254,7 @@ function drawHall(t) {
         );
       }
     }
-    if (p.loaded) {
-      eastPart(x + p.fork, y + 0.35, z + p.port, 0.86, 0.7, 1.15, "#16a6b2");
-      eastPart(x + p.fork, y + 0.63, z + p.port, 0.92, 0.08, 1.22, "#65e2da");
-      eastPart(
-        x + p.fork + 0.44,
-        y + 0.37,
-        z + p.port,
-        0.02,
-        0.24,
-        0.45,
-        "#fffde6",
-      );
-    }
+    if (p.loaded) caseBox(x + p.fork, y, z + p.port);
     if (followCrane && c === selectedCrane && !paused && !c.frozen)
       moveTo({ x, y: y + 1, z }, 210);
   }
