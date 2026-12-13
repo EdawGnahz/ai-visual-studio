@@ -363,13 +363,15 @@ function frame(ts) {
   requestAnimationFrame(frame);
 }
 view(
-  location.hash === "#outbound" ||
-    document.documentElement.dataset.start === "outbound"
-    ? 7
-    : location.hash === "#shipping" ||
-        document.documentElement.dataset.start === "shipping"
-      ? 6
-      : 0,
+  location.hash === "#rfid" || document.documentElement.dataset.start === "rfid"
+    ? 8
+    : location.hash === "#outbound" ||
+        document.documentElement.dataset.start === "outbound"
+      ? 7
+      : location.hash === "#shipping" ||
+          document.documentElement.dataset.start === "shipping"
+        ? 6
+        : 0,
 );
 render();
 bootComposition();

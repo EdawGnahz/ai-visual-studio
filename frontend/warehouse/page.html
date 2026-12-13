@@ -1060,6 +1060,112 @@
         background: var(--blue);
       }
     }
+
+    #readerCard {
+      position: absolute;
+      left: 20px;
+      top: 90px;
+      z-index: 3;
+      color: white;
+      background: #102b46eb;
+      backdrop-filter: blur(18px);
+      border: 1px solid #ffffff6b;
+      box-shadow: 0 14px 36px #15325230;
+      border-radius: 20px;
+      padding: 13px 17px;
+      width: min(328px, 92%);
+      font-size: 13px;
+    }
+    #readerCard .row:first-child {
+      color: #bcd3e9;
+      font-size: 12px;
+    }
+    #readerMode,
+    #readStatus,
+    #caseStatus {
+      color: #59e4cc;
+      font-weight: 600;
+    }
+    #caseStatus {
+      color: #007769;
+    }
+    #tagValue,
+    #codeValue {
+      display: block;
+      font:
+        600 19px Consolas,
+        monospace;
+      letter-spacing: 0.015em;
+      margin: 10px 0 12px;
+    }
+    #codeValue {
+      font-size: 17px;
+      color: #096859;
+    }
+    #holdRead {
+      color: white;
+      background: #ffffff20;
+      border-radius: 10px;
+      font-size: 12px;
+      padding: 6px 9px;
+    }
+    #holdRead[aria-pressed="true"] {
+      background: #037b70;
+    }
+    #readerData dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      margin: 0;
+      gap: 7px;
+      font-size: 13px;
+    }
+    #readerData dt {
+      color: #607591;
+    }
+    #readerData dd {
+      text-align: right;
+      margin: 0;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    #readerData h3 {
+      padding-top: 10px;
+      border-top: 1px solid #dbe6f2;
+    }
+    #outUI #findLane {
+      background: #007d72;
+      color: white;
+      margin: 14px 0 4px;
+      width: 100%;
+    }
+    .reading #lineState,
+    .reading #sum2,
+    .reading #sum3,
+    .replay #readerCard {
+      display: none;
+    }
+    @media (max-width: 670px) {
+      #readerCard {
+        top: 96px;
+        left: 4%;
+        padding: 9px 12px;
+        font-size: 12px;
+      }
+      #tagValue {
+        font-size: 16px;
+        margin: 6px 0;
+      }
+    }
+    @media (max-height: 630px) {
+      #readerCard {
+        padding: 6px 10px;
+        top: 78px;
+      }
+      #tagValue {
+        font-size: 14px;
+        margin: 3px 0;
+      }
+    }
   </style>
   <header>
     <span class="logo"
@@ -1088,6 +1194,18 @@
         <button id="plus" aria-label="放大">+</button
         ><button id="minus" aria-label="缩小">−</button
         ><button id="reset" title="重置镜头" aria-label="重置镜头">↺</button>
+      </div>
+      <div id="readerCard" hidden>
+        <div class="row">
+          <span id="readerMode">最新读取</span
+          ><span class="right">模拟 EPC</span
+          ><button id="holdRead" aria-pressed="false">锁定此箱</button>
+        </div>
+        <b id="tagValue"></b>
+        <div class="row">
+          <span id="readRoute"></span
+          ><span class="right" id="readStatus"></span>
+        </div>
       </div>
       <div id="shotLabel" hidden><b></b><small></small></div>
       <footer>
@@ -1147,6 +1265,31 @@
         <div id="legend"></div>
         <div id="daily"></div>
         <div id="outUI" hidden>
+          <div id="readerData" hidden>
+            <h3>标签内容</h3>
+            <small>电子产品代码（EPC）</small><b id="codeValue"></b>
+            <h3>通道机记录</h3>
+            <dl>
+              <dt>读取点</dt>
+              <dd id="readerName"></dd>
+              <dt>读取时间</dt>
+              <dd id="readAt"></dd>
+            </dl>
+            <h3>仓库系统关联</h3>
+            <dl>
+              <dt>箱号</dt>
+              <dd id="caseNum"></dd>
+              <dt>来源托盘</dt>
+              <dd id="palletNum"></dd>
+              <dt>VNA 货位</dt>
+              <dd id="binNum"></dd>
+              <dt>目标滑道</dt>
+              <dd id="laneNum"></dd>
+              <dt>当前状态</dt>
+              <dd id="caseStatus"></dd>
+            </dl>
+            <button id="findLane">查看目标滑道 ›</button>
+          </div>
           <div id="angles2"></div>
           <h3 id="lineState"></h3>
           <p id="sum2"></p>

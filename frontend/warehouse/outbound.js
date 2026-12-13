@@ -58,6 +58,7 @@ class OutboundLine {
         if (age === 63) {
           this.read++;
           b.scan = {
+            reader: "RF-01",
             status: "已读 · 待入环",
             epc: b.epc,
             carton: b.number,
