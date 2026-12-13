@@ -48,6 +48,8 @@ function readCard() {
     readerName: r.reader + " · 1F 分拣入口",
     readAt: readTime(r.time),
     caseNum: "CTN-" + r.carton,
+    skuRead: r.sku + " × " + r.units + " 件",
+    caseOrigin: r.caseId + " · " + (r.origin || "期初"),
     palletNum: typeof r.pallet === "number" ? "PLT-" + r.pallet : r.pallet,
     binNum: r.slot,
     laneNum: route,

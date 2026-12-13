@@ -1,0 +1,62 @@
+<div id="verseUI" hidden>
+  <div class="vBar">
+    <button id="vHome" title="园区总览" aria-label="园区总览">
+      <svg
+        viewBox="0 0 36 36"
+        width="34"
+        height="34"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        stroke-linejoin="round"
+      >
+        <path d="M2 11 18 3 34 11 18 19Z M2 18 18 26 34 18 M2 25 18 33 34 25" />
+      </svg>
+      <span>栈场 <b>DIGITAL VERSE</b><small>LOGISTICS CAMPUS</small></span>
+    </button>
+    <div id="vClockBar" class="vGlass">
+      <span id="vClock"></span>
+      <button id="vPlay" aria-label="暂停模拟"></button>
+      <button id="vRate" title="切换模拟速度"></button>
+    </div>
+    <div id="vActions" class="vGlass">
+      <button id="vSku">SKU 库存</button><button id="vCases">调箱追踪</button
+      ><button id="vLab">实验室</button><button id="vOps">运营看板 ↗</button>
+    </div>
+  </div>
+  <div id="vInfo">
+    <button id="vBack" class="vGlass"></button>
+    <div id="vKicker"></div>
+    <div id="vTitle"></div>
+    <div id="vSubtitle"></div>
+  </div>
+  <div id="vLabels"></div>
+  <div id="vSpots"></div>
+  <div id="vData" hidden>
+    <div class="vCard vGlass" id="vCardA"></div>
+    <div class="vCard vGlass" id="vCardB"></div>
+  </div>
+  <div id="vBase">
+    <div id="vStages"></div>
+    <div class="vNav vGlass" id="vNav" role="group" aria-label="园区楼栋"></div>
+  </div>
+  <div class="vGlass" id="vTools">
+    <button id="vPlus" title="放大" aria-label="放大">+</button
+    ><button id="vMinus" title="缩小" aria-label="缩小">−</button>
+    <button id="vReset" title="复位镜头" aria-label="复位镜头">↺</button>
+    <button id="vClean" title="切换标注" aria-label="切换标注">
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+      >
+        <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    </button>
+  </div>
+  <div id="vHint">拖动旋转　滚轮缩放　选择楼栋进入</div>
+</div>

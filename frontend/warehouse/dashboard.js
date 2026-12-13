@@ -82,6 +82,8 @@ function tourState(value) {
   $("tour").textContent = value ? "■ 结束巡览" : "▶ 自动巡览";
 }
 function view(i, d = null, auto = false) {
+  if (document.body.classList.contains("verseMode") && !verse.internal)
+    verse.leave();
   clearTrace();
   if (!auto) tourState(false);
   watchedBox = null;
@@ -344,6 +346,7 @@ function paintCamera() {
     surface.height !== Math.floor(h * renderer.getPixelRatio())
   )
     renderer.setSize(w, h, false);
+  if (verse.active && verse.paint(w, h)) return;
   if (follow && performance.now() > trackAt) {
     trackAt = performance.now() + 85;
     if (
@@ -371,7 +374,7 @@ function paintCamera() {
     Math.abs(x - 35.55) < 0.06
       ? 174.26
       : 0.1;
-  cam.far = cam.near>1 ? 176.1 : 390;
+  cam.far = cam.near > 1 ? 176.1 : 390;
   cam.updateProjectionMatrix();
   cam.position.set(
     x + 175 * Math.sin(a) * Math.cos(b),

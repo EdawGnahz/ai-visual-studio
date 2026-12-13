@@ -1,0 +1,692 @@
+#verseUI[hidden],
+.verseMode header,
+.verseMode aside,
+.verseMode main > :not(article),
+.verseMode article > :not(#mount):not(#verseUI),
+.verseMode .pin,
+.replay #enterVerse {
+  display: none !important;
+}
+body.verseMode {
+  overflow: hidden;
+}
+body.verseMode main,
+body.verseMode article {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  filter: none;
+}
+body.verseMode article {
+  background: linear-gradient(#93bfeb, #dff2ff 27%, #f2f9ff 44%, #ccdfec 100%);
+}
+body.verseMode.verseCut article {
+  background: radial-gradient(
+    ellipse at 50% 55%,
+    #365678,
+    #172e4c 65%,
+    #0c1e36
+  );
+}
+body.verseMode.verseLive article {
+  background: radial-gradient(ellipse, #fbfdff, #cfdeec);
+}
+body.verseMode article #mount {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  filter: none;
+}
+#verseUI {
+  --fg: #132e49;
+  --soft: #3e5971;
+  --vpad: clamp(16px, 2.25vw, 48px);
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  color: var(--fg);
+  background: linear-gradient(
+    #edf7ffec,
+    transparent 19%,
+    transparent 78%,
+    #e2f2ffbb
+  );
+  font-size: 13px;
+}
+.verseCut #verseUI {
+  --fg: #f6fbff;
+  --soft: #b7d7ef;
+  background: linear-gradient(
+    #0716296e,
+    transparent 23%,
+    transparent 74%,
+    #0820399c
+  );
+}
+#verseUI button {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  border-radius: 14px;
+  padding: 10px 13px;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+}
+#verseUI button[hidden],
+#verseUI [hidden] {
+  display: none !important;
+}
+#verseUI button:hover,
+#verseUI button:focus-visible {
+  background: #fff;
+  color: #075fbd;
+}
+#verseUI .vGlass {
+  border: 1px solid #ffffffbf;
+  background: #f7fbffd9;
+  color: #20384d;
+  backdrop-filter: blur(23px) saturate(1.3);
+  border-radius: 18px;
+  box-shadow:
+    0 9px 34px #0d26481a,
+    0 2px 5px #0e253f0f;
+}
+.verseCut #verseUI .vGlass {
+  background: #193855d9;
+  color: #f5fbff;
+  border-color: #b4daff42;
+}
+.vBar,
+.vBar > div,
+#vBase,
+.vNav,
+#vStages {
+  display: flex;
+  align-items: center;
+}
+.vBar {
+  justify-content: space-between;
+  gap: 14px;
+  padding: 24px var(--vpad);
+}
+#verseUI #vHome {
+  font-size: 18px;
+  line-height: 1.1;
+  text-align: left;
+  font-weight: 750;
+  padding: 2px;
+  gap: 12px;
+}
+#vHome svg {
+  color: #fa6133;
+}
+#vHome b {
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  margin-left: 6px;
+}
+#vHome small {
+  display: block;
+  font-size: 9px;
+  color: var(--soft);
+  letter-spacing: 0.26em;
+  margin-top: 5px;
+}
+#vClockBar,
+#vActions {
+  padding: 3px;
+}
+#vClockBar {
+  margin-left: auto;
+}
+#vClock {
+  font-size: 13px;
+  font-weight: 650;
+  padding: 0 10px;
+}
+#vClock:before {
+  display: inline-block;
+  content: "";
+  background: #00b589;
+  width: 7px;
+  height: 7px;
+  border-radius: 6px;
+  margin-right: 9px;
+  box-shadow: 0 0 0 4px #08bb8c18;
+}
+#vClockBar.hold #vClock:before {
+  background: #ff9149;
+}
+#verseUI #vPlay,
+#verseUI #vRate {
+  padding: 8px;
+}
+#vPlay svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+#verseUI #vOps {
+  background: #173d61;
+  color: white;
+}
+.verseCut #verseUI #vOps {
+  background: #3675a7;
+}
+#vBase {
+  position: absolute;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  left: 0;
+  width: 100%;
+  flex-direction: column;
+  gap: 12px;
+}
+#vNav,
+#vStages {
+  justify-content: center;
+  padding: 5px;
+}
+#vNav button {
+  min-width: 110px;
+  flex-direction: column;
+  gap: 3px;
+  position: relative;
+  padding: 10px 18px 12px;
+  font-size: 14px;
+}
+#vNav small {
+  font-size: 9px;
+  letter-spacing: 0.13em;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.67;
+}
+#vNav button[aria-pressed="true"] {
+  background: white;
+  color: #153a60;
+  box-shadow: 0 2px 8px #142d4820;
+}
+#vNav [aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  width: 21px;
+  height: 3px;
+  border-radius: 3px;
+  background: #fb6736;
+}
+#vTools {
+  position: absolute;
+  bottom: 26px;
+  right: var(--vpad);
+  padding: 3px;
+  display: flex;
+  flex-direction: column;
+}
+#vTools button {
+  font-size: 20px;
+  width: 38px;
+  height: 38px;
+  padding: 5px;
+}
+#vHint {
+  position: absolute;
+  bottom: 41px;
+  left: var(--vpad);
+  color: #19354b;
+  background: #f7fbffc4;
+  padding: 8px 13px;
+  border-radius: 18px;
+  font-size: 12px;
+}
+#vInfo {
+  position: absolute;
+  top: 104px;
+  left: var(--vpad);
+  text-shadow: 0 2px 15px #bbddff30;
+}
+#vInfo #vBack {
+  padding: 8px 14px;
+  margin-bottom: 20px;
+}
+#vKicker {
+  letter-spacing: 0.19em;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--soft);
+}
+#vTitle {
+  font-weight: 700;
+  font-size: clamp(24px, 2.6vw, 46px);
+  letter-spacing: -0.02em;
+  margin-top: 5px;
+}
+#vSubtitle {
+  margin-top: 6px;
+  color: var(--soft);
+  font-size: 13px;
+}
+#vLabels button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -100%;
+  padding: 9px 14px;
+  border-radius: 13px;
+  gap: 7px;
+  color: #224463;
+  box-shadow: 0 4px 14px #25385721;
+}
+#vLabels button:after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  height: 21px;
+  background: white;
+  width: 1.5px;
+}
+#vLabels button:before {
+  content: "";
+  position: absolute;
+  top: calc(100% + 18px);
+  width: 7px;
+  height: 7px;
+  background: #ff632b;
+  border: 2px solid white;
+  border-radius: 100%;
+  box-shadow: 0 1px 6px #39495f52;
+}
+#vLabels strong {
+  font-size: 11px;
+  letter-spacing: 0.07em;
+}
+#vLabels span {
+  color: #436488;
+  font-size: 11px;
+}
+#vLabels button[data-bright="true"] {
+  background: #0d65c6;
+  color: white;
+  border-color: #bdf6ff;
+}
+#vLabels button[data-bright="true"] span {
+  color: inherit;
+}
+#verseUI #vStages:not(:empty) {
+  gap: 5px;
+  background: #071f37b8;
+  border: 1px solid #ffffff3d;
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  pointer-events: auto;
+  color: white;
+  max-width: 90%;
+  overflow: auto;
+}
+#vStages button[aria-pressed="true"] {
+  background: white;
+  color: #114069;
+}
+#vStages button:first-child {
+  color: #ffbe92;
+}
+#vStages button:first-child[aria-pressed="true"] {
+  color: #c04d17;
+}
+#vStages span {
+  font-size: 11px;
+  opacity: 0.85;
+}
+#vData {
+  position: absolute;
+  top: 33%;
+  left: var(--vpad);
+  right: var(--vpad);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+#verseUI .vCard {
+  width: clamp(184px, 15vw, 252px);
+  padding: 19px 18px;
+  border-radius: 21px;
+  overflow-wrap: anywhere;
+}
+.vCard b {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.vCard strong {
+  display: block;
+  font-size: clamp(20px, 1.95vw, 36px);
+  margin: 9px 0;
+  color: #1262b1;
+  line-height: 1.2;
+}
+.verseCut .vCard strong {
+  color: #71e6ff;
+}
+.vCard div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  margin-top: 11px;
+}
+.vCard em {
+  font-weight: 650;
+  text-align: right;
+  font-style: normal;
+}
+.vCard i {
+  display: block;
+  height: 6px;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, #1c93fd, #09bab1) no-repeat,
+    #95adc24d;
+  background-size: var(--amount) 100%;
+  transition: background-size 0.5s;
+  margin-top: 12px;
+}
+.verseLive #vTitle,
+.verseLive #vSubtitle,
+.verseLive #vKicker {
+  background: #f6fbffcc;
+  display: table;
+  border-radius: 9px;
+  padding: 3px 9px;
+}
+#verseUI.compact :is(#vLabels, #vData, #vHint, #vSubtitle, #vTitle, #vKicker) {
+  display: none;
+}
+#enterVerse {
+  background: #18486c;
+  color: white;
+}
+@media (max-width: 1150px) {
+  #vHint {
+    display: none;
+  }
+  #vNav button {
+    min-width: 91px;
+    padding-inline: 10px;
+  }
+  #vLabels span {
+    display: none;
+  }
+  #vStages span {
+    display: none;
+  }
+  #vInfo {
+    top: 87px;
+  }
+  #vInfo #vBack {
+    margin-bottom: 9px;
+  }
+}
+@media (max-width: 920px) {
+  .vBar {
+    padding: 13px 13px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #vHome small,
+  #vHome b {
+    display: none;
+  }
+  #verseUI #vActions button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  #vData {
+    top: auto;
+    bottom: 165px;
+    justify-content: center;
+    gap: 9px;
+  }
+  #verseUI .vCard {
+    padding: 10px 14px;
+    width: 165px;
+  }
+  .vCard div,
+  .vCard i {
+    display: none;
+  }
+  .vCard strong {
+    font-size: 16px;
+    margin: 4px 0 0;
+  }
+  #vStages button {
+    padding: 9px;
+  }
+  #vBase {
+    bottom: 13px;
+  }
+  #vTools {
+    bottom: 137px;
+  }
+  #vInfo {
+    top: 72px;
+  }
+  #vSubtitle {
+    display: none;
+  }
+}
+@media (max-width: 670px) {
+  #vHome b {
+    display: inline;
+    font-size: 10px;
+    letter-spacing: 0.025em;
+    margin: 0;
+  }
+  #verseUI #vHome {
+    font-size: 14px;
+    gap: 6px;
+  }
+  #vHome svg {
+    width: 24px;
+  }
+  #vClock {
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  #vActions {
+    width: 100%;
+    justify-content: space-evenly;
+  }
+  #vInfo {
+    top: 109px;
+  }
+  #vTitle {
+    font-size: 21px;
+  }
+  #vKicker {
+    font-size: 10px;
+  }
+  #vLabels button {
+    font-size: 10px;
+    padding: 7px 8px;
+  }
+  #vLabels strong {
+    font-size: 9px;
+  }
+  #vNav {
+    width: calc(100% - 20px);
+    padding: 3px;
+  }
+  #vNav button {
+    min-width: 0;
+    flex: 1;
+    padding: 9px 1px 11px;
+    font-size: 12px;
+  }
+  #vNav small {
+    font-size: 8px;
+    letter-spacing: 0.02em;
+  }
+  #verseUI #vStages:not(:empty) {
+    max-width: calc(100% - 20px);
+    justify-content: flex-start;
+  }
+  #vStages button {
+    font-size: 12px;
+    padding: 10px 9px;
+  }
+  #vTools {
+    right: 11px;
+    bottom: 32%;
+  }
+  #vTools button {
+    width: 32px;
+    height: 35px;
+  }
+  #vData {
+    bottom: 148px;
+    left: 10px;
+    right: 10px;
+  }
+  #enterVerse {
+    font-size: 11px;
+    padding: 6px;
+  }
+}
+@media (max-width: 375px) {
+  #vHome b {
+    display: none;
+  }
+  #vNav small {
+    font-size: 7px;
+  }
+}
+@media (max-height: 620px) {
+  #vInfo {
+    top: 69px;
+  }
+  #vInfo :is(#vKicker, #vTitle, #vSubtitle),
+  #vHint,
+  #vData {
+    display: none;
+  }
+  #vNav small {
+    display: none;
+  }
+  #vBase {
+    bottom: 7px;
+    gap: 4px;
+  }
+  #vNav button {
+    font-size: 11px;
+    min-width: 0;
+    padding: 6px 14px 9px;
+  }
+  #vStages button {
+    font-size: 11px;
+    padding: 6px;
+  }
+  #vTools {
+    bottom: 14px;
+  }
+  .vBar {
+    padding: 9px 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #verseUI * {
+    transition: none !important;
+  }
+}
+
+#verseUI #vSpots button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: white;
+  font-size: 12px;
+  padding: 7px 11px;
+  background: #112c48df;
+  backdrop-filter: blur(8px);
+  border: 1px solid #a8e0ff80;
+  box-shadow: 0 3px 9px #09182822;
+}
+#vSpots .vLayer {
+  translate: 0 -50%;
+}
+#vSpots .vLayer:after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  background: #bef0ffad;
+  width: 33px;
+  left: -33px;
+}
+#vSpots .vArea {
+  translate: -50% -95%;
+}
+#vSpots .vArea:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  background: #ff9958;
+  box-shadow: 0 0 0 3px #ff683122;
+}
+#verseUI #vSpots button:hover {
+  background: #0877ed;
+  color: white;
+}
+#verseUI.compact #vSpots {
+  display: none;
+}
+.verseMode #verseUI.vShoes {
+  background: linear-gradient(
+    #092441eb,
+    transparent 23%,
+    transparent 78%,
+    #061933b0
+  );
+}
+.vShoes #vInfo {
+  background: #0c253cc4;
+  border-radius: 22px;
+  backdrop-filter: blur(18px);
+  padding: 12px 16px;
+}
+.vShoes #vTitle {
+  font-size: 24px;
+}
+@media (max-width: 670px) {
+  #verseUI #vSpots button {
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+  #verseUI #vTools {
+    bottom: 201px;
+    flex-direction: row;
+  }
+  #verseUI #vHint {
+    display: none;
+  }
+  #verseUI #vStages button {
+    flex-shrink: 0;
+  }
+  .vShoes #vInfo {
+    padding: 7px 10px;
+  }
+  .vShoes #vTitle {
+    font-size: 17px;
+  }
+}

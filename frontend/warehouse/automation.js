@@ -31,6 +31,9 @@ class BoxCrane {
     let slot = (this.index * 103 + this.seq * 317 + 51) % this.slots.length;
     if (!this.put && this.recentSlot != null && this.seq % 4 === 2)
       slot = this.recentSlot;
+    const request = !this.put && this.chooseCase?.(this);
+    this.restock = request?.task;
+    if (request) slot = request.slot;
     while (!!this.slots[slot] === this.put)
       slot = (slot + 1) % this.slots.length;
     const local = slot % faceSize;
@@ -197,6 +200,7 @@ class ApparelOrders {
         units: 1,
         start: tick - 11,
         garment: true,
+        unit: o.unit,
         sku: o.cell.sku,
         slot: o.cell.slot,
         cellIndex: o.cell.i,

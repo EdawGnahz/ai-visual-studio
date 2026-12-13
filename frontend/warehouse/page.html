@@ -1861,6 +1861,8 @@
       border-radius: 12px;
     }
     /*SKU_CSS*/
+    /*SOURCE_CSS*/
+    /*VERSE_CSS*/
   </style>
   <header>
     <span class="logo"
@@ -1879,6 +1881,7 @@
     ><b>栈场</b><small>仓库运行看板</small
     ><span class="right live" id="live">模拟运行中</span
     ><span class="right live" id="roomStatus">实验室运行中</span>
+    <button id="enterVerse">数字园区</button>
     <button id="roomReturn">返回园区</button>
     <button id="journey">托盘追踪</button><button id="tour">▶ 自动巡览</button>
   </header>
@@ -1886,6 +1889,7 @@
     <article>
       <nav id="views"></nav>
       <div id="mount" aria-label="拖动旋转，滚轮缩放"></div>
+      <!--VERSE_UI-->
       <div class="tools">
         <button id="plus" aria-label="放大">+</button
         ><button id="minus" aria-label="缩小">−</button
@@ -1967,6 +1971,7 @@
         <button id="goFashion">服装拣选 ›</button
         ><button id="goHall">箱式 AS/RS ›</button>
         <button id="skuHome">SKU 库存 ›</button>
+        <button id="supplyHome">调箱追踪 ›</button>
         <button id="roomOpen">D 栋 · 独立机器人实验室 ›</button>
       </div>
       <button id="towerEnter">运营控制塔　›</button
@@ -2065,6 +2070,7 @@
           </div>
         </div>
         <div id="asrsUI" hidden>
+          <button id="hallCases" class="sourceEnter">AS/RS 在库箱明细 ›</button>
           <div id="floorTabs"></div>
           <div class="campusCard">
             <b id="hallStats"></b>
@@ -2111,6 +2117,7 @@
           <div id="parcels"></div>
         </div>
         <div id="outUI" hidden>
+          <button id="vnaCases" class="sourceEnter">VNA 在库箱明细 ›</button>
           <div id="readerData" hidden>
             <h3>标签内容</h3>
             <small>电子产品代码（EPC）</small><b id="codeValue"></b>
@@ -2125,6 +2132,10 @@
             <dl>
               <dt>箱号</dt>
               <dd id="caseNum"></dd>
+              <dt>SKU / 件数</dt>
+              <dd id="skuRead"></dd>
+              <dt>原箱 / 收货口</dt>
+              <dd id="caseOrigin"></dd>
               <dt>来源托盘</dt>
               <dd id="palletNum"></dd>
               <dt>VNA 货位</dt>
@@ -2269,5 +2280,6 @@
     </div>
   </dialog>
   <!--SKU_PANEL-->
+  <!--SOURCE_PANEL-->
   <!--APP-->
 </html>

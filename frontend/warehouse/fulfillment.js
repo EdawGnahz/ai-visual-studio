@@ -17,8 +17,28 @@ class Fulfillment {
     this.latest = [];
     this.log = [];
   }
-  record(tick, door, bill, boxes, pallet, tags = [], truck = "", chute = "") {
-    const data = { tick, door, bill, boxes, pallet, tags, truck, chute };
+  record(
+    tick,
+    door,
+    bill,
+    boxes,
+    pallet,
+    tags = [],
+    truck = "",
+    chute = "",
+    detail = {},
+  ) {
+    const data = {
+      tick,
+      door,
+      bill,
+      boxes,
+      pallet,
+      tags,
+      truck,
+      chute,
+      ...detail,
+    };
     this.log.unshift(data);
     if (this.log.length > 300) this.log.pop();
     return data;
@@ -28,6 +48,8 @@ class Fulfillment {
       this.parcels.push({
         id: "PK-" + b.number + "-" + (i + 1),
         source: b.number,
+        sku: b.sku,
+        caseId: b.caseId,
         pallet: p.id,
         units: 3,
         start: tick + 3 + 2 * i,
@@ -66,24 +88,33 @@ class Fulfillment {
       if (a === 24) this.sealed++;
       if (a === 50) {
         this.loaded++;
-        const record = this.record(
+        const truck =
+          "PKV-" +
+          String(1 + Math.floor((this.loaded - 1) / 56)).padStart(4, "0");
+        const detail = {
+          units: parcel.units,
+          sku: parcel.sku,
+          origin: parcel.caseId,
+        };
+        if (parcel.garment) {
+          detail.slot = parcel.slot;
+          const inventory = this.apparel.inventory,
+            cell = inventory.cells[parcel.cellIndex];
+          cell.loaded++;
+          inventory.supply?.load(parcel, detail, tick, truck);
+          inventory.event(cell, "已装车", parcel.id);
+        }
+        this.record(
           tick,
           "PARCEL",
           parcel.id,
           [parcel.source],
           parcel.pallet,
           [],
-          "",
+          truck,
           parcel.garment ? "F0" + (parcel.lane + 1) : "",
+          detail,
         );
-        if (parcel.garment) {
-          record.sku = parcel.sku;
-          record.slot = parcel.slot;
-          const inventory = this.apparel.inventory;
-          const cell = inventory.cells[parcel.cellIndex];
-          cell.loaded++;
-          inventory.event(cell, "已装车", parcel.id);
-        }
         this.latest.unshift(parcel);
         this.latest.length = Math.min(this.latest.length, 6);
       }
@@ -99,7 +130,7 @@ class Fulfillment {
               : "整托已装车";
         for (const item of move.items) if (item.scan) item.scan.status = status;
         if (tick === move.finish) {
-          this.record(
+          const record = this.record(
             tick,
             "T0" + (move.index + 1),
             move.id,
@@ -107,6 +138,22 @@ class Fulfillment {
             move.items.map((i) => i.pallet),
             move.items.map((i) => i.epc),
           );
+          if (move.items[0].caseId) {
+            record.sku = [...new Set(move.items.map((o) => o.sku))].join(" / ");
+            record.origin = move.items.map((o) => o.caseId).join(" / ");
+            record.lines = move.items.map((o) => ({
+              id: o.id,
+              sku: o.sku,
+              caseId: o.caseId,
+              units: o.scan.units,
+            }));
+            record.units = move.items.reduce((sum, o) => sum + o.scan.units, 0);
+            record.truck =
+              "TV" +
+              (move.index + 1) +
+              "-" +
+              String(this.docks[move.index] + 1).padStart(4, "0");
+          }
           this.docks[move.index]++;
           this.departed++;
         }

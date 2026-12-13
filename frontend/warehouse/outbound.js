@@ -43,6 +43,7 @@ class OutboundLine {
             epc:
               "E280-11A0-" + number.toString(16).toUpperCase().padStart(8, "0"),
           });
+          this.stock.supply?.vnaBox(p, p.boxes.at(-1), tick * pitchTime);
         }
         this.loads.push(p);
       }
@@ -54,7 +55,8 @@ class OutboundLine {
         if (b.loose) {
           if (age === 52) {
             this.repack++;
-            this.fulfillment?.split(p, b, tick);
+            if (b.task) this.stock.supply.handoff(b.task, tick * pitchTime);
+            else this.fulfillment?.split(p, b, tick);
           }
           continue;
         }
@@ -63,6 +65,10 @@ class OutboundLine {
           this.read++;
           b.scan = {
             reader: "RF-01",
+            sku: b.sku,
+            caseId: b.caseId,
+            units: b.units,
+            origin: p.dock,
             status: "已读 · 待入环",
             epc: b.epc,
             carton: b.number,
@@ -80,6 +86,8 @@ class OutboundLine {
           result = {
             id: b.number,
             scan: b.scan,
+            sku: b.sku,
+            caseId: b.caseId,
             epc: b.epc,
             pallet: p.id,
             lane: lanes[b.lane],

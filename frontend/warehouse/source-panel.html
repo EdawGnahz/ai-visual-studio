@@ -1,0 +1,65 @@
+<dialog id="sourceBoard" aria-labelledby="sourceTitle">
+  <div class="sourceTop">
+    <div class="sourceIcon">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M3 7V3h4M17 3h4v4M3 17v4h4M17 21h4v-4M6 9l6-3 6 3v6l-6 3-6-3zM6 9l6 3 6-3M12 12v6"
+        />
+      </svg>
+    </div>
+    <div>
+      <h2 id="sourceTitle">调箱追踪</h2>
+      <small id="sourceTime"></small>
+    </div>
+    <button id="sourcePause">暂停仓库</button>
+    <button id="sourceCSV">导出 CSV</button>
+    <button id="sourceClose" aria-label="关闭调箱追踪">×</button>
+  </div>
+  <div id="sourceStats"></div>
+  <div class="sourceBody">
+    <div class="sourceTable">
+      <div id="sourceTabs"></div>
+      <div class="sourceFilters">
+        <input
+          type="search"
+          id="sourceSearch"
+          placeholder="搜 SKU、箱号、货位、订单或车次"
+          aria-label="搜索库存与调箱任务"
+        />
+        <select id="sourceState" aria-label="按任务进度筛选">
+          <option value="">全部进度</option>
+          <option value="wait">待分配</option>
+          <option value="moving">调箱中</option>
+          <option value="stocked">已入位</option>
+          <option value="sent">已有装车</option>
+        </select>
+      </div>
+      <div id="sourceList"></div>
+      <div class="sourceFoot">
+        <small id="sourceSize"></small>
+        <button id="sourcePrev">上一页</button>
+        <button id="sourceNext">下一页</button>
+      </div>
+    </div>
+    <div class="sourceDetail">
+      <div id="sourceHead"></div>
+      <div id="sourceFlow"></div>
+      <div id="sourceUnits"></div>
+      <div class="sourceActions">
+        <button id="sourceLocate">定位来源</button>
+        <button id="sourceSKU">查看拣选库存</button>
+        <button id="sourceCancel" hidden>撤销调箱</button>
+      </div>
+    </div>
+  </div>
+  <small class="sourceNote"
+    >每箱 6 件同款同色同码 · 在库箱按实际占位统计 · 追踪保留进行中及最近 120
+    个已结清任务 · 车次为模拟编号</small
+  >
+</dialog>

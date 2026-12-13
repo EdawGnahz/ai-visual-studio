@@ -78,6 +78,15 @@ class ApparelInventory {
     if (c.held < 1 || c.face < 1 || c.count)
       throw Error("Invalid reservation " + o.id);
     o.taken = true;
+    if (this.supply) {
+      o.unit = c.faceUnits.shift();
+      if (o.unit?.task)
+        Object.assign(o.unit, {
+          state: "拣出",
+          bill: o.id,
+          picked: this.tick * pitchTime,
+        });
+    }
     c.held--;
     c.face--;
     c.picked++;
@@ -107,6 +116,11 @@ class ApparelInventory {
     if (!c.count || (accept && c.count.actual === null)) return false;
     if (accept) {
       const diff = c.count.actual - c.face;
+      if (this.supply) {
+        for (let i = 0; i < diff; i++) c.faceUnits.push({ gain: true });
+        for (let i = 0; i < -diff; i++)
+          this.supply.resolve(c.faceUnits.pop(), "盘亏");
+      }
       c.adjustment += diff;
       c.face = c.count.actual;
       this.event(c, "盘点确认", "差异 " + (diff > 0 ? "+" : "") + diff);
@@ -114,7 +128,8 @@ class ApparelInventory {
     c.count = null;
     return true;
   }
-  receive(c) {
+  receive(c, source) {
+    if (this.supply) return this.supply.request(c, source);
     const incoming = reserveCapacity - c.back;
     if (!incoming) return false;
     c.back += incoming;
@@ -127,25 +142,36 @@ class ApparelInventory {
     const qty = Math.min(faceCapacity - c.face, c.back);
     c.back -= qty;
     c.moving = { qty, start: this.tick, end: this.tick + 20 };
+    if (this.supply) {
+      c.moving.units = c.backUnits.splice(0, qty);
+      for (const u of c.moving.units) if (u?.task) u.state = "移位中";
+    }
     this.event(c, "发起补货", "后备 −" + qty);
     return true;
   }
   step(tick) {
     this.tick = tick;
+    this.supply?.step(tick);
     for (const c of this.cells) {
       if (c.moving && tick >= c.moving.end) {
+        if (this.supply) {
+          c.faceUnits.push(...c.moving.units);
+          for (const u of c.moving.units) if (u?.task) u.state = "拣选位";
+        }
         c.face += c.moving.qty;
         this.event(c, "补货入位", "拣选 +" + c.moving.qty);
         c.moving = null;
       }
-      // Model external receipts explicitly. They never draw from VNA or the lab.
+      // Reorder full cases separately from the local reserve-to-face move.
+      if (this.supply && this.automatic && c.back <= 10 && !c.incoming)
+        this.receive(c);
       if (
         this.automatic &&
         !c.count &&
         !c.moving &&
         this.available(c) <= reorderPoint
       ) {
-        if (c.back < faceCapacity) this.receive(c);
+        if (!this.supply && c.back < faceCapacity) this.receive(c);
         this.refill(c);
       }
     }

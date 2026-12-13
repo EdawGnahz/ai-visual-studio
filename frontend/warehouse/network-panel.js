@@ -112,7 +112,12 @@ function networkPanel() {
       const o = list[i];
       b.hidden = !o;
       b.order = o;
-      if (o) b.textContent = o.id + "　" + o.phase + " ›";
+      if (o)
+        b.textContent =
+          o.id +
+          "　" +
+          (o.restock ? "调箱 → " + o.restock.slot : o.phase) +
+          " ›";
     });
   } else {
     const c = all[chosenCell];

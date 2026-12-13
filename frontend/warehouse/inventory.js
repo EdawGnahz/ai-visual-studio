@@ -18,17 +18,24 @@ class Inventory {
   }
   take(time) {
     if (!this.auto) return null;
-    const first = this.cells.reduce(
-      (best, c) =>
-        c.stored !== null &&
-        c.stored <= time &&
-        (!best || c.stored < best.stored)
-          ? c
-          : best,
-      null,
-    );
+    const first =
+      this.supply?.selectPallet(this.cells, time) ||
+      this.cells.reduce(
+        (best, c) =>
+          c.stored !== null &&
+          c.stored <= time &&
+          (!best || c.stored < best.stored)
+            ? c
+            : best,
+        null,
+      );
     if (!first) return null;
     const source = { id: first.id, loc: first.loc };
+    if (this.supply)
+      Object.assign(source, {
+        dock: first.dock,
+        stored: first.initial ? null : first.stored,
+      });
     this.record(time, "VNA 出库", first);
     first.initial = false;
     first.id = null;
@@ -46,6 +53,7 @@ class Inventory {
       this.cursor = (this.cursor + 1) % this.cells.length;
       if (c.id !== null || c.release > time) continue;
       c.id = id;
+      c.dock = null;
       this.record(time, "预留", c);
       return c.loc;
     }
@@ -61,6 +69,7 @@ class Inventory {
       if (!this.has(j) || cell.stored !== null)
         throw new Error("预留货位不匹配");
       cell.stored = j.vs;
+      if (j.d != null) cell.dock = "D0" + (j.d + 1);
       j.posted = true;
       this.record(j.vs, "上架", cell);
     }

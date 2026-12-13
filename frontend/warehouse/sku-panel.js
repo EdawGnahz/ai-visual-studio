@@ -82,6 +82,8 @@ function drawCell(c) {
     c.loaded,
     c.picked,
     c.short,
+    c.incoming?.id,
+    c.incoming?.status,
   ].join("/");
   if (skuEventKey === key) return;
   skuEventKey = key;
@@ -108,11 +110,16 @@ function drawCell(c) {
       : "累计拣出 " + c.picked + " 件 · 已装车 " + c.loaded + " 件") +
     "</small>";
   $("skuRefill").disabled = busy || !c.back || c.face === faceCapacity;
-  $("skuReceive").disabled = c.back === reserveCapacity;
-  $("skuReceive").textContent =
-    c.back === reserveCapacity
-      ? "后备已满"
-      : "后备到货 +" + (reserveCapacity - c.back);
+  const space = reserveCapacity - c.back;
+  $("skuReceive").disabled = !!c.incoming || space < caseUnits;
+  $("skuSource").disabled = !!c.incoming;
+  if (c.incoming) $("skuSource").value = c.incoming.source;
+  $("skuReceive").textContent = c.incoming
+    ? c.incoming.status
+    : space < caseUnits
+      ? "余位不足 6 件"
+      : "申请 6 件";
+  $("skuTrace").textContent = c.incoming ? c.incoming.id + " ›" : "调箱记录 ›";
   $("skuRefill").textContent = move
     ? "补货在途"
     : c.face === faceCapacity
@@ -280,6 +287,7 @@ surface.addEventListener("pointerup", (e) => {
 });
 const skuTiles = Array.from({ length: 16 }, () => btn("skuTiles", "", null));
 function skuSide() {
+  refreshSupply();
   refreshSku();
   if (mode !== 11) return;
   const list = garmentStock.cells;
@@ -388,8 +396,8 @@ $("skuRefill").onclick = () =>
   );
 $("skuReceive").onclick = () =>
   skuAction(
-    () => garmentStock.receive(skuChoice),
-    "已登记模拟到货，后备位已补满",
+    () => garmentStock.receive(skuChoice, $("skuSource").value),
+    "已申请整箱，交接入位后计入后备库存",
   );
 $("skuCount").onclick = () => {
   $("skuActual").value = "";
@@ -438,9 +446,14 @@ $("skuCsv").onclick = () => {
     c.count ? c.face : 0,
     c.back,
     c.moving?.qty || 0,
+    c.incoming?.id,
+    c.incoming?.source,
+    c.incoming?.carton,
     c.picked,
     c.loaded,
     c.short,
+    c.incoming?.id,
+    c.incoming?.status,
     garmentStock.status(c),
   ]);
   rows.unshift([
@@ -453,6 +466,9 @@ $("skuCsv").onclick = () => {
     "冻结",
     "后备",
     "在途",
+    "调箱任务",
+    "调箱来源",
+    "原箱号",
     "累计拣货",
     "已装车",
     "挂单",

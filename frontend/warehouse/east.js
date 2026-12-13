@@ -414,6 +414,9 @@ function renderManifest() {
         r.truck,
         r.door,
         r.sku,
+        r.origin,
+        r.task,
+        r.sourceSlot,
         r.slot,
         ...r.tags,
       ]
@@ -439,10 +442,34 @@ function renderManifest() {
       r.door +
       " ›</span><small>" +
       (r.truck ? r.truck + "　/　" : "") +
-      (r.sku ? r.sku + " · " + r.slot + "　/　" : "") +
+      (r.sku
+        ? (r.lines ? r.lines.length + " 箱" : r.sku) +
+          " · " +
+          r.units +
+          " 件　/　"
+        : "") +
+      (r.slot ? r.slot + "　/　" : "") +
+      (r.origin && !r.lines ? r.origin + "　/　" : "") +
+      (r.task ? r.task + "　/　" : "") +
       (r.chute ? "服装滑道 " + r.chute : boxes) +
       "　/　" +
       pallets +
+      (r.lines
+        ? "<br>" +
+          r.lines
+            .map(
+              (x) =>
+                "CTN-" +
+                x.id +
+                " · " +
+                x.caseId +
+                " · " +
+                x.sku +
+                " × " +
+                x.units,
+            )
+            .join("<br>")
+        : "") +
       "</small>";
   }
   if (!list.children.length) list.textContent = "没有匹配的装车记录";

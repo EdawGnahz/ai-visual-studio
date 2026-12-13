@@ -77,8 +77,8 @@ class ShippingSorter {
         if (lane.flow.length && lane.flow[0].end <= tick) {
           const { item } = lane.flow.shift();
           if (item.scan) item.scan.status = lane.live ? "已装车" : "已码托";
-          if (lane.live)
-            this.fulfillment?.record(
+          if (lane.live) {
+            const record = this.fulfillment?.record(
               tick,
               lane.id,
               "CTN-" + item.id,
@@ -87,6 +87,13 @@ class ShippingSorter {
               [item.epc],
               lane.dock?.truck(),
             );
+            if (record && item.caseId)
+              Object.assign(record, {
+                origin: item.caseId,
+                sku: item.sku,
+                units: item.scan.units,
+              });
+          }
           item.seq = lane.count;
           lane.count++;
           lane.dock?.loaded(tick, lane.count);

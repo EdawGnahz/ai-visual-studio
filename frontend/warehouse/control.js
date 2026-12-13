@@ -42,8 +42,8 @@ function flowRow(o) {
         ((o.slot % 24) + 1) +
         "-" +
         (Math.floor((o.slot % 384) / 24) + 1),
-    "R" + String(o.cell + 1).padStart(2, "0"),
-    "ABC"[o.bin],
+    o.restock ? o.restock.slot : "R" + String(o.cell + 1).padStart(2, "0"),
+    o.restock ? "—" : "ABC"[o.bin],
     o.run == null ? "—" : "AMR-0" + (o.run + 1),
     ...[
       o.origin ? o.born : null,
@@ -53,6 +53,8 @@ function flowRow(o) {
       o.sorted,
       o.delivered,
     ].map((v) => (v == null ? "—" : stamp(v))),
+    garmentStock.cells[asrsVariant(o.index, o.serial)].sku,
+    caseUnits,
   ];
 }
 let resumeFlow = false;
@@ -81,6 +83,10 @@ function showFlow() {
       row[1] +
       " ›</strong><small>" +
       row.slice(2, 8).join("　·　") +
+      " · " +
+      row[14] +
+      " × " +
+      row[15] +
       "</small><small>供箱 " +
       row[8] +
       "　入库 " +
@@ -112,6 +118,8 @@ $("flowExport").onclick = () => {
       "到达工位",
       "投递",
       "集货",
+      "SKU",
+      "件数",
     ],
     ...matches().map(flowRow),
   ];

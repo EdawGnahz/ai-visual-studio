@@ -22,6 +22,7 @@ class TransferNetwork {
     this.countIn = 0;
     this.countOut = 0;
     this.arrivals = 0;
+    this.diverted = 0;
     this.enabled = true;
     this.windows = [];
     this.collecting = true;
@@ -117,6 +118,12 @@ class TransferNetwork {
       [d + 13 + (x - 73) / 4, x, 1, 79],
       [d + 14 + (x - 73) / 4, x, 1, 83],
     ];
+    if (c.restock) {
+      o.restock = c.restock;
+      o.route = o.route.slice(0, 5);
+      c.restock.dispatched = this.time;
+      c.restock.status = "连廊输送";
+    }
     o.phase = "出库输送";
     this.road.push(o);
     this.countOut++;
@@ -124,7 +131,7 @@ class TransferNetwork {
   runCrane(c, dt) {
     if (c.frozen || this.time < c.until) return;
     const cell = this.cells[c.column];
-    if (!c.put && !c.permit) {
+    if (!c.put && !c.restock && !c.permit) {
       if (cell.queue.length + cell.reserved >= 3) {
         c.blocked = true;
         return;
@@ -146,7 +153,8 @@ class TransferNetwork {
     const remaining = c.duration - (c.clock - c.start);
     const storing = c.put,
       box = c.box,
-      slot = c.slot;
+      slot = c.slot,
+      restock = c.restock;
     c.step(Math.min(remaining + 1e-8, dt));
     if (c.put === storing) return;
     if (storing) {
@@ -155,7 +163,7 @@ class TransferNetwork {
       c.saved.set(c.index + ":" + box, c.received);
       c.received = null;
     } else {
-      this.dispatch({ ...c, box, slot });
+      this.dispatch({ ...c, box, slot, restock });
       c.permit = false;
       c.waiting = true;
     }
@@ -178,6 +186,12 @@ class TransferNetwork {
       o.phase = a >= o.route[4][0] ? "主楼 → C 栋" : "B 栋 → 主楼";
       if (a < o.route.at(-1)[0]) return true;
       o.arrived = this.time;
+      if (o.restock) {
+        this.supplyDesk.handoff(o.restock, this.time);
+        o.phase = "服装后备补给";
+        this.diverted++;
+        return false;
+      }
       this.cells[o.cell].reserved--;
       o.phase = "工位排队";
       this.cells[o.cell].queue.push(o);

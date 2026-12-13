@@ -67,8 +67,15 @@
       <div class="skuOps">
         <button id="skuLocate">定位货架</button
         ><button id="skuRefill">立即补货</button>
-        <button id="skuReceive">后备到货</button
-        ><button id="skuCount">发起盘点</button>
+        <button id="skuCount">发起盘点</button>
+        <button id="skuTrace">查调箱记录</button>
+        <div id="skuReceipt">
+          <select id="skuSource" aria-label="调箱来源">
+            <option value="VNA">VNA</option>
+            <option value="AS/RS">AS/RS</option>
+          </select>
+          <button id="skuReceive">申请 6 件</button>
+        </div>
       </div>
       <div id="skuReview" hidden>
         <div id="skuDiff"></div>
@@ -95,7 +102,7 @@
     </div>
   </div>
   <div class="skuBottom">
-    演示库存 · 每个拣选位最多 6 件，可用量 ≤ 2
-    时自动补货。后备不足时模拟外部到货。盘点期间冻结该拣选位。
+    演示库存 · 每个拣选位最多 6 件，可用量 ≤ 2 时自动补货。后备 ≤ 10 件时向 VNA
+    或 AS/RS 调取整箱。盘点期间冻结该拣选位。
   </div>
 </dialog>
