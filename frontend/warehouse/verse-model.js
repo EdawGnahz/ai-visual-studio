@@ -262,15 +262,29 @@ function createVerseModel() {
           van(b, u, v + 4.36, [blue, teal, orange, ink][Math.abs(i) % 4]);
       }
     }
-    // AS/RS to apparel. No connection to the lab.
-    b(-78.25, 9.1, -49, 10.6, 3.45, 6.3, glass);
-    for (let dy of [-1.78, 1.78])
-      b(-78.25, 9.1 + dy, -49, 10.8, 0.42, 6.7, white);
-    for (let x = -83; x < -72; x += 2) b(x, 9.1, -49, 0.19, 3.5, 6.5, white);
-    for (let s of [-1, 1]) {
-      b(-111, 10 + s * 1.72, -23, 6.8, 0.46, 9, white);
-      b(-111 + s * 3.1, 10, -23, 0.33, 3.4, 9, glass);
-    }
+    // Two corridors, each with a lower and an upper passage. Use the
+    // actual building faces instead of a single stub in the centre.
+    for (const side of [-1, 1])
+      for (let i = 1; i <= 2; i++) {
+        const x = verseSite[0].x + 12 * side,
+          z = -26.5,
+          y = 6.4 * i + 1.85;
+        for (let s of [-1, 1]) {
+          b(x + s * 2.29, y, z, 0.19, 3.26, 11.36, glass);
+          b(x, y + s * 1.69, z, 4.82, 0.29, 11.46, white);
+          b(
+            x + s * 2.41,
+            y + 0.83,
+            z,
+            0.05,
+            0.29,
+            11.4,
+            side < 0 ? orange : teal,
+          );
+          for (let n = -5; n <= 5; n += 2)
+            b(x + s * 2.39, y, z + n, 0.1, 3.37, 0.11, white);
+        }
+      }
   });
   const shells = verseSite.map((a, id) => {
     const root = group(world),

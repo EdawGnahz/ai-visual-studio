@@ -22,17 +22,18 @@ const verse = (() => {
     pitch = 0,
     scale = 1;
   const inOmni = () => house === 0 && floor === 0;
-  const omni = createOmniView();
-  let tracking = null;
-  const layer = () =>
-    floor >= 0 && !inOmni() ? model.interior(house, floor) : null;
+
+  let tracking = null,
+    rackFocus = 2,
+    dockFocus = -1;
+  const layer = () => (floor >= 0 ? model.interior(house, floor) : null);
   function track(key) {
     tracking = key;
     scale = 1;
     yaw = pitch = 0;
     $("deckStatus").hidden = $("deckNext").hidden = !tracking;
     $("deckToggle").hidden = true;
-    $("vData").hidden = station < 0 || inOmni() || !!tracking;
+    $("vData").hidden = station < 0 || !!tracking;
     $("deckFollow").disabled = false;
     $("deckFollow").textContent = tracking ? "退出跟随" : "跟随作业 ↗";
   }
@@ -59,7 +60,30 @@ const verse = (() => {
                     : kind === "stage"
                       ? o.key.startsWith("PLT")
                       : false;
-      return Math.hypot(o.p[0] - p.x, o.p[2] - p.z) - (preferred ? 200 : 0);
+      const receiving = plant.inbox.some((box) => box?.id === o.key);
+      const shipping = plant.transfers.some((box) => box.id === o.key);
+      const match = [
+        "inbound",
+        "receiving",
+        "north",
+        "receiveLoop",
+        "split",
+        "spiral",
+      ].includes(kind)
+        ? receiving
+        : [
+              "shipLoop",
+              "shipping",
+              "loading",
+              "refill",
+              "pack",
+              "pickShoe",
+            ].includes(kind)
+          ? shipping
+          : false;
+      return (
+        Math.hypot(o.p[0] - p.x, o.p[2] - p.z) - (preferred || match ? 200 : 0)
+      );
     }
     const best = options.sort((a, b) => score(a) - score(b))[0];
     if (best) track(best.key);
@@ -131,9 +155,13 @@ const verse = (() => {
     }
   };
   function reset() {
-    if (inOmni()) omni.clear();
-    yaw = pitch = 0;
-    scale = 1;
+    if (action()?.[1] === "rack") {
+      $("omniBanks").children[2].click();
+      return;
+    }
+    dockFocus = -1;
+    for (const b of $("omniBanks").children)
+      b.setAttribute("aria-pressed", false);
     track(null);
   }
   function leave() {
@@ -219,6 +247,7 @@ const verse = (() => {
     }
     const old = house;
     house = id;
+    dockFocus = -1;
     floor = f;
     station = s;
     hover = -1;
@@ -234,9 +263,48 @@ const verse = (() => {
     cls.toggle("verseCut", cut);
     ui.classList.toggle("vOmni", f >= 0);
     ui.classList.toggle("vInside", f >= 0 && s >= 0);
-    $("deckTrack").hidden = f < 0 || inOmni();
+
     track(null);
-    omni.setStation(s, inOmni() ? model.interior(0, 0) : null);
+    $("deckTrack").hidden =
+      f < 0 || ["staging", "rack"].includes(action()?.[1]);
+    $("omniBanks").hidden = !["rack", "inbound"].includes(action()?.[1]);
+    $("omniBanks").replaceChildren();
+    if (action()?.[1] === "rack") {
+      rackFocus = 2;
+      for (const [j, label] of [
+        ...rackSpec.widths.map((v) => v * 1000),
+        "通道",
+      ].entries())
+        btnAt(
+          "omniBanks",
+          label,
+          () => {
+            track(null);
+            rackFocus = j;
+            nextCard = 0;
+            [...$("omniBanks").children].forEach((b, n) =>
+              b.setAttribute("aria-pressed", j === n),
+            );
+          },
+          j === 2,
+        );
+    }
+    if (action()?.[1] === "inbound") {
+      for (let j = 0; j < 4; j++)
+        btnAt(
+          "omniBanks",
+          "R0" + (j + 1),
+          () => {
+            track(null);
+            const buttons = [...$("omniBanks").children];
+            dockFocus = dockFocus === j ? -1 : j;
+            buttons.forEach((b, index) =>
+              b.setAttribute("aria-pressed", dockFocus === index),
+            );
+          },
+          false,
+        );
+    }
     surface.style.cursor = "";
     if (mode !== 0) withView(() => view(0));
     if (old !== id && old !== -1 && id !== -1) {
@@ -250,7 +318,7 @@ const verse = (() => {
     tabs.forEach((b, k) => b.setAttribute("aria-pressed", id === k - 1));
     makeSpots();
     $("vLabels").hidden = !outside;
-    $("vData").hidden = s < 0 || inOmni();
+    $("vData").hidden = s < 0;
     $("vBack").hidden = outside;
     $("vBack").textContent =
       s >= 0 ? "‹　楼层平面" : f >= 0 ? "‹　展开楼层" : "‹　园区总览";
@@ -276,21 +344,7 @@ const verse = (() => {
     $("vHint").textContent = outside
       ? "拖动旋转　滚轮缩放　选择楼栋进入"
       : "拖动旋转　滚轮缩放　Esc 返回";
-    if (inOmni()) {
-      $("vSubtitle").textContent =
-        s < 0
-          ? "选择作业区，或点击移动中的纸箱"
-          : [
-              "四门卸货 · 双线合流",
-              "读码 · 目的地分流",
-              "三线下滑 · 质检交接",
-              "六路供箱 · 在线贴标",
-              "环线分拨 · 十路下滑",
-              "伸缩输送 · 靠台装车",
-              "备货 · 理货与装箱",
-            ][s];
-      $("vHint").textContent = "点选纸箱跟随　·　Esc 返回";
-    }
+    if (f >= 0) $("vHint").textContent = "点选货物跟随　·　Esc 返回";
     const panel = $("vStages");
     panel.replaceChildren();
     if (f >= 0) {
@@ -316,7 +370,7 @@ const verse = (() => {
     if (s >= 0) animateIn($("vData"));
   }
   function back() {
-    if (tracking || (inOmni() && omni.selected)) {
+    if (tracking) {
       reset();
       return;
     }
@@ -384,7 +438,7 @@ const verse = (() => {
         (paused ? "M3 1L15 8L3 15Z" : "M3 2H7V14H3ZM9 2H13V14H9Z") +
         '"/></svg>';
     }
-    if (station < 0 || inOmni()) return;
+    if (station < 0) return;
     const card = (id, title, hero, ratio, rows) => {
       const el = $("vCard" + id);
       const html =
@@ -412,7 +466,7 @@ const verse = (() => {
       return;
     }
     const kind = action()[1];
-    if (house === 1 && kind !== "bridge") {
+    if (house === 1 && !["bridge", "spiral", "eastLift"].includes(kind)) {
       const set = cranes.filter((c) => c.floor === floor),
         total = (k) => set.reduce((sum, c) => sum + c[k], 0),
         on = set.filter((c) => !c.frozen).length;
@@ -432,41 +486,8 @@ const verse = (() => {
       );
       return;
     }
-    if (kind === "bridge") {
-      card("A", "连廊 · 累计供箱", plant.countIn + " 箱", null, [
-        ["回传", plant.countOut + " 箱"],
-        ["途中", plant.road.length + " 箱"],
-      ]);
-      card("B", "机器人作业单元", plant.cells.length + " 组", null, [
-        ["主楼供箱", plant.enabled ? "运行" : "暂停"],
-        ["自动库调箱", desk.receipts["AS/RS"] + " 箱"],
-      ]);
-      return;
-    }
-    if (house === 0) {
-      const bank = plant.cells.filter(
-          (c) => floor === 1 || c.type === 4 - floor,
-        ),
-        n = bank.filter((c) => !c.frozen).length;
-      card("A", "运行单元", n + " / " + bank.length, n / bank.length, [
-        ["在执行", bank.filter((c) => c.job).length],
-        ["排队", bank.reduce((sum, c) => sum + c.queue.length, 0) + " 箱"],
-      ]);
-      card(
-        "B",
-        "累计分拣",
-        bank.reduce((sum, c) => sum + c.done, 0) + " 箱",
-        null,
-        [
-          [
-            "待集货",
-            bank.reduce((sum, c) => sum + c.loads.flat().length, 0) + " 箱",
-          ],
-          ["AMR 已送达", plant.delivered + " 箱"],
-        ],
-      );
-      return;
-    }
+    if (house === 0 || house === 1)
+      return omniStats(card, floor, kind, rackFocus);
     if (kind === "rfid" && outbound.scans.length) {
       const r = outbound.scans[0];
       card("A", "RFID · 读码", r.lane, null, [
@@ -573,6 +594,14 @@ const verse = (() => {
         track(key);
       }
     }
+    if (tracking && (house === 0 || house === 1)) {
+      const next = omniFollow(tracking);
+      if (next && (next[0] !== house || next[1] !== floor)) {
+        const key = tracking;
+        go(...next);
+        track(key);
+      }
+    }
     clockAndCards(ts);
 
     const {
@@ -610,17 +639,9 @@ const verse = (() => {
             a.d / 0.51,
             (a.w * 1.24 + a.d * 0.2) / (0.64 * aspect) + a.d * 0.2,
           );
-    if (inOmni()) {
-      const p = omni.pose(now, aspect);
-      tx = a.x + p.x;
-      ty = p.y;
-      tz = a.z + p.z;
-      angle = p.angle;
-      tilt = p.tilt;
-      dist = p.dist;
-    } else if (floor >= 0) {
+    if (floor >= 0) {
       const inside = layer();
-      inside.update(now, true);
+      inside.update(now, true, action()?.[1]);
       if (tracking && !inside.objects.has(tracking)) track(null);
       const waiting = inside.objects.size === 0;
       if (waiting !== $("deckFollow").disabled) {
@@ -629,7 +650,19 @@ const verse = (() => {
       }
 
       const o = inside.objects.get(tracking);
-      const p = action()?.[2];
+      const p =
+        dockFocus >= 0
+          ? {
+              x: omniDoor(dockFocus) * groundScale,
+              y: 1.2,
+              z: 32,
+              dist: 11,
+              angle: 2.58,
+              tilt: 0.46,
+            }
+          : action()?.[1] === "rack"
+            ? rackPose(rackFocus)
+            : action()?.[2];
       if (o || p) {
         if (o) followStatus(o);
         const [x, y, z] = o ? o.p : [p.x, p.y, p.z];
@@ -638,22 +671,22 @@ const verse = (() => {
         tz += z;
         angle = (o || p).angle;
         tilt = (o || p).tilt;
-        dist = (o || p).dist * Math.max(1, 1.03 / aspect);
+        dist =
+          (o || p).dist *
+          Math.max(1, (action()?.[1] === "staging" ? 0.88 : 1.03) / aspect);
       }
     }
     angle += yaw;
     tilt = clamp(tilt + pitch, 0.04, 1.48);
     dist *= scale;
     const target = { tx, ty, tz, angle, tilt, dist };
-    const k = reduced.matches
-      ? 1
-      : 1 -
-        Math.exp(-dt * (tracking || (inOmni() && omni.selected) ? 13 : 6.5));
+    const k = reduced.matches ? 1 : 1 - Math.exp(-dt * (tracking ? 13 : 6.5));
     if (!pose) pose = { ...target };
     for (let key in target) pose[key] += (target[key] - pose[key]) * k;
     split += ((outside || floor >= 0 ? 0 : 1) - split) * k;
     const r = pose.dist * Math.cos(pose.tilt);
     camera.aspect = aspect;
+    camera.fov = action()?.[1] === "rack" && !tracking ? 50 : 36;
     camera.near = Math.max(0.35, pose.dist * 0.012);
     camera.far = Math.max(2200, pose.dist + 1200);
     camera.setViewOffset(
@@ -683,7 +716,7 @@ const verse = (() => {
     camera.lookAt(pose.tx, pose.ty, pose.tz);
     camera.updateMatrixWorld();
     site.visible = outside;
-    grid.visible = !outside && station < 0 && !omni.selected && !tracking;
+    grid.visible = !outside && station < 0 && !tracking;
     world.fog = outside ? haze : null;
     haze.near = pose.dist + 49;
     haze.far = pose.dist + 316;
@@ -729,15 +762,7 @@ const verse = (() => {
         if (!outside && layer.deck.visible) {
           const inside = interior(id, i);
           inside.plan.visible = layer.deck.visible;
-          if (id === 0 && i === 0) {
-            inside.update(
-              now,
-              selected,
-              camera,
-              selected ? omni.following : null,
-            );
-            if (selected) omni.draw(now, shiftBase);
-          } else if (!selected) inside.update(now, false);
+          if (!selected) inside.update(now, false);
           else inside.updateWalls(camera);
         } else if (layer.inside) layer.inside.plan.visible = false;
       });
@@ -774,7 +799,7 @@ const verse = (() => {
         ),
       );
     }
-    $("vSpots").hidden = !!tracking || (inOmni() && !!omni.selected);
+    $("vSpots").hidden = !!tracking;
     if (!outside) placeSpots(camera, w, h);
     renderer.render(world, camera);
     return true;
@@ -788,7 +813,7 @@ const verse = (() => {
       },
       model.camera,
     );
-    if (inOmni()) return model.interior(0, 0).pick(ray) ?? -1;
+
     if (floor >= 0) return layer().pick(ray) ?? -1;
     let found = -1,
       dist = Infinity;
@@ -863,11 +888,7 @@ const verse = (() => {
       if (e.type === "pointerup" && tap && prev) {
         const i = hit(e);
         if (i !== -1) {
-          if (inOmni()) {
-            scale = 1;
-            yaw = pitch = 0;
-            omni.track(i);
-          } else if (floor >= 0) track(i);
+          if (floor >= 0) track(i);
           else house < 0 ? go(i) : go(house, i);
         }
       }

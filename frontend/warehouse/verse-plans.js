@@ -1,13 +1,17 @@
 // A single model for each deck: cameras and data overlays never change the
 // underlying simulation. Only moving parts are rewritten on animation frames.
 function buildVerseFloor({ group, batch, cube, owner, id, i }) {
-  if (!id && !i) return buildOmniFloor({ group, batch, cube, owner });
   const T = THREE,
     plan = group(owner),
     details = group(plan),
-    { w, d, h } = verseSite[id],
+    scale = id === 0 && i === 0 ? groundScale : 1,
+    w = verseSite[id].w / scale,
+    d = verseSite[id].d / scale,
+    h = verseSite[id].h / scale,
+    elevated = group(plan),
     sides = [-1, 1];
   plan.position.y = 0.41;
+  plan.scale.setScalar(scale);
   const white = 0xe8eefc,
     steel = 0x8296b6,
     blue = 0x2650bb,
@@ -45,7 +49,16 @@ function buildVerseFloor({ group, batch, cube, owner, id, i }) {
     tilt = 0.5,
   ) {
     focus = key;
-    if (key) objects.set(key, { key, p, state, dist, control, angle, tilt });
+    if (key)
+      objects.set(key, {
+        key,
+        p: p.map((v) => v * scale),
+        state,
+        dist: dist * scale,
+        control,
+        angle,
+        tilt,
+      });
   }
   function part(x, y, z, a, b, c, tone, rot = 0, tilt = 0) {
     const n = pool.count++;
@@ -102,7 +115,18 @@ function buildVerseFloor({ group, batch, cube, owner, id, i }) {
       );
     }
   }
-  function sign(title, x, y, z, w = 3, h = 0.62, angle = 0, bg = "#1c3558") {
+  let raising = false;
+  function sign(
+    title,
+    x,
+    y,
+    z,
+    w = 3,
+    h = 0.62,
+    angle = 0,
+    bg = "#1c3558",
+    flat = false,
+  ) {
     const canvas = document.createElement("canvas");
     canvas.width = 384;
     canvas.height = 80;
@@ -122,8 +146,9 @@ function buildVerseFloor({ group, batch, cube, owner, id, i }) {
       new T.MeshBasicMaterial({ map }),
     );
     mesh.position.set(x, y, z);
-    mesh.rotation.y = angle;
-    details.add(mesh);
+    if (flat) mesh.rotation.set(-Math.PI / 2, 0, angle);
+    else mesh.rotation.y = angle;
+    (raising ? elevated : details).add(mesh);
   }
   function person(x, z, angle = Math.PI) {
     const p = worker();
@@ -143,6 +168,12 @@ function buildVerseFloor({ group, batch, cube, owner, id, i }) {
   }
   for (const sign of sides)
     for (const horizontal of [true, false]) {
+      if (
+        horizontal &&
+        ((id === 1 && sign === 1) ||
+          (id === 0 && (i === 1 || i === 2) && sign === -1))
+      )
+        continue;
       const facade = group(plan),
         len = horizontal ? w : d,
         edge = (horizontal ? d : w) / 2;
@@ -162,7 +193,15 @@ function buildVerseFloor({ group, batch, cube, owner, id, i }) {
       });
     }
   batch(plan, (b) => {
-    b(0, -0.014, 0, w - 0.45, 0.032, d - 0.45, 0x566782);
+    b(
+      0,
+      -0.014,
+      0,
+      w - 0.45,
+      0.032,
+      d - 0.45,
+      id === 0 && i === 0 ? 0xa5afb4 : 0x566782,
+    );
     for (let s of sides) {
       b(s * (w / 2 - 1.6), 0.015, 0, 0.085, 0.023, d - 3, gold);
       b(0, 0.015, s * (d / 2 - 1.6), w - 3, 0.023, 0.085, gold);
@@ -170,7 +209,15 @@ function buildVerseFloor({ group, batch, cube, owner, id, i }) {
     for (let k = -Math.floor(w / 12); k <= w / 12; k++)
       b(k * 6, 0.005, 0, 0.022, 0.008, d - 0.5, 0x424f65);
     for (let k = -Math.floor(d / 12); k <= d / 12; k++)
-      b(0, 0.005, k * 6, w - 0.5, 0.008, 0.022, 0x424f65);
+      b(
+        0,
+        0.005,
+        k * 6,
+        w - 0.5,
+        0.008,
+        0.022,
+        id === 0 && i === 0 ? 0x89959f : 0x424f65,
+      );
     function beam([x, y, z], [u, v, r], a, c, tone, overlap = 0) {
       const dx = u - x,
         dy = v - y,
@@ -219,7 +266,7 @@ function buildVerseFloor({ group, batch, cube, owner, id, i }) {
         for (const s of sides) {
           const off = s * (width - 0.055) * 0.5;
           beam(edge(off, 0.013), next.edge(off, 0.013), 0.19, 0.064, rails);
-          if (!(j % 6) && y > 0.27)
+          if (!(j % 6) && y > 0.27 && !(id === 1 && z > 31))
             b(
               x + cx * off,
               y * 0.5 - 0.1,
@@ -249,7 +296,7 @@ function buildVerseFloor({ group, batch, cube, owner, id, i }) {
                 0.082,
                 tone === orange ? gold : cyan,
                 cube,
-                rot + s * 0.57,
+                rot - s * 0.57,
               );
         } else if (j % 3 === 0)
           b(x, y + 0.004, z, width - 0.11, 0.012, 0.027, steel, cube, rot);
@@ -314,8 +361,19 @@ function buildVerseFloor({ group, batch, cube, owner, id, i }) {
         b(x + s * 2.45, 0.61, z - side * 0.38, 0.21, 1.2, 0.24, gold);
       sign(n, x, 4.63, z - side * 0.2, 3, 0.65, side > 0 ? Math.PI : 0);
     }
-    const draw = [verseRobots, verseCranes, verseApparel, verseShoes][id];
+    function overhead(paint) {
+      const original = b;
+      raising = true;
+      batch(elevated, (draw) => {
+        b = draw;
+        paint(draw);
+      });
+      b = original;
+      raising = false;
+    }
+    const draw = [verseOmni, verseCranes, verseApparel, verseShoes][id];
     draw({
+      overhead,
       b,
       batch,
       group,
@@ -347,15 +405,16 @@ function buildVerseFloor({ group, batch, cube, owner, id, i }) {
       sides,
     });
   });
-  function update(t, on) {
+  function update(t, on, kind) {
     selected = on;
     details.visible = on;
+    elevated.visible = kind !== "staging";
     if (!on) for (const { facade } of walls) facade.visible = false;
     pool.count = 0;
     objects.clear();
     for (const fn of motions) {
       focus = null;
-      fn(t, on);
+      fn(t, on, kind);
     }
     if (pool.count > pool.instanceMatrix.count)
       throw Error("Interior instance capacity exceeded");

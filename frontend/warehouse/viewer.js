@@ -370,15 +370,17 @@ const entryViews = {
   fashion: 11,
   sku: 11,
   supply: 11,
-  asrs: 12,
-  bridge: 14,
+  "ops-asrs": 12,
+  "ops-bridge": 14,
   robots: 15,
   lab: 16,
 };
 function enterWarehouseRoute() {
   if (story) return;
-  const startView =
+  const entry =
     location.hash.slice(1) || document.documentElement.dataset.start;
+  const startView =
+    entry === "asrs" ? "asrs-1-3" : entry === "bridge" ? "asrs-1-4" : entry;
   for (const dialog of document.querySelectorAll("dialog[open]"))
     dialog.close();
   view(Object.hasOwn(entryViews, startView) ? entryViews[startView] : 0);

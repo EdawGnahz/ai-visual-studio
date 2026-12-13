@@ -10,12 +10,32 @@ function interpolateRoute(nodes, age) {
     u = Math.max(0, Math.min(1, (age - a[0]) / (b[0] - a[0])));
   return a.slice(1).map((n, k) => n + (b[k + 1] - n) * u);
 }
+// Reserve the next destination before releasing a carton. A blocked floor
+// holds the next turn rather than silently sending its work elsewhere.
+function bridgeAllocation(n) {
+  const east = n % 4 === 3,
+    upper = n % 2 === 0;
+  return { inSide: east ? 1 : -1, upper, line: n % 6, door: n % 4 };
+}
 class TransferNetwork {
   constructor(machines) {
     this.machines = machines;
     this.time = -430;
     this.next = -430;
-    this.cursor = 0;
+    this.cursor = [0, 0];
+    this.transfers = [];
+    this.bridge = {
+      west: 0,
+      east: 0,
+      spiral: 0,
+      direct: 0,
+      whole: 0,
+      each: 0,
+      lines: Array(6).fill(0),
+      docks: Array(10).fill(0),
+      picked: [0, 0],
+      cases: [0, 0],
+    };
     this.inbox = machines.map(() => null);
     this.road = [];
     this.archive = [];
@@ -73,21 +93,36 @@ class TransferNetwork {
     };
   }
   supply() {
-    for (let j = 0; j < this.machines.length; j++) {
-      const i = this.cursor++ % this.machines.length,
+    const branch = bridgeAllocation(this.countIn);
+    const floor = Number(branch.upper);
+    for (let j = 0; j < 18; j++) {
+      const i = floor * 18 + (this.cursor[floor]++ % 18),
         c = this.machines[i];
       if (c.frozen || this.inbox[i]) continue;
       const o = this.carton(
         c,
         c.initial + c.inbound + (c.put && c.received ? 2 : 1),
       );
-      o.origin = "主楼";
+      Object.assign(o, branch);
+      o.origin = "OMNI";
+      const tally = this.bridge;
+      if (branch.inSide > 0) tally.east++;
+      else {
+        tally.west++;
+        if (floor) tally.spiral++;
+        else tally.direct++;
+      }
+      tally.lines[o.line]++;
       this.countIn++;
+      // Keep the operations panel's coordinates and the campus handoff
+      // on one clock. The upper branch needs a further ten minutes to climb.
+      const enter = 30 + floor * 10;
       o.route = [
         [0, 59, 5.38, 41.6],
-        [5.25, 80, 5.38, 41.6],
-        [6.5, 80, c.base + 1, 41.6],
-        [6.5 + (c.x - 80) / 4, c.x, c.base + 1, 41.6],
+        [23, 59, 5.38, 41.6],
+        [26, 80, 5.38, 41.6],
+        [enter, 80, c.base + 1, 41.6],
+        [enter + 12 + c.column * 0.31, c.x, c.base + 1, 41.6],
       ];
       this.inbox[i] = o;
       return;
@@ -99,6 +134,12 @@ class TransferNetwork {
     c.saved?.delete(key);
     o.slot = c.slot;
     o.sent = this.time;
+    // Fulfilment class, independent of the inbound split. Dedicated carton
+    // replenishments require the intact case, other work uses a demo order mix.
+    o.outSide = c.restock || o.bin === 0 ? -1 : 1;
+    o.dock = this.countOut % 10;
+    this.bridge[o.outSide < 0 ? "whole" : "each"]++;
+    this.transfers.push(o);
     const run = (c.x - 78) / 4;
     let lift = this.time + run;
     for (const t of this.windows) if (Math.abs(t - lift) < 1.5) lift = t + 1.5;
@@ -181,6 +222,17 @@ class TransferNetwork {
       }
     this.windows = this.windows.filter((t) => t > this.time - 2);
     for (const c of this.machines) this.runCrane(c, dt);
+    while (this.transfers.length && this.time - this.transfers[0].sent >= 47) {
+      const item = this.transfers.shift();
+      this.bridge.docks[item.dock]++;
+    }
+    for (const item of this.transfers)
+      if (!item.packed && this.time - item.sent >= 30) {
+        item.packed = this.time;
+        this.bridge[item.outSide > 0 ? "picked" : "cases"][
+          Math.floor(item.index / 18)
+        ]++;
+      }
     this.road = this.road.filter((o) => {
       const a = this.time - o.sent;
       o.phase = a >= o.route[4][0] ? "主楼 → C 栋" : "B 栋 → 主楼";

@@ -36,10 +36,6 @@ test("Every floor action has a clickable on-deck position and a valid equipment 
       for (const [j, [name, mode]] of actions.slice(1).entries()) {
         const [x, z] = spots[j];
         assert.ok(Math.abs(x) <= b.w / 2 && Math.abs(z) <= b.d / 2, name);
-        if (i === 0 && level === 0) {
-          assert.equal(mode, "omni");
-          continue;
-        }
         const pose = actions[j + 1][2];
         assert.equal(typeof mode, "string");
         assert.ok(pose.sub && pose.dist > 0);

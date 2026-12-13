@@ -46,333 +46,65 @@
   font-size: 10px;
   color: #a1e8ff;
 }
-#verseUI .oGlass {
-  position: absolute;
-  top: 36%;
-  background: #f9fcfff0;
-  color: #172f4f;
-  backdrop-filter: blur(22px);
-  border-radius: 21px;
-  padding: 20px;
-  width: clamp(188px, 15vw, 260px);
-  border: 1px solid #fff9;
-  box-shadow: 0 18px 48px #06153422;
-  line-height: 1.3;
-}
-.oLeft {
-  left: var(--vpad);
-}
-.oRight {
-  right: var(--vpad);
-}
-.oEyebrow {
-  font-size: 10px;
-  letter-spacing: 0.085em;
-  font-weight: 700;
-  color: #466079;
-  margin-bottom: 18px;
-}
-.oEyebrow i {
-  display: inline-block;
-  border-radius: 100%;
-  background: #00ae8a;
-  width: 7px;
-  height: 7px;
-  margin-right: 6px;
-}
-.oLine,
-.oValue,
-.oJourney,
-.oTrace,
-.oDetails > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.oLine {
-  font-size: 12px;
-  color: #52677b;
-  margin-top: 10px;
-}
-.oLine b {
-  color: #203452;
-}
-.oGlass strong {
-  display: block;
-  font-size: clamp(28px, 2.6vw, 44px);
-  letter-spacing: -0.04em;
-  line-height: 1.18;
-}
-.oValue {
-  margin-top: 5px;
-}
-#omniRatio {
-  width: 50px;
-  height: 50px;
-  background:
-    radial-gradient(circle, #f8fbff 54%, transparent 57%),
-    conic-gradient(#ff763d var(--omniDone), #dae3ea var(--omniDone));
-  border-radius: 100%;
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-}
-#omniBars {
-  display: flex;
-  align-items: end;
-  gap: 6px;
-  height: 61px;
-  margin-top: 18px;
-  border-bottom: 1px solid #aabccd70;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 19px,
-    #7c91aa30 19px,
-    #7c91aa30 20px
-  );
-}
-#omniBars span {
-  flex: 1;
-  display: block;
-  height: var(--level);
-  background: linear-gradient(#ff7331, #ffb784);
-  border-radius: 4px 4px 1px 1px;
-  transition: height 0.35s;
-}
-.oAxis {
-  font-size: 10px;
-  gap: 3px;
-}
 #omniBanks {
   display: flex;
   gap: 4px;
-  margin: 10px 0 15px;
+  margin-top: 10px;
 }
 #verseUI #omniBanks button {
-  flex: 1;
-  background: #dbe9f7;
-  padding: 7px 3px;
+  color: white;
+  background: #f7ffff1c;
+  padding: 7px;
   font-size: 11px;
   border-radius: 8px;
 }
-#verseUI #omniBanks button:hover,
 #verseUI #omniBanks button[aria-pressed="true"] {
-  background: #226fd1;
-  color: white;
-}
-.oTrace {
-  position: absolute;
-  bottom: calc(92px + env(safe-area-inset-bottom));
-  left: 50%;
-  translate: -50% 0;
-  gap: 12px;
-  padding: 10px 12px 10px 17px;
-  border-radius: 19px;
-  background: #0b2443e6;
-  color: white;
-  border: 1px solid #bce7ff64;
-  box-shadow: 0 7px 30px #0003;
-  backdrop-filter: blur(22px);
-}
-.oDetails {
-  min-width: 205px;
-  font-size: 12px;
-  white-space: nowrap;
-}
-.oDetails b {
-  letter-spacing: 0.06em;
-}
-.oDetails span {
-  color: #c4e8ff;
-}
-.oJourney {
-  margin: 5px 0 6px;
-  font-size: 11px;
-}
-.oTrack {
-  height: 3px;
-  background: #ffffff1a;
-}
-.oTrack i {
-  height: 3px;
-  background: #4ee6f5;
-  transition: width 0.15s;
-}
-#verseUI #omniFollow {
-  background: #e1fbff;
-  color: #093553;
-  border-radius: 11px;
-  font-size: 12px;
-  padding: 11px 13px;
-}
-#verseUI #omniNext {
-  font-size: 12px;
-  padding: 9px;
-}
-#verseUI.compact #omniSide,
-#verseUI.compact #omniPanel:not(.following),
-#verseUI.vOmni #vHint {
-  display: none;
-}
-#verseUI.vOmni:not(.vInside) .oTrace {
-  left: var(--vpad);
-  bottom: 24%;
-  translate: 0 0;
-  display: block;
-}
-#verseUI.vOmni:not(.vInside) #omniFollow {
-  margin-top: 12px;
-  width: 100%;
-}
-#verseUI #omniPanel.following #omniSide {
-  display: none;
-}
-@media (max-width: 1140px), (max-height: 800px) {
-  #verseUI.vInside #vInfo {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 6px 12px 6px 6px;
-  }
-  #verseUI.vInside #vBack {
-    margin-bottom: 0;
-  }
-  #verseUI.vInside #vKicker,
-  #verseUI.vInside #vSubtitle {
-    display: none;
-  }
-  #verseUI.vInside #vTitle {
-    font-size: 17px;
-    margin: 0;
-  }
-  #verseUI .oGlass {
-    top: 30%;
-    padding: 15px;
-  }
-}
-@media (max-width: 940px), (max-height: 630px) {
-  #verseUI #omniSide {
-    display: none;
-  }
-  #verseUI.vOmni #vBase {
-    bottom: 9px;
-  }
-  #verseUI.vOmni #vStages {
-    max-width: 96%;
-    justify-content: flex-start;
-  }
-  #verseUI.vOmni .oTrace,
-  #verseUI.vOmni:not(.vInside) .oTrace {
-    left: 50%;
-    translate: -50% 0;
-    display: flex;
-    bottom: 72px;
-    max-width: 96%;
-    padding: 10px;
-    gap: 5px;
-  }
-  #verseUI.vOmni:not(.vInside) #omniFollow {
-    margin-top: 0;
-    width: auto;
-  }
-  #verseUI.vOmni #vTools {
-    bottom: 155px;
-  }
-  #verseUI.vOmni .oDetails {
-    min-width: 170px;
-    font-size: 10px;
-  }
-  #verseUI #omniFollow,
-  #verseUI #omniNext {
-    font-size: 11px;
-    padding: 8px 6px;
-  }
-  #verseUI.vInside #vInfo {
-    max-width: none;
-  }
-}
-@media (max-height: 550px) {
-  #verseUI.vOmni .oTrace,
-  #verseUI.vOmni:not(.vInside) .oTrace {
-    bottom: 51px;
-    padding: 7px;
-  }
-  #verseUI.vOmni #vTools {
-    bottom: 57px;
-  }
-}
-
-#omniJourney {
-  display: none;
-}
-.following #omniJourney {
-  display: block;
-  color: #b3ecff;
-  letter-spacing: 0.04em;
-  margin: 1px 0 7px;
-  font-size: 11px;
-}
-#verseUI.vOmni:not(.vInside) .oTrace {
-  padding: 15px;
-}
-#verseUI.vOmni .oGlass {
-  width: clamp(183px, 14.1vw, 245px);
-  padding: 17px;
-}
-#verseUI.vOmni .oRight {
-  top: auto;
-  bottom: 28%;
-}
-#verseUI.vOmni .oLeft {
-  top: auto;
-  bottom: 23%;
+  background: white;
+  color: #134167;
 }
 #verseUI.vOmni #vTools {
   bottom: 25px;
 }
-@media (max-height: 730px) {
-  #verseUI.vOmni .oRight {
-    bottom: 30%;
-  }
-  #verseUI.vOmni .oLeft {
-    bottom: 19%;
-  }
-  #verseUI.vOmni .oLeft .oLine {
-    margin-top: 6px;
-  }
+#verseUI.vOmni #vStages {
+  max-width: calc(100vw - 40px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#verseUI.vOmni #vStages button {
+  flex-shrink: 0;
 }
 @media (max-width: 940px) {
   #verseUI.vOmni #vTools {
-    bottom: 171px;
+    bottom: 198px;
   }
-  #verseUI.vOmni #vStages {
-    scrollbar-width: none;
+  #verseUI.vInside #vInfo {
+    top: 107px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 4px;
   }
-  #omniJourney {
-    font-size: 10px;
+  #verseUI.vInside #vBack {
+    margin: 0;
+  }
+  #verseUI.vInside :is(#vKicker, #vSubtitle, #omniBanks) {
+    display: none;
+  }
+  #verseUI.vInside #vTitle {
+    font-size: 16px;
+    margin: 0 7px 0 0;
+  }
+  #verseUI.vOmni #vBase {
+    bottom: calc(12px + env(safe-area-inset-bottom));
   }
 }
-@media (max-width: 460px) {
-  #verseUI.vOmni #vStages {
+
+@media (max-width: 940px) {
+  #verseUI.vInside #vInfo:has(#omniBanks button:nth-child(5)) {
     flex-wrap: wrap;
-    overflow: visible;
-    justify-content: center;
-    gap: 2px;
-    width: calc(100% - 26px);
   }
-  #verseUI.vOmni #vStages button {
-    flex-basis: 23%;
-    padding: 8px 4px;
-  }
-  #verseUI.vOmni .oTrace,
-  #verseUI.vOmni:not(.vInside) .oTrace {
-    bottom: 101px;
-  }
-  #verseUI.vOmni #vTools {
-    bottom: 210px;
-  }
-  #verseUI.vOmni .oTrace {
-    max-width: 99%;
+  #verseUI.vInside #vInfo #omniBanks:has(button:nth-child(5)) {
+    display: flex;
+    margin-top: 0;
   }
 }

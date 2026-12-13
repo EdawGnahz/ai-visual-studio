@@ -41,369 +41,430 @@ function omniPath(nodes, bend = 1.5) {
     }
     return mix(pts[a], pts[b], (d - lengths[a]) / (lengths[b] - lengths[a]));
   }
-  return { length, at };
+  // Project each join onto the actual filleted path, including its bends.
+  function nearest(target) {
+    let best = Infinity,
+      d = 0;
+    for (let j = 1; j < pts.length; j++) {
+      const a = pts[j - 1],
+        b = pts[j],
+        len = lengths[j] - lengths[j - 1];
+      if (!len) continue;
+      const dot = target.reduce(
+        (sum, x, k) => sum + (x - a[k]) * (b[k] - a[k]),
+        0,
+      );
+      const f = Math.min(1, Math.max(0, dot / (len * len))),
+        error = distance(target, mix(a, b, f));
+      if (error < best) {
+        best = error;
+        d = lengths[j - 1] + len * f;
+      }
+    }
+    return d;
+  }
+  return { length, at, nearest };
 }
 
-function createOmniFlow() {
-  const tracks = [],
-    height = 4.35;
-  function line(name, points, style = "belt", radius = 1.6) {
-    const part = { ...omniPath(points, radius), name, style };
-    tracks.push(part);
-    return part;
-  }
-  // Reference point for inbound slot timing is the first common straight.
-  const inputs = Array.from({ length: 4 }, (_, i) => {
-    const z = -55 + i * 6,
-      join = i < 2 ? -52 : -40;
-    return [
-      line(
-        "伸缩卸货",
-        [
-          [-45, 1.03, z],
-          [-34, 1.03, z],
-        ],
-        "extend",
-      ),
-      line(
-        "爬坡合流",
-        [
-          [-34, 1.03, z],
-          [-32, 1.03, z],
-          [-22, height, z],
-          [-20, height, z],
-          [-15, height, join],
-        ],
-        "belt",
-        1.45,
-      ),
-    ];
-  });
-  const through = [-52, -40].map((z) =>
-    line(
-      "通道读码",
-      [
-        [-15, height, z],
-        [1, height, z],
-        [4, height, z + 3],
-      ],
-      "scan",
-      1.9,
-    ),
-  );
-  const r1 = line(
-    "收货分拣",
-    [
-      [4, height, -49],
-      [4, height, -37],
-    ],
-    "tray",
-  );
-  const r2 = line(
-    "收货分拣",
-    [
-      [4, height, -37],
-      [4, height, -20],
-      [29, height, -20],
-      [29, height, -43],
-    ],
-    "tray",
-    5,
-  );
-  const r3 = line(
-    "收货分拣",
-    [
-      [29, height, -43],
-      [29, height, -58],
-      [22, height, -58],
-    ],
-    "tray",
-    4,
-  );
-  const r4 = line(
-    "收货分拣",
-    [
-      [22, height, -58],
-      [16, height, -58],
-    ],
-    "tray",
-  );
-  const r5 = line(
-    "收货分拣",
-    [
-      [16, height, -58],
-      [10, height, -58],
-    ],
-    "tray",
-  );
-  line(
-    "回流",
-    [
-      [10, height, -58],
-      [4, height, -58],
-      [4, height, -49],
-    ],
-    "tray",
-    4,
-  );
-  const asrs = line(
-    "AS/RS 连廊",
-    [
-      [29, height, -43],
-      [36, height, -46],
-      [36, height, -65.1],
-    ],
-    "amber",
-    3,
-  );
-  const qa = [22, 16, 10].map((x) =>
-    line(
-      "QA 质检",
-      [
-        [x, height, -58],
-        [x, height, -54],
-        [x, height, -51],
-        [x, 1.05, -35],
-        [x, 1.05, -27],
-      ],
-      "qa",
-      2,
-    ),
-  );
-  // Unloaded carriers return along the eastern run. The west run feeds ten
-  // downhill chutes. Six inductions share its discharge slots.
-  const feeds = Array.from({ length: 6 }, (_, k) => {
-    const x = 5 + k * 3.23,
-      z = -4 + k * 9;
-    return [
-      line(
-        "跨区供箱",
-        [
-          [44.8, height, -17 + k * 2.05],
-          [x, height, -17 + k * 2.05],
-          [x, height, z],
-          [0.5, height, z],
-        ],
-        "amber",
-        2.7,
-      ),
-      line(
-        "自动贴标",
-        [
-          [0.5, height, z],
-          [-10, height, z],
-          [-15, height, z - 2.8],
-        ],
-        "label",
-        1.5,
-      ),
-    ];
-  });
-  const trunks = feeds.slice(0, -1).map((_, i) =>
-    line(
-      "出货分拣",
-      [
-        [-15, height, -6.8 + (i + 1) * 9],
-        [-15, height, -6.8 + i * 9],
-      ],
-      "tray",
-    ),
-  );
-  const top = line(
-    "出货分拣",
-    [
-      [-15, height, -6.8],
-      [-15, height, -14],
-      [-24, height, -14],
-      [-24, height, -6],
-    ],
-    "tray",
-    4,
-  );
-  const dockZ = Array.from({ length: 10 }, (_, i) => -6 + i * 5.85);
-  const west = dockZ.slice(1).map((z, k) =>
-    line(
-      "出货分拣",
-      [
-        [-24, height, dockZ[k]],
-        [-24, height, z],
-      ],
-      "tray",
-    ),
-  );
-  line(
-    "回流",
-    [
-      [-24, height, dockZ.at(-1)],
-      [-24, height, 54],
-      [-15, height, 54],
-      [-15, height, 38.2],
-    ],
-    "tray",
-    4,
-  );
-  const loads = dockZ.map((z) => [
-    line(
-      "滑道分流",
-      [
-        [-24, height, z],
-        [-27, height, z + 1.5],
-        [-29, height, z + 1.5],
-        [-38, 1.05, z + 1.5],
-      ],
-      "qa",
-    ),
-    line(
-      "装车月台",
-      [
-        [-38, 1.05, z + 1.5],
-        [-45, 1.05, z + 1.5],
-      ],
-      "extend",
-    ),
+// The ground plan uses its own drawing units; every other level uses metres.
+// North is -Z. West/east are -X/+X. One record drives all camera views.
+const groundScale = 0.65,
+  omniDock = (k) => -31 + 9 * k,
+  omniDoor = (j) => -53 + 4.55 * j,
+  northLine = (k) => 4.5 - 2.2 * k,
+  aisleX = (j) => (j - 8.5) * 2.82,
+  srmPort = 6 + (4 * 1.35) / 1.55,
+  ringZ = 15.1,
+  sendHeight = 3.55,
+  linkX = (side, out) => side * (12 + (out ? 0.91 : -0.91));
+function omniColumns() {
+  return Array.from({ length: 40 }, (_, n) => [
+    -50 + Math.floor(n / 5) * 14,
+    -53 + (n % 5) * 12.5,
   ]);
-  const rate = 2.8;
-  function route(before, after, origin, dest) {
-    const start = -before.reduce((v, p) => v + p.length, 0);
-    let end = start;
-    const segments = [...before, ...after].map((track) => {
-      const from = end;
-      end += track.length;
-      return { track, from, to: end };
-    });
-    const sample = (d) => {
-      const segment = segments.find((s) => d < s.to) || segments.at(-1);
-      return { p: segment.track.at(d - segment.from), seg: segment.track.name };
-    };
-    return { start, end, segments, origin, dest, sample };
-  }
-  const inbound = inputs.map((input, i) =>
-    [asrs, ...qa].map((exit, k) =>
-      route(
-        [...input, through[i >> 1], ...(i < 2 ? [r1] : [])],
-        [r2, ...[r3, r4, r5].slice(0, k), exit],
-        i,
-        k,
-      ),
-    ),
-  );
-  const outbound = feeds.map((feed, i) =>
-    loads.map((load, k) =>
-      route(
-        [...feed, ...trunks.slice(0, i).reverse()],
-        [top, ...west.slice(0, k), ...load],
-        i,
-        k,
-      ),
-    ),
-  );
-  // The common clock freezes overnight. Distinct time slots at the merge
-  // keep the same box on the same tray when switching cameras or seeking.
-  function ticket(out, n) {
-    const origin = out ? n % 6 : [0, 2, 1, 3][n % 4];
-    const dest = out
-      ? (n * 7 + Math.floor(n / 10) * 3) % 10
-      : n % 5 < 2
-        ? 1 + (Math.floor(n / 5 + (n % 5)) % 3)
-        : 0;
-    const path = (out ? outbound : inbound)[origin][dest];
-    const interval = out ? 1.46 : 1.23;
-    const center = n * interval - 140;
-    const pad = (x) => String(x + 1).padStart(2, "0");
-    return {
-      out,
-      n,
-      id: (out ? "OB-" : "IB-") + String(n + 1).padStart(6, "0"),
-      path,
-      center,
-      origin,
-      dest,
-      start: center + path.start / rate,
-      // Three minutes at a QA bench include deceleration and the operator's check.
-      end: center + path.end / rate + (!out && dest ? 3 : 0),
-      source: (out ? "AL" : "R") + pad(origin),
-      target: out ? "S" + pad(dest) : dest ? "QA 0" + dest : "AS/RS",
-    };
-  }
-  function locate(t, time) {
-    const d = (time - t.center) * rate,
-      path = t.path;
-    const { p, seg } = path.sample(d),
-      a = path.sample(d - 0.32).p,
-      b = path.sample(d + 0.32).p;
-    if (!t.out && t.dest && d >= path.end) {
-      const age = time - (t.end - 3);
-      const fraction = Math.max(0, Math.min(1, age / 0.85));
-      const position = path.sample(path.end).p;
-      position[2] += 1.31 * (1 - (1 - fraction) ** 2);
-      position[1] += 0.08 * fraction;
-      return {
-        ...t,
-        p: position,
-        seg: age < 0.85 ? "质检接箱" : "台面复核",
-        yaw: -Math.PI / 2,
-        rise: 0,
-        progress: Math.min(1, (time - t.start) / (t.end - t.start)),
-      };
-    }
-    return {
-      ...t,
-      p,
-      seg,
-      yaw: Math.atan2(a[2] - b[2], b[0] - a[0]),
-      rise: Math.atan2(b[1] - a[1], Math.hypot(b[0] - a[0], b[2] - a[2])),
-      progress: Math.max(0, Math.min(1, (time - t.start) / (t.end - t.start))),
-    };
-  }
-  function active(time) {
-    const list = [];
-    for (const out of [false, true]) {
-      const k = Math.floor((time + 140) / (out ? 1.46 : 1.23));
-      for (let n = Math.max(0, k - 60); n <= k + 65; n++) {
-        const t = ticket(out, n);
-        if (t.start <= time && time < t.end) list.push(locate(t, time));
-      }
-    }
-    return list;
-  }
-  function counts(base, time, out) {
-    const first = Math.max(
-      0,
-      Math.floor((base + 140) / (out ? 1.46 : 1.23)) - 60,
-    );
-    const last = Math.ceil((time + 140) / (out ? 1.46 : 1.23)) + 65;
-    const sources = Array(out ? 6 : 4).fill(0),
-      targets = Array(out ? 10 : 4).fill(0),
-      hours = Array(9).fill(0);
-    let started = 0,
-      finished = 0,
-      carry = 0;
-    for (let i = first; i <= last; i++) {
-      const t = ticket(out, i);
-      if (t.start < base && t.end >= base) carry++;
-      if (t.start >= base && t.start <= time) {
-        started++;
-        sources[t.origin]++;
-      }
-      if (t.end >= base && t.end <= time) {
-        finished++;
-        targets[t.dest]++;
-        hours[Math.min(8, Math.floor((t.end - base) / 60))]++;
-      }
-    }
-    return { sources, targets, hours, started, finished, carry };
-  }
-  return {
-    tracks,
-    rate,
-    active,
-    ticket,
-    locate,
-    counts,
-    dockZ,
-    inbound,
-    outbound,
-  };
 }
+function omniStaging() {
+  const groups = { chutes: [], rear: [], fc: [], ph: [] };
+  for (let k = 0; k < 10; k++)
+    for (let s of [-1, 1])
+      for (let n = 0; n < 15; n++)
+        groups.chutes.push([omniDock(k) + s * 2.22, 40 + n * 1.01, k]);
+  for (let k = 0; k < 28; k++)
+    for (let n = 0; n < 3; n++)
+      groups.rear.push([-31.4 + 3.02 * k, 31 + n * 2.18]);
+  for (let k = 0; k < 14; k++)
+    for (let n = 0; n < 18; n++)
+      groups.fc.push([
+        [
+          10.6, 13.23, 15.86, 18.49, 21.59, 24.3, 27, 29.7, 32.4, 35.6, 38.3,
+          41, 43.7, 46.4,
+        ][k],
+        -24.6 + 1.26 * n,
+      ]);
+  for (let k = 0; k < 17; k++)
+    for (let n = 0; n < 15; n++) groups.ph.push([-28 + 4.68 * k, 9 + n * 1.24]);
+  return groups;
+}
+function omniSpiral(side, p) {
+  const theta = p * Math.PI * 16;
+  return [
+    22 * side + side * 2.33 * Math.sin(theta),
+    1 + 20 * p,
+    25 - 2.33 * Math.cos(theta),
+  ];
+}
+// Start on the rear straight, next to the first crane. The same closed
+// stadium supplies the lower intake loop and the upper shipping loop.
+function frontRing(y) {
+  const r = 2.5,
+    end = 24,
+    arc = Math.PI * r,
+    half = 2 * end + arc,
+    length = 2 * half;
+  function at(d) {
+    d = ((d % length) + length) % length;
+    const s = d < half ? 1 : -1,
+      a = d % half;
+    if (a <= 2 * end) return [s * (a - end), y, ringZ + r * (1 - s)];
+    const u = (a - 2 * end) / r;
+    return [s * (end + r * Math.sin(u)), y, ringZ + r - s * r * Math.cos(u)];
+  }
+  return { length, at, back: (x) => x + end, front: (x) => half + end - x };
+}
+function createOmniFlow() {
+  const receive = frontRing(1),
+    send = frontRing(sendHeight),
+    tracks = [];
+  function line(deck, style, nodes, r = 1.4) {
+    const path = omniPath(nodes, r);
+    tracks.push({ deck, style, nodes, r, path });
+    return path;
+  }
+  const range = (n, f) => Array.from({ length: n }, (_, k) => f(k));
+  const south = range(4, (k) => {
+    const x = omniDoor(k),
+      u = k < 2 ? -47 : -41;
+    return line("G", "blue", [
+      [x, 1, 57],
+      [x, 1, 47],
+      [x, 4.9, 34],
+      [u, 4.9, 30],
+      [u, 4.9, 24],
+    ]);
+  });
+  // All four approaches reach the same induction before the six branches.
+  const sorterNodes = [
+    [-41, 4.9, 24],
+    [-51, 4.9, 24],
+    [-51, 4.9, 5],
+    [-15, 4.9, 5],
+    [-15, 4.9, 24],
+    [-41, 4.9, 24],
+  ];
+  const receiving = line("G", "sorter", sorterNodes, 3.5);
+  const north = range(6, (k) => {
+    const x = -19 - k * 5,
+      u = northLine(k);
+    return line(
+      "G",
+      "blue",
+      [
+        [x, 4.9, 5],
+        [x, 4.9, -2 - k * 2.13],
+        [u, 4.9, -9.1 - k * 2.13],
+        [u, 4.9, -26],
+        [u, 6.4 / groundScale, -46],
+      ],
+      2.2,
+    );
+  });
+  const receiveStart = south.map((p) => receiving.nearest(p.at(p.length)));
+  const receiveExit = north.map((p) => receiving.nearest(p.at(0)));
+  // Six inductions merge onto a transverse diverter, with one throat per corridor.
+  for (const side of [-1, 1]) {
+    const x = linkX(side, false);
+    line(
+      "P1",
+      "blue",
+      [
+        [0, 1, -34.9],
+        [x, 1, -34.9],
+        [x, 1, -37.7],
+      ],
+      1,
+    );
+  }
+  const split = range(6, (k) => {
+    const x = northLine(k) * groundScale;
+    const throat = [
+      [x, 0, -29.9],
+      [x, 1, -32],
+      [x, 1, -34.9],
+    ];
+    line("P1", "blue", throat, 1);
+    return [-1, 1].map((side) => {
+      const u = linkX(side, false);
+      return omniPath([...throat, [u, 1, -34.9], [u, 1, -37.7]], 1);
+    });
+  });
+  const corridors = [-1, 1].map((side) => {
+    const x = linkX(side, false);
+    return line("A0", "blue", [
+      [x, 7.4, 42],
+      [x, 7.4, 40],
+      [x, 1, 28],
+      [x, 1, 26],
+    ]);
+  });
+  const direct = [-1, 1].map((s) =>
+    line("A0", "blue", [
+      [linkX(s, false), 1, 26],
+      [linkX(s, false), 1, ringZ + 5],
+    ]),
+  );
+  const transfer = line("A0", "blue", [
+    [linkX(-1, false), 1, 26],
+    [-16, 1, 26],
+    [-19, 1, 22.67],
+    [-22, 1, 22.67],
+  ]);
+  const lifted = line("A1", "blue", [
+    [-22, 1, 22.67],
+    [-22, 1, ringZ + 5],
+  ]);
+  const returns = [0, 1].map((f) =>
+    [-1, 1].map((side) => {
+      const x = linkX(side, true),
+        height = 6.4 * (f + 1) + 1 - f * 20;
+      return line("A" + f, "orange", [
+        [x, sendHeight, ringZ + 5],
+        [x, sendHeight, 27],
+        [x, height, 40],
+        [x, height, 42],
+      ]);
+    }),
+  );
+  const order = [1, 2].map((f) => {
+    const deck = "P" + f;
+    const full = line(deck, "orange", [
+      [linkX(-1, true), 1, -37.7],
+      [linkX(-1, true), 1, -28],
+      [-31, 1, -24],
+      [-31, 1, 24],
+      [-8, 1, 31],
+      [0, 1, 31],
+    ]);
+    const replenish = line(deck, "blue", [
+      [linkX(1, true), 1, -37.7],
+      [linkX(1, true), 1, -27],
+      [30, 1, -23],
+      [30, 1, 6],
+    ]);
+    const picks = range(4, (k) => {
+      const x = -21 + 14 * k;
+      return line(
+        deck,
+        "blue",
+        [
+          [30, 1, 6],
+          [x, 1, 6],
+          [x, 1, 13],
+          [x, 1, 22],
+        ],
+        1.4,
+      );
+    });
+    const pack = range(4, (k) =>
+      line(deck, "orange", [
+        [-21 + 14 * k, 1, 22],
+        [-21 + 14 * k, 1, 27],
+        [0, 1, 31],
+      ]),
+    );
+    return { full, replenish, picks, pack };
+  });
+  // A common overhead spine feeds six labellers. Only draw the trunk once.
+  const spine = [
+    [0, 8.1, 31 / groundScale],
+    [0, 8.1, 43],
+    [-10, 7.6, 43],
+    [-10, 7.6, 14],
+  ];
+  line("G", "orange", [...spine, [30, 7.6, 14], [30, 4.9, 29]], 2);
+  const feeds = range(6, (k) => {
+    const x = 30 - 7 * k;
+    if (k)
+      line(
+        "G",
+        "orange",
+        [
+          [x - 4.2, 7.6, 14],
+          [x, 7.6, 14],
+          [x, 4.9, 29],
+        ],
+        2,
+      );
+    return omniPath([...spine, [x, 7.6, 14], [x, 4.9, 29]], 2);
+  });
+  const shipping = line(
+    "G",
+    "sorter",
+    [
+      [-6, 4.9, 29],
+      [54, 4.9, 29],
+      [54, 4.9, 37],
+      [-34.5, 4.9, 37],
+      [-34.5, 4.9, 29],
+      [-6, 4.9, 29],
+    ],
+    2,
+  );
+  const chutes = range(10, (k) =>
+    line("G", "chute", [
+      [omniDock(k), 4.9, 37],
+      [omniDock(k), 4.9, 40],
+      [omniDock(k), 1, 51],
+      [omniDock(k), 1, 57],
+    ]),
+  );
+  const shipStart = feeds.map((p) => shipping.nearest(p.at(p.length)));
+  const shipExit = chutes.map((p) => shipping.nearest(p.at(0)));
+  function point(deck, p, state) {
+    return { deck, p, state };
+  }
+  function move(deck, path, q, state) {
+    return point(deck, path.at(path.length * q), state);
+  }
+  function along(ring, a, b, q) {
+    return ring.at(
+      a + (b >= a ? b - a : b - a + ring.length) * Math.min(1, Math.max(0, q)),
+    );
+  }
+  function incoming(o, time) {
+    const t = time - o.born,
+      side = o.inSide < 0 ? 0 : 1,
+      k = o.line,
+      h = o.upper ? 40 : 30;
+    const via = side
+      ? "东廊直入 1F"
+      : o.upper
+        ? "西廊螺旋至 2F"
+        : "西廊直入 1F";
+    if (t < 4)
+      return move("G", south[o.door], t / 4, "收货门 R0" + (o.door + 1));
+    if (t < 9) {
+      const start = receiveStart[o.door],
+        exit = receiveExit[k];
+      return point(
+        "G",
+        receiving.at(start + ((exit - start) * (t - 4)) / 5),
+        "收货分拣 · L0" + (k + 1),
+      );
+    }
+    if (t < 18)
+      return move(
+        "G",
+        north[k],
+        (t - 9) / 9,
+        "北区 L0" + (k + 1) + " → OMNI 2F",
+      );
+    if (t < 23)
+      return move("P1", split[k][side], (t - 18) / 5, "二楼分流 · " + via);
+    if (t < 26)
+      return move("A0", corridors[side], (t - 23) / 3, "下层 · " + via);
+    if (t < 30)
+      return move("A0", o.upper ? transfer : direct[side], (t - 26) / 4, via);
+    if (o.upper && t < 39)
+      return point("A0", omniSpiral(-1, (t - 30) / 9), via);
+    if (o.upper && t < 40) return move("A1", lifted, t - 39, "螺旋出口 · 2F");
+    const u = (t - h) / (o.route.at(-1)[0] - h);
+    return point(
+      o.upper ? "A1" : "A0",
+      along(
+        receive,
+        receive.front(o.upper ? -22 : linkX(o.inSide, false)),
+        receive.back(aisleX(o.cell)),
+        u,
+      ),
+      u >= 1 ? "等待堆垛机" : "下层收货环线 · " + via,
+    );
+  }
+  function outgoing(o, time) {
+    const t = time - o.sent,
+      f = Math.floor(o.index / 18),
+      s = o.outSide,
+      side = s < 0 ? 0 : 1;
+    const way = s < 0 ? "西廊整箱" : "东廊零拣",
+      deck = "P" + (f + 1),
+      n = o.cell % 4,
+      job = order[f];
+    if (t < 12)
+      return point(
+        "A" + f,
+        along(
+          send,
+          send.back(aisleX(o.cell)),
+          send.front(linkX(s, true)),
+          t / 12,
+        ),
+        "上层出货环线 · " + way,
+      );
+    if (t < 15)
+      return move(
+        "A" + f,
+        returns[f][side],
+        (t - 12) / 3,
+        way + " → OMNI " + (f + 2) + "F",
+      );
+    if (t >= 29 && t < 30) {
+      const y = 1 + (t - 29) * (8.1 * groundScale - (f + 1) * 6.4 - 1);
+      return point(deck, [0, y, 31], "下送发运 · OMNI 1F");
+    }
+    if (t < 29) {
+      if (s < 0)
+        return move(deck, job.full, (t - 15) / 14, "整箱直通 · 下送发运");
+      if (t < 21)
+        return move(deck, job.replenish, (t - 15) / 6, "东廊 · 鞋盒补货");
+      if (t < 26)
+        return move(
+          deck,
+          job.picks[n],
+          (t - 21) / 5,
+          "零拣 · 工位 0" + (n + 1),
+        );
+      return move(deck, job.pack[n], (t - 26) / 3, "包装复核 · 下送发运");
+    }
+    const k = o.cell % 6;
+    if (t < 35) return move("G", feeds[k], (t - 30) / 5, "整单贴标");
+    if (t < 42) {
+      const start = shipStart[k],
+        end = shipExit[o.dock];
+      return point(
+        "G",
+        shipping.at(start + ((end - start) * (t - 35)) / 7),
+        "发货分拣 · " + (8310 - o.dock),
+      );
+    }
+    return move(
+      "G",
+      chutes[o.dock],
+      (t - 42) / 5,
+      8310 - o.dock + " → 门 " + (88 + o.dock),
+    );
+  }
+  return { tracks, receive, send, incoming, outgoing, receiving, shipping };
+}
+const omniFlow = createOmniFlow();
 if (typeof module !== "undefined" && module.exports)
-  module.exports = { createOmniFlow, omniPath };
+  module.exports = {
+    omniPath,
+    omniFlow,
+    omniStaging,
+    omniSpiral,
+    omniDock,
+    omniDoor,
+    omniColumns,
+    linkX,
+    frontRing,
+    aisleX,
+  };
